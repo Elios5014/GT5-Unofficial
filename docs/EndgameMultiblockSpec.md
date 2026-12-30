@@ -2,9 +2,13 @@
 
 **Status:** Design proposal, not implemented. **Progression:** UXV, with a fusion-processing first tier and a stellar upgrade after the Eye of Harmony (EoH) and Astral Array Fabricator, before the Universal Collapser.
 
-## Purpose
+## At a Glance
 
-The same multiblock starts as a high-throughput fusion crafter and can later be upgraded to contain a star. The first tier spends power to make existing fusion products faster. The stellar tier adds four core-forming modules, continuous wireless power and **Horizon Condensate**, a new fluid used to craft UXV components.
+| Stage | What the player builds | What it does |
+| --- | --- | --- |
+| Tier I: Fusion Crafting | BEC-built chamber | Uses external EU to run existing fusion recipes faster. Generates no power. |
+| Tier II: Stellar Confinement | Stellar chamber and four core-forming modules | Maintains a live star, generates power and produces Horizon Condensate in clean cycles. |
+| Tier II: Optional Processing | Dedicated crafting modules | Runs recipes alongside the star, faster and with less energy than ordinary machines. |
 
 Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as new reactor recipe inputs. Existing progression hardware can have upstream costs; the reactor must not turn those costs into a tax on each cycle or each liter of condensate.
 
@@ -13,7 +17,7 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as new reacto
 - The BEC builds the base chamber. In this tier, the chamber requires fusion input and output hatches and an external power supply, but no stellar modules, stabilizer feeds or `4th material`. Its exact unlock within UXV is open; it does not depend on the stellar upgrade.
 - Run existing fusion crafting recipes. Keep their ingredients, outputs, startup threshold and minimum voltage. Check that the chamber can meet the startup threshold and supply the accelerated run before consuming inputs. Do not copy or rebalance the recipes themselves.
 - Start balancing at up to **4x processing speed** compared with recipe base duration, with a proportional increase in running EU/t to keep the energy cost per operation unchanged. Apply the acceleration once, not on top of existing fusion overclocks. The startup charge is separate and unchanged. Benchmark sustained throughput against the best existing fusion machine available at the same progression point before fixing a speed bonus.
-- This tier is a power consumer only. It cannot export EU, ignite a star, produce Horizon Condensate or enter the stellar instability system. After upgrading, the chamber can still run fusion, but it cannot craft and contain a star at the same time. Switching requires an idle chamber and, when leaving stellar operation, a complete shutdown.
+- This tier is a power consumer only. It cannot export EU, ignite a star, produce Horizon Condensate or enter the stellar instability system. Its base fusion setup uses the central chamber. After upgrading, stellar operation occupies that chamber; fit a separate Fusion Crafting module to run fusion without extinguishing the star.
 
 ## Tier II: Stellar Modules and BEC Hardware
 
@@ -26,14 +30,35 @@ Place one of each module around the central chamber. The BEC builds the module h
 | Universium | Molten Universium | Universium structural frame incorporated in a BEC-built module | Anchors the confinement field. |
 | Fourth module | `4th material` (new material; form and source TBD) | BEC-built module; construction ingredients TBD | Forms the fourth core needed for power extraction and condensate production. |
 
-The EoH supplies the first three molten feedstocks. Keep `4th material` as a placeholder, not a renamed existing fluid. Its first supply must be available before stellar ignition and the Universal Collapser; Tier I fusion is a candidate production route, not a decided recipe. Prefer the selected BEC parts over their highest-tier variants: some upgrades introduce the materials this design is trying to avoid. Use the existing Astral Array progression milestone, not a second disposable Fabricator. Do not require hardware made by the Universal Collapser or a pairing that needs it.
+The EoH supplies the first three feeds. `4th material` is a placeholder for a new material. Prefer the selected BEC parts over their highest-tier variants to avoid unnecessary upstream costs. Use the existing Astral Array milestone, not a second disposable Fabricator. No required hardware may depend on the Universal Collapser.
+
+## Optional Processing Modules
+
+Optional modules mount outside the central chamber and do not replace any of the four core-forming modules. Each has separate recipe I/O, runs one job at a time and uses the existing GTNH recipe map for its operation.
+
+| Module | Operations |
+| --- | --- |
+| Fusion Crafting | Existing fusion crafting recipes. Keep startup and voltage eligibility; use the Tier II processing budget below. |
+| Bending | Existing metal bender recipes. |
+| Wire Processing | Existing wiremill recipes for drawing wire and the applicable cutter recipes for cutting it. Select the operation while the module is idle. |
+| Cutting | Existing cutter recipes for general cutting, with their normal fluid inputs and outputs. |
+
+## Internal Power Bus
+
+In stellar mode, the star feeds a private power bus shared by the processing modules. The bus is not a hatch or a second wireless network: external machines cannot draw from it, and imported EU cannot refill it. The standalone Tier I fusion chamber still draws external EU and does not get the stellar efficiency bonus.
+
+- **Crafting is faster and more energy-efficient inside the reactor.** For the same recipe and output quantity, a batch costing **1.5 million EU externally** should cost **1 million EU-equivalent internally** and finish sooner. Use two-thirds of the ordinary machine's total energy per batch, including applicable startup costs, as the provisional target. Keep the existing recipe and startup eligibility checks. A faster module can still draw more power per tick despite spending less energy overall. Benchmark both speed and total energy against an ordinary machine available at the same progression point.
+- **Confinement gets priority.** Reserve its power first, then service admitted module jobs and replenish a bounded internal reserve for startup charges. Only the remaining generation is credited to the wireless network. At the same star load, internal crafting reduces exportable EU by its full internal charge. There is no separate bonus energy pool.
+- Modules can run concurrently within the available budget. A job waits without taking inputs if startup energy, running power or output space are unavailable. If generation falls during an admitted job, pause it and preserve its inputs and progress; resume only as the budget allows. No job can force the star to raise load or draw from the confinement allocation.
+- Show generation, confinement draw, internal reserve, module draw and wireless export separately. Internal modules reward the investment in the reactor with faster, cheaper crafting. External machines remain useful when the reactor has no spare processing capacity or does not support a recipe.
 
 ## Operating the Star
 
 - Each of the four modules has a dedicated adjustable feed valve in mB/t and a one-core buffer. It accumulates feedstock into a core, then stops drawing until the buffer has room. Cores are internal and cannot be exported or recycled.
 - The player chooses a load. Each cycle commits one core from each module together. At higher load, shorter cycles increase power and condensate throughput, and raise stabilizer targets. The required average feed of a module is its core volume divided by the cycle duration. Feeding one module faster cannot compensate for a slower one.
-- If a module cannot supply its next core, commit none and ramp down. A feedstock shortage alone does not cause a rupture. The star still needs stabilizers until it goes out. Reserve enough output capacity for a full condensate lot before committing the next cycle, or ramp down without venting stored condensate.
-- Credit wireless EU continuously while the star is operating. Award a condensate lot only when a complete cycle stays within both stabilizer windows. Recovering a drifting star saves the reactor, but not the contaminated lot. No offline production and no duplicate EU or condensate credits on reloading.
+- **No demand does not mean idle.** Unless the player adjusts the load, the star keeps running at the selected load with zero power demand. It still consumes cores and stabilizers and produces condensate from clean cycles. Surplus power is exported when accepted and discarded otherwise. Power demand and export availability are not safety signals.
+- If a core is missing or the condensate output cannot reserve space for a full lot, commit no new set and ramp down to **holding**. The star stays lit at minimum confinement with nonzero stabilizer consumption, but produces neither EU nor condensate in holding. Resume production when all four cores and output space are available. An empty module or full output alone does not cause a rupture.
+- Award a condensate lot only when a complete cycle stays within both stabilizer windows. Recovering a drifting star saves the reactor, but not the contaminated lot. No offline production and no duplicate EU or condensate credits on reloading.
 
 ## Confinement and Failure
 
@@ -43,9 +68,10 @@ The other two valves control liquid helium for cooling and DTR for confinement. 
 | --- | --- |
 | Ignition refused | Require all four cores and both flows within their startup windows before lighting the star. |
 | Stable | Instability decreases toward zero. At steady load, each clean cycle produces condensate. |
+| Holding | The star remains lit and monitored at minimum confinement. Holding has its own safe flow windows; bad stabilizer flow can still cause a rupture. |
 | Drift | Instability rises with the largest deviation from a safe window. Adjust the valves or reduce load to recover. |
 | Critical | Visible and redstone alarms warn the player. Emergency shutdown discards the committed cycle and extinguishes the star if triggered before rupture. A normal shutdown keeps stabilization active through cooldown. |
-| Rupture | At maximum instability, the star explodes in-game. The chamber and controller are destroyed; the first version does not damage blocks outside the multiblock. |
+| Rupture | The star explodes at maximum instability, destroys the chamber and controller, and cuts off both internal power and wireless generation from the reactor. The player must repair the structure and relight the star. The first version does not damage blocks outside the multiblock. |
 
 Initial balancing targets: a window of +/-10% per flow, a critical alarm at 70% instability, and at least 200 loaded ticks to respond once that alarm triggers, even at zero or maximum flow. These are starting points, not final balance values. Persist instability, load, the active cycle and its output status. Reloading or briefly invalidating the structure must not reset an active star to a safe state.
 
@@ -59,11 +85,17 @@ A **Horizon Lens** is a second candidate: bond the condensate to an existing pre
 
 The checkout's `FoundryFakeModuleCostLoader` lists installation materials for the Universal Collapser module, not a crafting recipe using Graviton Shards. Locate the real craft in the target pack before setting the replacement item count. Do not change the installation cost as a stand-in.
 
+## Open Decisions
+
+- **Source of `4th material`:** Tier II Fusion Crafting is a candidate. If selected, the first batch must be craftable before stellar ignition, using a defined pre-ignition power source rather than the star's internal bus. The recipe and material form remain open. No route may require Horizon Condensate or the Universal Collapser for the first supply.
+- **Internal crafting speed:** Internal batches must finish faster than equivalent batches on ordinary machines. Leave the multiplier open until measured. The provisional energy target remains 1 million EU-equivalent inside for a batch costing 1.5 million EU outside.
+
 ## Acceptance Checks
 
 - In Tier I, compare a supported fusion recipe with the existing machine: same inputs, outputs and startup requirement, shorter processing time, and no energy generation. Test insufficient startup energy, insufficient running power and blocked output.
-- Verify that the upgrade does not consume any Horizon Condensate, that no stellar output is available in Tier I, and that mode changes cannot interrupt or duplicate a committed cycle.
-- Sustain nominal power and condensate with all four feeds. Starve each module in turn and verify ramp-down without consuming a partial set of cores.
+- Verify that the upgrade does not consume any Horizon Condensate and that no stellar output is available in Tier I. Run fusion and a physical processing job concurrently while the star is lit; verify correct recipe I/O, confinement priority and no double-counted EU.
+- Run the same batch internally and externally. Verify that internal processing finishes sooner and spends less energy per output, that its full cost reduces wireless export once reserve changes are accounted for, and that falling generation pauses jobs rather than starving confinement.
+- Sustain nominal power and condensate with all four feeds and no power users. Block wireless export and verify that the star stays lit. Starve each core module in turn and verify holding and automatic recovery without consuming a partial set of cores.
 - For both stabilizers, test undersupply, oversupply, recovery, emergency shutdown and uncorrected rupture. Confirm that a full input hatch does not count as oversupply and that a recovered dirty cycle yields no condensate.
 - Fill the condensate output, reload mid-cycle and invalidate the structure. Verify no lost stored fluid, duplicated output or bypassed instability.
 - Validate the end-to-end Collapser dependency chain and the bill of materials. Measure sustainable EU/t and condensate throughput at each load against upstream production; leave exact rates and recipe quantities open until balanced.
@@ -73,5 +105,6 @@ The checkout's `FoundryFakeModuleCostLoader` lists installation materials for th
 - [BECMetaMaterialRecipes.java](../src/main/java/gregtech/loaders/postload/recipes/BECMetaMaterialRecipes.java): existing Resonance Chamber and Field Manipulator recipes.
 - [BECRecipes.java](../src/main/java/gregtech/loaders/postload/recipes/BECRecipes.java): Astral Array Fabricator recipe.
 - [FusionReactorRecipes.java](../src/main/java/gregtech/loaders/postload/recipes/FusionReactorRecipes.java): existing fusion recipes and startup thresholds.
+- [RecipeMaps.java](../src/main/java/gregtech/api/recipe/RecipeMaps.java): fusion, metal bender, wiremill and cutter recipe maps.
 - [EyeOfHarmonyRecipe.java](../src/main/java/tectech/recipe/EyeOfHarmonyRecipe.java): molten White Dwarf Matter, Black Dwarf Matter and Universium outputs.
 - [FoundryFakeModuleCostLoader.java](../src/main/java/gregtech/loaders/postload/FoundryFakeModuleCostLoader.java): published module installation cost, not the Collapser craft.
