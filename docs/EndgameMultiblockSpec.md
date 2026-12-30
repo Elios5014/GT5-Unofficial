@@ -1,56 +1,77 @@
-# Condenseur de matiere primordiale
+# Stellar Confinement Reactor
 
-**Statut :** proposition de design, non implementee. **Palier :** UXV, apres l'Astral Array Fabricator.
+**Status:** Design proposal, not implemented. **Progression:** UXV, with a fusion-processing first tier and a stellar upgrade after the Eye of Harmony (EoH) and Astral Array Fabricator, before the Universal Collapser.
 
-## Role
+## Purpose
 
-Transformer les produits de la filiere de l'Eye of Harmony en Primordial Matter avec une latence faible et previsible. Le Condenseur specialise une seule recette du Transcendent Plasma Mixer (TPM) : il ne remplace ni l'Eye of Harmony ni le TPM generaliste. Pas de nouveau fluide, de mecanique aleatoire ou de bonus de rendement.
+The same multiblock starts as a high-throughput fusion crafter and can later be upgraded to contain a star. The first tier spends power to make existing fusion products faster. The stellar tier adds four core-forming modules, continuous wireless power and **Horizon Condensate**, a new fluid used to craft UXV components.
 
-## Progression
+Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as new reactor recipe inputs. Existing progression hardware can have upstream costs; the reactor must not turn those costs into a tax on each cycle or each liter of condensate.
 
-L'Astral Array Fabricator est deja fabrique au palier UXV dans le BEC et augmente le parallelisme de l'Eye of Harmony. La fabrication du controleur dans le BEC consomme **un Fabricator en plus de celui utilise dans l'Eye of Harmony**. Aucun lien entre machines ni verification d'un succes de quete : le composant consomme constitue le verrou de progression. Le Condenseur ne produit aucun composant requis pour sa propre construction.
+## Tier I: Fusion Crafting
 
-| Recette de construction proposee | Valeur initiale |
+- The BEC builds the base chamber. In this tier, the chamber requires fusion input and output hatches and an external power supply, but no stellar modules, stabilizer feeds or `4th material`. Its exact unlock within UXV is open; it does not depend on the stellar upgrade.
+- Run existing fusion crafting recipes. Keep their ingredients, outputs, startup threshold and minimum voltage. Check that the chamber can meet the startup threshold and supply the accelerated run before consuming inputs. Do not copy or rebalance the recipes themselves.
+- Start balancing at up to **4x processing speed** compared with recipe base duration, with a proportional increase in running EU/t to keep the energy cost per operation unchanged. Apply the acceleration once, not on top of existing fusion overclocks. The startup charge is separate and unchanged. Benchmark sustained throughput against the best existing fusion machine available at the same progression point before fixing a speed bonus.
+- This tier is a power consumer only. It cannot export EU, ignite a star, produce Horizon Condensate or enter the stellar instability system. After upgrading, the chamber can still run fusion, but it cannot craft and contain a star at the same time. Switching requires an idle chamber and, when leaving stellar operation, a complete shutdown.
+
+## Tier II: Stellar Modules and BEC Hardware
+
+Place one of each module around the central chamber. The BEC builds the module hardware once; the reactor forms and consumes the cores on site. Existing BEC parts below are proposed construction ingredients, not new recipes for those parts.
+
+| Module | Continuous feedstock | Proposed permanent hardware | Core function |
+| --- | --- | --- | --- |
+| White Dwarf | Molten White Dwarf Matter | Tier II Resonance Chamber, whose existing recipe uses White Dwarf Matter | Drives the reaction. |
+| Black Dwarf | Molten Black Dwarf Matter | Tier III Field Manipulator, whose existing recipe uses Black Dwarf Matter | Counterbalances the reaction. |
+| Universium | Molten Universium | Universium structural frame incorporated in a BEC-built module | Anchors the confinement field. |
+| Fourth module | `4th material` (new material; form and source TBD) | BEC-built module; construction ingredients TBD | Forms the fourth core needed for power extraction and condensate production. |
+
+The EoH supplies the first three molten feedstocks. Keep `4th material` as a placeholder, not a renamed existing fluid. Its first supply must be available before stellar ignition and the Universal Collapser; Tier I fusion is a candidate production route, not a decided recipe. Prefer the selected BEC parts over their highest-tier variants: some upgrades introduce the materials this design is trying to avoid. Use the existing Astral Array progression milestone, not a second disposable Fabricator. Do not require hardware made by the Universal Collapser or a pairing that needs it.
+
+## Operating the Star
+
+- Each of the four modules has a dedicated adjustable feed valve in mB/t and a one-core buffer. It accumulates feedstock into a core, then stops drawing until the buffer has room. Cores are internal and cannot be exported or recycled.
+- The player chooses a load. Each cycle commits one core from each module together. At higher load, shorter cycles increase power and condensate throughput, and raise stabilizer targets. The required average feed of a module is its core volume divided by the cycle duration. Feeding one module faster cannot compensate for a slower one.
+- If a module cannot supply its next core, commit none and ramp down. A feedstock shortage alone does not cause a rupture. The star still needs stabilizers until it goes out. Reserve enough output capacity for a full condensate lot before committing the next cycle, or ramp down without venting stored condensate.
+- Credit wireless EU continuously while the star is operating. Award a condensate lot only when a complete cycle stays within both stabilizer windows. Recovering a drifting star saves the reactor, but not the contaminated lot. No offline production and no duplicate EU or condensate credits on reloading.
+
+## Confinement and Failure
+
+The other two valves control liquid helium for cooling and DTR for confinement. Each flow has an independent safe window based on actual load, including during ramp-up and ramp-down. Judge the measured injection into the chamber, not the hatch's inventory. Too little or too much of either fluid builds instability; one fluid cannot compensate for the other. The controller displays the target, actual flow, direction of error and projected time to rupture.
+
+| State | Behavior |
 | --- | --- |
-| Machine | BEC, `TierEU.RECIPE_UXV` |
-| Intrants solides | 1 Astral Array Fabricator, 1 Transcendent Plasma Mixer, 16 Reinforced Temporal Structure Casings, 16 Reinforced Spatial Structure Casings |
-| Fluide | 144 000 mB de Boundless Cosmic Solder entangled |
-| Sortie | 1 controleur |
-| Duree | 12 000 ticks (10 min a 20 TPS) |
+| Ignition refused | Require all four cores and both flows within their startup windows before lighting the star. |
+| Stable | Instability decreases toward zero. At steady load, each clean cycle produces condensate. |
+| Drift | Instability rises with the largest deviation from a safe window. Adjust the valves or reduce load to recover. |
+| Critical | Visible and redstone alarms warn the player. Emergency shutdown discards the committed cycle and extinguishes the star if triggered before rupture. A normal shutdown keeps stabilization active through cooldown. |
+| Rupture | At maximum instability, the star explodes in-game. The chamber and controller are destroyed; the first version does not damage blocks outside the multiblock. |
 
-Les exigences de nanites du BEC et le cout de construction restent a calibrer avant implementation. Ne pas ajouter de recherche ou de recette de secours.
+Initial balancing targets: a window of +/-10% per flow, a critical alarm at 70% instability, and at least 200 loaded ticks to respond once that alarm triggers, even at zero or maximum flow. These are starting points, not final balance values. Persist instability, load, the active cycle and its output status. Reloading or briefly invalidating the structure must not reset an active star to a safe state.
 
-## Structure
+## UXV Progression
 
-Cube creux de **5 x 5 x 5**, controleur au centre de la face avant. Quatre Fluid Input Hatches, un Fluid Output Hatch et un Maintenance Hatch obligatoires. Les six hatches remplacent des casings au centre des faces laterales ou arriere : sur chaque face, seul le carre interieur de 3 x 3 est eligible. Les autres emplacements de l'enveloppe (91 blocs) sont des Reinforced Temporal Structure Casings. Les 27 blocs du volume interieur restent vides.
+1. Build the BEC chamber for accelerated fusion. After the Astral Array milestone, add the four modules and commission the stellar tier with EoH output and `4th material`.
+2. Produce Horizon Condensate in clean cycles. Use the Assembly Line to bond it to a Universium support and make a **Collapse Anchor**.
+3. Use Collapse Anchors in place of Graviton Shards in the intended Universal Collapser craft. Do not replace Graviton Shards in other recipes or in Forge of Gods upgrades.
 
-Alimentation exclusivement via le reseau d'energie sans fil du proprietaire, comme le TPM. Ni Energy Hatch ni Dynamo Hatch. Les entrees et la sortie doivent pouvoir contenir au moins un lot complet. Les rotations horizontales sont autorisees ; une coque incomplete, une hatch en trop ou une hatch mal placee ne forme pas la structure.
+A **Horizon Lens** is a second candidate: bond the condensate to an existing pre-Collapser optical blank for a future UXV optics recipe. Keep it out of the first Collapser craft until it has a distinct use.
 
-## Cycle de production
+The checkout's `FoundryFakeModuleCostLoader` lists installation materials for the Universal Collapser module, not a crafting recipe using Graviton Shards. Locate the real craft in the target pack before setting the replacement item count. Do not change the installation cost as a stand-in.
 
-| Parametre | Par lot |
-| --- | --- |
-| Intrants | 1 000 mB de Raw Star Matter, 1 000 mB de SpaceTime fondu, 1 000 mB de Space fondu, 1 000 mB de DTR |
-| Sortie | 1 000 mB de Primordial Matter |
-| Energie sans fil | 200 000 000 000 EU debites une fois au demarrage |
-| Duree | 25 ticks (1,25 s a 20 TPS) |
-| Parallelisme / overclock | 1 lot a la fois, ni overclock ni batch mode |
+## Acceptance Checks
 
-Reference TPM : circuit 24, 100 ticks a 2 000 000 000 EU/t. Le Condenseur conserve la recette et les EU par lot, mais est quatre fois plus rapide qu'un lot TPM pris isolement (800 contre 200 mB/s a 20 TPS). Il ne pretend pas battre le TPM en parallele. Aucun circuit n'est requis : le controleur n'a qu'une seule recette. L'ecran indique la recette, le debit d'energie par lot et la cause d'attente.
+- In Tier I, compare a supported fusion recipe with the existing machine: same inputs, outputs and startup requirement, shorter processing time, and no energy generation. Test insufficient startup energy, insufficient running power and blocked output.
+- Verify that the upgrade does not consume any Horizon Condensate, that no stellar output is available in Tier I, and that mode changes cannot interrupt or duplicate a committed cycle.
+- Sustain nominal power and condensate with all four feeds. Starve each module in turn and verify ramp-down without consuming a partial set of cores.
+- For both stabilizers, test undersupply, oversupply, recovery, emergency shutdown and uncorrected rupture. Confirm that a full input hatch does not count as oversupply and that a recovered dirty cycle yields no condensate.
+- Fill the condensate output, reload mid-cycle and invalidate the structure. Verify no lost stored fluid, duplicated output or bypassed instability.
+- Validate the end-to-end Collapser dependency chain and the bill of materials. Measure sustainable EU/t and condensate throughput at each load against upstream production; leave exact rates and recipe quantities open until balanced.
 
-Ne rien consommer si un intrant, l'energie ou la place en sortie manque au demarrage. Si la sortie se remplit en cours de cycle, conserver le produit en attente sans relancer de lot ni debiter a nouveau. Persister le lot et sa progression au dechargement du chunk ; si la structure devient invalide, suspendre puis reprendre apres reformation. Utiliser des entiers 64 bits ou `BigInteger` pour le calcul et le debit d'energie. Avant implementation, verifier que la sequence de debit et de consommation peut respecter ces garanties avec les outils existants.
+## Repository References
 
-## Criteres de validation
-
-- BEC : sans Fabricator, la recette du controleur ne demarre pas. L'Eye of Harmony, ses recettes et le TPM restent inchanges.
-- Structure : la coque et les six hatches valides passent dans les quatre orientations ; un bloc manquant, une hatch supplementaire ou un bloc dans la cavite echoue.
-- Lot nominal : comparer intrants, produit, duree et energie au tableau. A 200 000 000 000 EU disponibles, le lot demarre ; avec 1 EU de moins, rien n'est consomme.
-- Resilience : remplir la sortie en cours de lot, decharger/recharger le chunk, invalider puis reformer la structure. Pour chaque cas, verifier qu'un lot paye livre exactement une sortie et qu'il n'y a pas de double debit.
-- Equilibrage : mesurer la latence et le debit soutenu face au TPM avec 1 puis 4 paralleles. Si le premier avantage ne justifie pas le cout de construction, revoir le cout avant de changer les ratios de recette.
-
-## References dans le depot
-
-- [BECRecipes.java](../src/main/java/gregtech/loaders/postload/recipes/BECRecipes.java) : recette UXV de l'Astral Array Fabricator.
-- [MTEEyeOfHarmony.java](../src/main/java/tectech/thing/metaTileEntity/multi/MTEEyeOfHarmony.java) : installation du Fabricator et calcul du parallelisme.
-- [TranscendentPlasmaMixerRecipes.java](../src/main/java/gregtech/loaders/postload/recipes/TranscendentPlasmaMixerRecipes.java) : recette de Primordial Matter.
-- [MTETranscendentPlasmaMixer.java](../src/main/java/gregtech/common/tileentities/machines/multi/MTETranscendentPlasmaMixer.java) : alimentation sans fil et parallelisme du TPM.
+- [BECMetaMaterialRecipes.java](../src/main/java/gregtech/loaders/postload/recipes/BECMetaMaterialRecipes.java): existing Resonance Chamber and Field Manipulator recipes.
+- [BECRecipes.java](../src/main/java/gregtech/loaders/postload/recipes/BECRecipes.java): Astral Array Fabricator recipe.
+- [FusionReactorRecipes.java](../src/main/java/gregtech/loaders/postload/recipes/FusionReactorRecipes.java): existing fusion recipes and startup thresholds.
+- [EyeOfHarmonyRecipe.java](../src/main/java/tectech/recipe/EyeOfHarmonyRecipe.java): molten White Dwarf Matter, Black Dwarf Matter and Universium outputs.
+- [FoundryFakeModuleCostLoader.java](../src/main/java/gregtech/loaders/postload/FoundryFakeModuleCostLoader.java): published module installation cost, not the Collapser craft.
