@@ -56,24 +56,28 @@ In stellar mode, the star feeds a private power bus shared by the processing mod
 
 - Each of the four modules has a dedicated adjustable feed valve in mB/t and a one-core buffer. It accumulates feedstock into a core, then stops drawing until the buffer has room. Cores are internal and cannot be exported or recycled.
 - The player chooses a load. Each cycle commits one core from each module together. At higher load, shorter cycles increase power and condensate throughput, and raise stabilizer targets. The required average feed of a module is its core volume divided by the cycle duration. Feeding one module faster cannot compensate for a slower one.
-- **No demand does not mean idle.** Unless the player adjusts the load, the star keeps running at the selected load with zero power demand. It still consumes cores and stabilizers and produces condensate from clean cycles. Surplus power is exported when accepted and discarded otherwise. Power demand and export availability are not safety signals.
-- If a core is missing or the condensate output cannot reserve space for a full lot, commit no new set and ramp down to **holding**. The star stays lit at minimum confinement with nonzero stabilizer consumption, but produces neither EU nor condensate in holding. Resume production when all four cores and output space are available. An empty module or full output alone does not cause a rupture.
+- **The star stays lit until deliberately shut down or lost to collapse.** With zero power demand, it keeps running at the selected load. It still consumes cores and stabilizers and produces condensate from clean cycles. Surplus power is exported when accepted and discarded otherwise. Power demand and export availability are not safety signals.
+- If a core is missing or the condensate output cannot reserve space for a full lot, commit no new set and ramp down to **holding**. The star stays lit at minimum confinement with nonzero stabilizer consumption, but produces neither EU nor condensate in holding. Resume production when all four cores and output space are available. An empty module or full output alone does not cause collapse.
 - Award a condensate lot only when a complete cycle stays within both stabilizer windows. Recovering a drifting star saves the reactor, but not the contaminated lot. No offline production and no duplicate EU or condensate credits on reloading.
 
 ## Confinement and Failure
 
-The other two valves control liquid helium for cooling and DTR for confinement. Each flow has an independent safe window based on actual load, including during ramp-up and ramp-down. Judge the measured injection into the chamber, not the hatch's inventory. Too little or too much of either fluid builds instability; one fluid cannot compensate for the other. The controller displays the target, actual flow, direction of error and projected time to rupture.
+The other two valves control liquid helium for cooling and DTR for confinement. Each flow has an independent safe window based on actual load, including during ramp-up and ramp-down. Judge the measured injection into the chamber, not the hatch's inventory. Too little or too much of either fluid builds instability; one fluid cannot compensate for the other. The controller displays the target, actual flow, direction of error and projected time to collapse.
 
 | State | Behavior |
 | --- | --- |
 | Ignition refused | Require all four cores and both flows within their startup windows before lighting the star. |
 | Stable | Instability decreases toward zero. At steady load, each clean cycle produces condensate. |
-| Holding | The star remains lit and monitored at minimum confinement. Holding has its own safe flow windows; bad stabilizer flow can still cause a rupture. |
+| Holding | The star remains lit and monitored at minimum confinement. Holding has its own safe flow windows; bad stabilizer flow can still cause collapse. |
 | Drift | Instability rises with the largest deviation from a safe window. Adjust the valves or reduce load to recover. |
-| Critical | Visible and redstone alarms warn the player. Emergency shutdown discards the committed cycle and extinguishes the star if triggered before rupture. A normal shutdown keeps stabilization active through cooldown. |
-| Rupture | The star explodes at maximum instability, destroys the chamber and controller, and cuts off both internal power and wireless generation from the reactor. The player must repair the structure and relight the star. The first version does not damage blocks outside the multiblock. |
+| Critical | Visible and redstone alarms warn the player. Correct the flows or request shutdown. An emergency stop aborts the committed cycle but cannot bypass cooldown. |
+| Shutdown | A deliberate stop blocks new core cycles and ramps the star down. Keep both stabilizer flows inside the changing safe windows until the controller confirms extinction. Cutting the feeds early can still cause collapse. |
+| Singularity | At maximum instability the star collapses into an irreversible singularity. Internal power, wireless generation and condensate production stop immediately. The singularity starts pulling nearby entities and absorbing the reactor from the chamber outward. Restoring flow no longer saves it. |
+| Black hole | As the singularity absorbs matter, its pull strengthens and its reach grows. After absorbing enough matter it becomes a black hole and can consume nearby terrain and machines within a capped radius. This is gradual, not an instant explosion. |
 
 Initial balancing targets: a window of +/-10% per flow, a critical alarm at 70% instability, and at least 200 loaded ticks to respond once that alarm triggers, even at zero or maximum flow. These are starting points, not final balance values. Persist instability, load, the active cycle and its output status. Reloading or briefly invalidating the structure must not reset an active star to a safe state.
+
+Persist the collapse at the chamber center, independently of the controller it can destroy. Consume blocks in bounded steps, respect server block protections, and do not load chunks to continue absorption. The growth rate, maximum radius and final cleanup are open balancing decisions. Absorbed matter does not produce items, fluid or energy.
 
 ## UXV Progression
 
@@ -96,7 +100,8 @@ The checkout's `FoundryFakeModuleCostLoader` lists installation materials for th
 - Verify that the upgrade does not consume any Horizon Condensate and that no stellar output is available in Tier I. Run fusion and a physical processing job concurrently while the star is lit; verify correct recipe I/O, confinement priority and no double-counted EU.
 - Run the same batch internally and externally. Verify that internal processing finishes sooner and spends less energy per output, that its full cost reduces wireless export once reserve changes are accounted for, and that falling generation pauses jobs rather than starving confinement.
 - Sustain nominal power and condensate with all four feeds and no power users. Block wireless export and verify that the star stays lit. Starve each core module in turn and verify holding and automatic recovery without consuming a partial set of cores.
-- For both stabilizers, test undersupply, oversupply, recovery, emergency shutdown and uncorrected rupture. Confirm that a full input hatch does not count as oversupply and that a recovered dirty cycle yields no condensate.
+- For both stabilizers, test undersupply, oversupply, recovery and uncorrected collapse. Test a controlled shutdown with both flows maintained, then repeat with a flow cut early to verify that cooldown does not grant immunity. Confirm that a full input hatch does not count as oversupply and that a recovered dirty cycle yields no condensate.
+- Force a collapse and verify that outputs stop immediately, absorption spreads gradually from the chamber, and controller loss or reload does not reset the singularity. Verify that growth stops at the configured radius and cannot consume protected blocks.
 - Fill the condensate output, reload mid-cycle and invalidate the structure. Verify no lost stored fluid, duplicated output or bypassed instability.
 - Validate the end-to-end Collapser dependency chain and the bill of materials. Measure sustainable EU/t and condensate throughput at each load against upstream production; leave exact rates and recipe quantities open until balanced.
 
