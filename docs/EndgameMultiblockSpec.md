@@ -38,7 +38,7 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 **Decided:** an intermediate step during EoH progression, built around White Dwarf Matter, Black Dwarf Matter and Universium. **The rest of this section is proposed (P).**
 
 - **Upgrade:** turn three of the four plain arms into the White Dwarf, Black Dwarf and Universium anchors. The fourth arm stays plain and visibly empty. The spans bend a little more than in Tier I. The hardware uses the Pristine Electrogravitic Valve, one tier below the Tier II candidate.
-- **One anchor at a time:** the EoH gives White Dwarf Matter at recipe tiers 0 to 2, Black Dwarf Matter at tiers 3 to 5 and Universium at tiers 6 to 8. Each anchor can therefore be added as soon as its material is available. The first raises the maximum fusion speed bonus to 2x and the second to 4x, both still on external EU. The third lights the star.
+- **One anchor at a time:** the EoH gives White Dwarf Matter at recipe tiers 0 to 2, Black Dwarf Matter at tiers 3 to 5 and Universium at tiers 6 to 9. Each anchor can therefore be added as soon as its material is available. The first raises the maximum fusion speed bonus to 2x and the second to 4x, both still on external EU. The third lights the star.
 - **Feeds:** the same three molten feeds and the same feed valves as in Tier II, in smaller amounts.
 - **Reward:** the star powers the reactor's own fusion, so it needs no external EU, and heat tuning speeds it up to **8x**. It exports nothing, because power extraction needs the fourth core. It has no module slots, jobs or condensate.
 - **Learning step:** coolant and DTR, moving targets, sensors, alarms and shutdown work as in Tier II, with wider safe windows of +/-20%.
