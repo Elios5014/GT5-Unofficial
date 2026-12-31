@@ -187,6 +187,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final CheckRecipeResult UNSTABLE = SimpleCheckRecipeResult.ofFailure("star_unstable");
     /** From the maximum temperature until the core is safe again. No recipe starts, and only coolant helps. */
     private boolean overheating;
+    /** The loss of a star turned the machine off, and the next star turns it on again. */
+    private boolean resumeWithStar;
     private int overheatSeconds;
     /** EU and matter lost by a hot core, in EU. A cold one gives them back. */
     private double storedEnergy;
@@ -768,6 +770,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             star.ignite(nextTier());
             // The panel would still tell why the last star was lost
             getBaseMetaTileEntity().setShutDownReason(ShutDownReasonRegistry.NONE);
+            if (resumeWithStar) getBaseMetaTileEntity().enableWorking();
+            resumeWithStar = false;
             overheating = false;
             overheatSeconds = 0;
             setMass(1);
@@ -878,6 +882,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
         if (star.instability >= 1) {
             star.goOut(true);
+            resumeWithStar = getBaseMetaTileEntity().isAllowedToWork();
             collapse();
             return;
         }
@@ -1542,6 +1547,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         super.saveNBTData(tag);
         tag.setInteger("anchors", anchors);
         tag.setTag("star", star.save());
+        tag.setBoolean("resumeWithStar", resumeWithStar);
         tag.setBoolean("flying", flying);
         tag.setLong("launchTick", launchTick);
         tag.setLong("landingTick", landingTick);
@@ -1564,6 +1570,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         super.loadNBTData(tag);
         anchors = tag.getInteger("anchors");
         star.load(tag.getCompoundTag("star"));
+        resumeWithStar = tag.getBoolean("resumeWithStar");
         flying = tag.getBoolean("flying");
         launchTick = tag.getLong("launchTick");
         landingTick = tag.hasKey("landingTick") ? tag.getLong("landingTick") : NOT_LANDING;
