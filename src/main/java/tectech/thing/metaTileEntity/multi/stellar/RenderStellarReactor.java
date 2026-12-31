@@ -77,6 +77,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final float RING_BEND = 0.4F;
     private static final Vector3f HOT = new Vector3f(0.95F, 0.99F, 1F);
     private static final Vector3f COLD_EDGE = new Vector3f(1F, 0.32F, 0.06F);
+    private static final Vector3f DWARF_EDGE = new Vector3f(1F, 0.42F, 0.12F);
     private static final Vector3f EDGE = new Vector3f(0.05F, 0.58F, 1F);
     private static final Vector3f HOT_EDGE = new Vector3f(0.72F, 0.22F, 1F);
     /** Temperatures of these colors, in megakelvins. */
@@ -238,8 +239,10 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         float power = reactor.power(partialTicks);
         float orbit = reactor.orbit(partialTicks);
         double mass = reactor.mass(partialTicks);
-        setEdgeColor(reactor.temperature());
-        float strength = (float) (0.5 + 0.5 * mass);
+        if (reactor.isDwarf()) edge.set(DWARF_EDGE);
+        else setEdgeColor(reactor.temperature());
+        // Twice as strong for the heaviest dwarf star
+        float strength = (float) (0.5 + 0.5 * Math.min(1, mass) + Math.log10(Math.max(1, mass)));
         float starRadius = (float) StellarTier.radius(mass) / SCALE * power;
         float time = GTMod.clientProxy()
             .getAnimationRenderTicks() / 20F;

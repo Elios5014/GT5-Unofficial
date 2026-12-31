@@ -23,7 +23,9 @@ public enum StellarTier {
     /** EU that the Tier I star can hold. */
     public static final double ENERGY_CAPACITY = 2.5e13;
     private static final double RADIUS = 4.3;
-    private static final double COOLANT_PER_MASS = 40, DTR_PER_MASS = 30;
+    private static final double COOLANT_PER_MASS = 10, DTR_PER_MASS = 30;
+    /** Part of the maximum temperature. */
+    public static final double OVERHEATING = 0.8;
     /** Startup EU of the easiest fusion recipes, which run at the temperature of the sun. */
     private static final double COLDEST_STARTUP = 4e7;
 
@@ -69,30 +71,32 @@ public enum StellarTier {
     }
 
     /**
-     * One second of the Tier I core. Burning fuel heats it, coolant and radiation cool it, and it takes about a minute
-     * to settle. The hotter it is, the more each mB of coolant takes away.
+     * One second of the Tier I core. Burning fuel heats it and only coolant can cool it. It settles within a minute, at
+     * a temperature that is proportional to the mass and inverse to the coolant.
      *
      * @param anchors each one holds more fuel, which heats the core by 50% more
      * @param burning whether a recipe is running
-     * @param coolant in mB/t
+     * @param coolant in mB/t of SpaceTime
      * @param drift   see {@link #drift}
      */
     public static double nextFusionTemperature(double temperature, int anchors, double mass, boolean burning,
         double coolant, double drift) {
-        double heating = burning ? 3 * mass * (1 + 0.5 * anchors) * (1 + drift) : 0;
-        return temperature + heating - temperature * (0.01 + 0.0005 * coolant);
+        double heating = burning ? 3 * mass * (1 + 0.5 * anchors) * (1 + drift) : -0.01 * temperature;
+        return temperature + heating - temperature * 0.0004 * coolant;
     }
 
     /**
      * Tier I: a core hotter than the recipe needs is up to 2x faster, and 1x more for each anchor. A colder one keeps
-     * 75% of the speed.
+     * 75% of the speed. Above 80% of its maximum temperature it overheats, and gets down to a quarter of its speed.
      */
     public static double fusionSpeed(double temperature, double recipeTemperature, int anchors) {
         double needed = Math.max(SUN_TEMPERATURE, recipeTemperature);
-        return Math.max(0.75, Math.min(2 + anchors, Math.sqrt(temperature / needed)));
+        double heat = temperature / fusionMaxTemperature(anchors);
+        double overheating = Math.max(0, Math.min(1, (heat - OVERHEATING) / (1 - OVERHEATING)));
+        return Math.max(0.75, Math.min(2 + anchors, Math.sqrt(temperature / needed))) * (1 - 0.75 * overheating);
     }
 
-    /** The core vents at this temperature. */
+    /** The core collapses when it stays at this temperature. */
     public static double fusionMaxTemperature(int anchors) {
         return FUSION.maxTemperature + 100 * anchors;
     }

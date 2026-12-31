@@ -18,8 +18,11 @@ public class TileEntityStellarReactor extends TileEntity {
     private double massFrom, massTarget;
     private long massTick;
 
-    void setMass(double from, double target, long tick) {
-        if (tick == massTick) return;
+    private boolean dwarf;
+
+    void setMass(double from, double target, long tick, boolean dwarf) {
+        if (tick == massTick && dwarf == this.dwarf) return;
+        this.dwarf = dwarf;
         massFrom = from;
         massTarget = target;
         massTick = tick;
@@ -54,6 +57,10 @@ public class TileEntityStellarReactor extends TileEntity {
         return modules >> 4 * direction & 15;
     }
 
+    public boolean isDwarf() {
+        return dwarf;
+    }
+
     void setFlight(long launchTick, long landingTick) {
         if (launchTick == this.launchTick && landingTick == this.landingTick) return;
         this.launchTick = launchTick;
@@ -79,7 +86,8 @@ public class TileEntityStellarReactor extends TileEntity {
     }
 
     public double mass(float partialTicks) {
-        return StellarTier.FUSION.mass(massFrom, massTarget, time(partialTicks) - massTick);
+        return (dwarf ? StellarTier.DWARF : StellarTier.FUSION)
+            .mass(massFrom, massTarget, time(partialTicks) - massTick);
     }
 
     private double time(float partialTicks) {
@@ -111,6 +119,7 @@ public class TileEntityStellarReactor extends TileEntity {
         tag.setDouble("massFrom", massFrom);
         tag.setDouble("massTarget", massTarget);
         tag.setLong("massTick", massTick);
+        tag.setBoolean("dwarf", dwarf);
         tag.setFloat("temperature", temperature);
     }
 
@@ -123,6 +132,7 @@ public class TileEntityStellarReactor extends TileEntity {
         massFrom = tag.getDouble("massFrom");
         massTarget = tag.getDouble("massTarget");
         massTick = tag.getLong("massTick");
+        dwarf = tag.getBoolean("dwarf");
         temperature = tag.getFloat("temperature");
     }
 

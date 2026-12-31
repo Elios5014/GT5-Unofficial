@@ -57,17 +57,18 @@ class StellarTierTest {
     @Test
     void coolantSetsTheTemperatureOfTheFusionCore() {
         assertTrue(settle(1, 0) > FUSION.maxTemperature, "a full core needs coolant");
-        assertEquals(150, settle(1, 20), 1);
-        assertEquals(75, settle(1, 60), 1);
-        assertEquals(90, settle(0.3, 0), 2, "a small core cools itself");
+        assertEquals(150, settle(1, 50), 1);
+        assertEquals(75, settle(1, 100), 1);
+        assertTrue(settle(0.3, 0) > FUSION.maxTemperature, "even a small one");
         assertTrue(StellarTier.nextFusionTemperature(100, 0, 1, false, 0, 0) < 100);
     }
 
     @Test
     void aHotFusionCoreIsFasterButWastesMore() {
         assertEquals(1, StellarTier.fusionSpeed(66, 66, 0));
-        assertEquals(2, StellarTier.fusionSpeed(200, 15, 0));
-        assertEquals(4, StellarTier.fusionSpeed(400, 15, 2));
+        assertEquals(2, StellarTier.fusionSpeed(150, 15, 0));
+        assertEquals(0.5, StellarTier.fusionSpeed(200, 15, 0), 1e-9, "overheating");
+        assertEquals(4, StellarTier.fusionSpeed(300, 15, 2));
         assertEquals(0.75, StellarTier.fusionSpeed(0, 150, 0));
         assertEquals(1.2, StellarTier.fusionEfficiency(0));
         assertEquals(1, StellarTier.fusionEfficiency(0.6325), 1e-3);

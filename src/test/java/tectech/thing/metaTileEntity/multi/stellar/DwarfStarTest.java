@@ -1,0 +1,98 @@
+package tectech.thing.metaTileEntity.multi.stellar;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import net.minecraft.nbt.NBTTagCompound;
+
+import org.junit.jupiter.api.Test;
+
+class DwarfStarTest {
+
+    private static final long SEED = 42;
+
+    private static DwarfStar lit() {
+        DwarfStar star = new DwarfStar();
+        star.ignite();
+        return star;
+    }
+
+    @Test
+    void flowsOnTheirTargetsKeepItStable() {
+        DwarfStar star = lit();
+        star.setHeatSetting(100);
+        double coolant = star.coolantTarget, dtr = star.dtrTarget;
+        for (int second = 0; second < 1200; second++) {
+            double mass = StellarTier.DWARF.mass(1, 10, second * 20);
+            star.update(SEED, second * 20L, mass, second > 600 ? 1 : 0, coolant, dtr);
+            assertTrue(star.instability < StellarTier.CRITICAL_INSTABILITY, "second " + second);
+            coolant = star.coolantTarget;
+            dtr = star.dtrTarget;
+        }
+        assertEquals(0, star.instability);
+        assertEquals(8, star.speedBonus(), 1e-6);
+        assertTrue(star.efficiency() > 1);
+    }
+
+    /** One regulator and one sensor for each fluid, set for a full star. */
+    @Test
+    void sensorsAndRegulatorsAreEnough() {
+        DwarfStar star = lit();
+        star.setHeatSetting(100);
+        double[] hatch = new double[2];
+        double worst = 0;
+        for (int second = 0; second < 3600; second++) {
+            double mass = StellarTier.DWARF.mass(1, 10, second * 20);
+            if (star.read(MTEStellarSensor.Reading.COOLANT_LOW) > 0) hatch[0] += 400;
+            if (star.read(MTEStellarSensor.Reading.DTR_LOW) > 0) hatch[1] += 1500;
+            double coolant = Math.min(hatch[0], DwarfStar.MAX_INTAKE * star.coolantTarget),
+                dtr = Math.min(hatch[1], DwarfStar.MAX_INTAKE * star.dtrTarget);
+            hatch[0] -= coolant;
+            hatch[1] -= dtr;
+            star.update(SEED, second * 20L, mass, second % 600 > 300 ? 1 : 0, coolant, dtr);
+            worst = Math.max(worst, star.instability);
+        }
+        assertTrue(worst < StellarTier.CRITICAL_INSTABILITY, "worst instability " + worst);
+    }
+
+    @Test
+    void itGoesOutWithoutFluids() {
+        DwarfStar star = lit();
+        int seconds = 0;
+        while (star.instability < 1) star.update(SEED, 20L * seconds++, 1, 0, 0, 0);
+        assertTrue(seconds >= 40 && seconds < 50, "lost after " + seconds + " s");
+        star.goOut(true);
+        assertFalse(star.isLit());
+        assertEquals(DwarfStar.COOLDOWN_SECONDS, star.cooldown);
+    }
+
+    @Test
+    void aFullStarNeedsACoreEveryTenSeconds() {
+        DwarfStar star = lit();
+        int cores = 0;
+        for (int second = 0; second < 100; second++) {
+            if (star.advanceCycle(10)) {
+                star.feed(true);
+                cores++;
+            }
+        }
+        assertTrue(cores >= 9 && cores <= 10, cores + " cores");
+        star.feed(false);
+        assertFalse(star.produces());
+        assertEquals(1, star.targetMass());
+    }
+
+    @Test
+    void itIsSaved() {
+        DwarfStar star = lit();
+        star.setLoad(1000);
+        assertEquals(100, star.getLoad());
+        star.update(SEED, 0, 5, 1, 100, 100);
+        DwarfStar loaded = new DwarfStar();
+        NBTTagCompound tag = star.save();
+        loaded.load(tag);
+        assertEquals(tag, loaded.save());
+        assertTrue(loaded.produces());
+    }
+}

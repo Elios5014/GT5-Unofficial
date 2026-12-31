@@ -1719,6 +1719,7 @@ public enum MetaTileEntityIDs {
     HeliothermalPlasmaFabricator(15414),
     HeliofusionExoticizer(15415),
     StellarReactor(15416),
+    StellarSensor(15417),
     UncertaintyResolver(15430),
     UncertaintyResolverX(15431),
     OpticalSlaveConnector(15440),

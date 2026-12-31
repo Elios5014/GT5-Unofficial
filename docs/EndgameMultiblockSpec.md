@@ -16,7 +16,7 @@ Values marked **(P)** are proposals or starting points. They need balancing in g
 
 The reactor's main purpose is power. At full load it must beat all the antimatter machines a player runs once MHDCSM-stabilized SSASS are available. Keeping the star stable is the player's work, and losing it can destroy the base.
 
-Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent reactor inputs. Progression hardware can have upstream costs, but the reactor must not turn them into a tax on each cycle or each liter of condensate.
+**Decided:** molten SpaceTime cools Tier I and molten Eternity cools the Dwarf Star. The coolant of Tier II is open. Do not add MagMatter or Eternal Singularities as permanent reactor inputs, and do not turn the cost of progression hardware into a tax on each cycle or each liter of condensate.
 
 ## Shape
 
@@ -50,12 +50,14 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 **Decided:** an intermediate step during EoH progression, built around White Dwarf Matter, Black Dwarf Matter and Universium. It can export power, about 10^14 EU/t at first and up to 10^15 EU/t, never 10^16. **The rest of this section is proposed (P).**
 
 - **Upgrade:** turn three of the four plain modules into the White Dwarf, Black Dwarf and Universium anchors. The fourth module stays plain. The ring bends a little more than in Tier I. The hardware uses the Pristine Electrogravitic Valve, one tier below the Tier II candidate.
-- **One anchor at a time:** the EoH gives White Dwarf Matter at recipe tiers 0 to 2, Black Dwarf Matter at tiers 3 to 5 and Universium at tiers 6 to 9. Each anchor can therefore be added as soon as its material is available. Until the star is lit, all of them work on external EU: each one adds 100 MK to the maximum temperature, 1x to the maximum speed bonus and 50% to the heating. The third one lights the star. **Built in game, except the star.**
-- **Feeds:** the same three molten feeds and the same feed valves as in Tier II, in smaller amounts.
+- **One anchor at a time:** the EoH gives White Dwarf Matter at recipe tiers 0 to 2, Black Dwarf Matter at tiers 3 to 5 and Universium at tiers 6 to 9. Each anchor can therefore be added as soon as its material is available. Until the star is lit, all of them work on external EU: each one adds 100 MK to the maximum temperature, 1x to the maximum speed bonus and 50% to the heating. The third one makes it possible to light the star. **Built in game.**
+- **Feeds:** the same three molten feeds as in Tier II, in smaller amounts: 144 L of each per cycle, every 10 seconds at full load. Without them the star shrinks to its lowest mass and produces nothing, but still needs both flows.
 - **Reward:** the star does one of two jobs at a time. It either powers the reactor's own fusion, which then needs no external EU and gets up to **8x** speed from heat tuning, or it exports EU. It has no module slots and makes no condensate.
 - **Power:** the player sets the load, as in Tier II. Output is about 1.2 x 10^14 EU/t at 50% load and 1 x 10^15 EU/t at 100%, which is close to two of the best SSASS. The fourth core is what makes 10^16 possible.
-- **Learning step:** coolant and DTR, moving targets, sensors, alarms and shutdown work as in Tier II, with wider safe windows of +/-20%.
-- **Failure:** the star is too light to become a singularity. At maximum instability it goes out, the cores inside are lost, and it must cool down before it can be lit again. It never damages blocks.
+- **Learning step:** coolant (molten Eternity) and DTR, moving targets, sensors and shutdown work as in Tier II, with wider safe windows of +/-20%. **Decided:** both flows are target flows, and the player sets them outside of the reactor, by what reaches the hatches.
+- **Failure:** the star is too light to become a singularity. At maximum instability, 40 seconds with a very wrong flow, it goes out. The cores inside, the running recipe and its inputs are lost, and it must cool down for 5 minutes before it can be lit again. Instability also slows the crafts, down to a quarter of their speed. It never damages blocks.
+- **Shutdown:** the player switches the star off. It shrinks back to one solar mass, and goes out when it is stable and the recipe is done.
+- **Sensor:** a Stellar Sensor Hatch reads one thing at a time, chosen with a screwdriver: instability, a flow that is too low or too high, or a missing core. Flows warn halfway to the edge of the window. One regulator and one sensor for each fluid are enough to hold a star, with a yield of 70% to 100%. The star swallows up to 20 times its need, so that no excess waits in the hatches: an oversized supply is wasted.
 - The three anchors stay in place for Tier II, so nothing built here is wasted.
 
 ## Tier II: Anchors and Core Feeds
@@ -83,14 +85,14 @@ The upgrade needs a Perfected BEC component as permanent hardware. The candidate
 
 ## The Star's Quantities
 
-All tiers follow the same laws, and only the limits change. The code is `StellarTier`, and every number here is **(P)**. Only Tier I uses it in game so far.
+All tiers follow the same laws, and only the limits change. The code is `StellarTier`, and every number here is **(P)**. Tier I and Tier 1.5 use it in game.
 
 | Quantity | Tier I: Fusion | Tier 1.5: Dwarf Star | Tier II: Star |
 | --- | --- | --- | --- |
 | Maximum mass | 1 solar mass | 10 | 27 |
 | What sets the mass | Parallels in use | Load | Load |
 | Time to reach the maximum | 1 min | 2 min | 5 min |
-| Maximum core temperature | 200 MK, then it vents | 600 MK | 3,500 MK |
+| Maximum core temperature | 200 MK, then it collapses | 600 MK | 3,500 MK |
 | Maximum core pressure | 25 PPa | 25 PPa | 2,500 PPa |
 | Export at the maximum mass | 0 | 1 x 10^15 EU/t | 1.97 x 10^16 EU/t |
 | Craft speed bonus from tuning | Up to 2x | Up to 8x, heat only | Up to 64x, heat or pressure |
@@ -100,7 +102,7 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 - **Output:** 10^12 EU/t x mass^3. Real stars follow nearly the same law. It gives the load table of Tier II and the limit of Tier 1.5 with one formula.
 - **Failure:** real stars above about 25 solar masses can leave a black hole. At 27 the full star does, and at 10 the Dwarf Star cannot.
 - **Startup:** paying the startup EU of a recipe heats the core to the temperature of that recipe, from 15 MK for 40 million EU to 150 MK for 6 billion EU.
-- **Coolant, Tier 1.5 and II:** 40 mB/t per solar mass, x (1 + 0.4 x unused output + 0.5 x fusion use) x (1 + heat + 0.5 x pressure).
+- **Coolant, Tier 1.5 and II:** 10 mB/t per solar mass, x (1 + 0.4 x unused output + 0.5 x fusion use) x (1 + heat + 0.5 x pressure).
 - **DTR, Tier 1.5 and II:** 30 mB/t per solar mass, x (1 + 0.4 x used output + 0.5 x metalworking use) x (1 + 0.5 x heat + pressure).
 - **Pattern:** three slow waves of 57 to 305 seconds, with a start point unique to each star and each flow. They move a target by up to 10%, or 20% when fully tuned.
 - **Instability:** it rises at full speed once a flow is 30 points outside its window, and more slowly below that.
@@ -111,23 +113,25 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 
 | | Speed | Efficiency |
 | --- | --- | --- |
-| Tier I | 4x x sqrt(core temperature / temperature of the recipe), from 3x to 8x | 120% for a cold core, 100% at 63% of the maximum temperature and 70% at the maximum |
-| Modules, Tier 1.5 and II | Heat drives fusion, and pressure drives metalworking | From 50% to 100%: high when both flows are close to their targets, and when only the useful property is raised |
+| Tier I | 4x x sqrt(core temperature / temperature of the recipe), from 3x to 8x. Above 80% of the maximum temperature it falls, down to a quarter | 120% for a cold core, 100% at 63% of the maximum temperature and 70% at the maximum |
+| Tier 1.5 | 4x x heat bonus, up to 8x. No bonus outside of the safe window, and down to a quarter with instability | From 120% with both flows on their targets to 70% at the edge of the window. Export never gets more than 100% |
+| Modules, Tier II | Heat drives fusion, and pressure drives metalworking | From 50% to 100%: high when both flows are close to their targets, and when only the useful property is raised |
 
 - **Decided:** the efficiency applies to everything, so it multiplies the outputs and divides the EU cost. The reactor holds an internal equivalent energy that pays for it.
 - **Conservation (P):** a craft worth W EU changes the energy of the star by W x (1 / efficiency - efficiency). A hot core puts its lost outputs and EU into the star. A cold one takes them back as extra outputs and cheaper crafts. A craft adds its energy when it ends, and never takes more than the star has: with too little for a full batch, the efficiency falls towards 100%.
-- W is the EU of the recipe. Tier I holds up to 2.5 x 10^13 EU, about three minutes of hot Metastable Oganesson. The star loses it when it vents or goes out.
+- W is the EU of the recipe. Tier I holds up to 2.5 x 10^13 EU, about three minutes of hot Metastable Oganesson. The star loses it when it collapses or goes out.
 - **Tier II needs another price for W (P).** Bending costs almost no EU, so W = recipe EU would give free material once the products are recycled. There, W should follow the amount of matter, and the output of the star pays for it.
 
 ### Running Tier I
 
 **Decided:** Tier I has light, forgiving controls, to teach the mechanics. The coolant needs a dynamic part. The rest is **(P)**.
 
-- The core temperature is alive. Fuel heats it, by 3 MK/s at full mass. Radiation removes 1% of it per second. Each mB/t of Super Coolant removes another 0.05%. It settles in about a minute.
-- The player picks a trade-off: a hot core is fast and fills the star with energy, a cooler one is slower and spends that energy on better yields. A full core needs 20 mB/t to stay at 150 MK and 60 mB/t to stay at 75 MK. Below about two thirds of the maximum mass, it never overheats.
-- The heating also follows the pseudo-random pattern, by up to 20%, so a fixed valve makes the temperature wander.
-- At 200 MK the core vents: it drops to 15 MK, loses its stored energy, and runs at 3x speed and 70% efficiency for a minute. No recipe, item or startup EU is lost.
-- The controller sets the coolant valve. A **Heat Sensor Hatch** gives a redstone signal above a chosen temperature, so the coolant supply can be automated outside the reactor.
+- The core temperature is alive. Fuel heats it, by 3 MK/s at full mass, and only molten SpaceTime cools it: each mB/t removes 0.04% per second. It settles within a minute.
+- **Decided:** the reactor takes all the coolant that reaches its hatches, up to 250 mB/t. There is no valve in the controller: the player sets the flow with fluid regulators.
+- The player picks a trade-off: a hot core is fast and fills the star with energy, a cooler one is slower and spends that energy on better yields. A full core needs 50 mB/t to stay at 150 MK and 100 mB/t to stay at 75 MK. A smaller one needs less, in proportion, but no core can do without coolant.
+- The heating also follows the pseudo-random pattern, by up to 20%, so a fixed flow makes the temperature wander.
+- **Decided:** overheating slows the crafts down, and a core without coolant collapses. **(P)**: the speed falls above 160 MK. After a minute at 200 MK the star collapses: the running recipe, its inputs and the stored energy are lost, and the machine stops. No block is damaged, and it can be lit again at once. Any coolant before the end of that minute saves it.
+- A **Heat Sensor Hatch** gives a redstone signal above a chosen temperature, so the coolant supply can be automated outside the reactor.
 - The color of the star shows its temperature: orange, then blue, then violet.
 
 ## The Star's Three Jobs

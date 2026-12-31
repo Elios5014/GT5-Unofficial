@@ -1,0 +1,81 @@
+package tectech.thing.metaTileEntity.multi.stellar;
+
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.StatCollector;
+import net.minecraftforge.common.util.ForgeDirection;
+
+import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.common.tileentities.machines.MTEHeatSensor;
+
+/** Tells automation what is wrong with a star. It works like a heat sensor, for one reading at a time. */
+public class MTEStellarSensor extends MTEHeatSensor {
+
+    public enum Reading {
+
+        INSTABILITY,
+        COOLANT_LOW,
+        COOLANT_HIGH,
+        DTR_LOW,
+        DTR_HIGH,
+        CORE_MISSING;
+
+        private static final Reading[] VALUES = values();
+
+        String key() {
+            return "tt.stellar_sensor." + name().toLowerCase();
+        }
+    }
+
+    private Reading reading = Reading.INSTABILITY;
+
+    public MTEStellarSensor(int id, String name, String nameRegional, int tier) {
+        super(id, name, nameRegional, tier);
+    }
+
+    public MTEStellarSensor(String name, int tier, String[] description, ITexture[][][] textures) {
+        super(name, tier, description, textures);
+    }
+
+    @Override
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
+        return new MTEStellarSensor(mName, mTier, mDescriptionArray, mTextures);
+    }
+
+    public Reading getReading() {
+        return reading;
+    }
+
+    @Override
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
+        ItemStack tool) {
+        reading = Reading.VALUES[(reading.ordinal() + 1) % Reading.VALUES.length];
+        player.addChatMessage(
+            new ChatComponentTranslation("tt.stellar_sensor.reads", new ChatComponentTranslation(reading.key())));
+    }
+
+    @Override
+    public String[] getDescription() {
+        String[] lines = new String[4];
+        for (int i = 0; i < lines.length; i++) {
+            lines[i] = StatCollector.translateToLocal("tt.stellar_sensor.tooltip." + i);
+        }
+        return lines;
+    }
+
+    @Override
+    public void saveNBTData(NBTTagCompound tag) {
+        super.saveNBTData(tag);
+        tag.setInteger("reading", reading.ordinal());
+    }
+
+    @Override
+    public void loadNBTData(NBTTagCompound tag) {
+        super.loadNBTData(tag);
+        reading = Reading.VALUES[tag.getInteger("reading")];
+    }
+}
