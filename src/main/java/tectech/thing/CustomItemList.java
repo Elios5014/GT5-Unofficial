@@ -409,6 +409,7 @@ public enum CustomItemList implements IItemContainer {
     Godforge_HarmonicPhononTransmissionConduit,
     Godforge_FakeItemQGP,
 
+    CollapseAnchor,
     astralArrayFabricator;
 
     private ItemStack mStack;

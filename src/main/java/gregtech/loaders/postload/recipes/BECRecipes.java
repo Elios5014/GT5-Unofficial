@@ -660,6 +660,17 @@ public class BECRecipes implements Runnable {
             .eut(TierEU.RECIPE_UXV)
             .addTo(TecTechRecipeMaps.condensateMixingRecipes);
 
+        // Collapse Anchor
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.UniversiumVentCasing.get(4),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 16))
+            .fluidInputs(CondensateType.Universium.getEntangled(9_216), CondensateType.Eternity.getEntangled(2_304))
+            .itemOutputs(CustomItemList.CollapseAnchor.get(1))
+            .duration(600 * SECONDS)
+            .eut(TierEU.RECIPE_UXV)
+            .addTo(TecTechRecipeMaps.condensateMixingRecipes);
+
         // Stellar Metalworking Module
         addBec(
             CustomItemList.Machine_Multi_StellarMetalworks.get(1),

@@ -23,6 +23,7 @@ import tectech.thing.item.ItemEnderFluidLinkCover;
 import tectech.thing.item.ItemEuMeterGT;
 import tectech.thing.item.ItemParametrizerMemoryCard;
 import tectech.thing.item.ItemPowerPassUpgradeCover;
+import tectech.thing.item.ItemStellarPart;
 import tectech.thing.item.ItemTeslaCoilCapacitor;
 import tectech.thing.item.ItemTeslaCoilComponent;
 import tectech.thing.item.ItemTeslaCoilCover;
@@ -87,6 +88,7 @@ public class ThingsLoader implements Runnable {
 
         ItemTeslaCoilComponent.run();
         ItemAstralArrayFabricator.run();
+        ItemStellarPart.run();
         FakeItemQGP.run();
         TecTech.LOGGER.info("Crafting Components registered");
 
