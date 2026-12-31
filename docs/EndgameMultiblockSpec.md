@@ -2,7 +2,7 @@
 
 **Status:** design agreed in outline, production version not implemented. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
 **Destination:** GTNH upstream.
-**Progression:** UXV. The first tier processes fusion recipes. The stellar tier comes after the Eye of Harmony (EoH) and the Astral Array Fabricator, and before the Universal Collapser.
+**Progression:** UXV. The first tier processes fusion recipes, an intermediate tier follows during Eye of Harmony (EoH) progression, and the full stellar tier comes after the EoH and the Astral Array Fabricator, and before the Universal Collapser.
 
 Values marked **(P)** are proposals or starting points. They need balancing in game. Everything else is a design rule.
 
@@ -11,6 +11,7 @@ Values marked **(P)** are proposals or starting points. They need balancing in g
 | Stage | What the player builds | What it does |
 | --- | --- | --- |
 | Tier I: Fusion | A slightly distorted ring around a fusion core | Uses external EU to run existing fusion recipes faster. Generates no power. |
+| Tier 1.5: Dwarf Star | The same ring with the first three anchors: White Dwarf, Black Dwarf and Universium | Lights a small star that powers fusion inside the reactor. Exports nothing. |
 | Tier II: Star | The same ring, bent much further, with four anchors holding a live star | Does one job at a time: exports EU, crafts in modules, or makes Horizon Condensate. |
 
 The reactor's main purpose is power. At full load it must beat all the antimatter machines a player runs once MHDCSM-stabilized SSASS are available. Keeping the star stable is the player's work, and losing it can destroy the base.
@@ -31,6 +32,17 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 - Run existing fusion recipes without changing them. Check the startup threshold, the running power and the output space before consuming inputs.
 - Start balancing at up to 4x the recipe's base speed, with the same EU per operation **(P)**. Do not stack this on existing fusion overclocks. Measure it against the best fusion machine at the same progression point first.
 - This tier cannot export EU, light a star, make Horizon Condensate or become unstable.
+
+## Tier 1.5: Dwarf Star
+
+**Decided:** an intermediate step during EoH progression, built around White Dwarf Matter, Black Dwarf Matter and Universium. **The rest of this section is proposed (P).**
+
+- **Upgrade:** turn three of the four plain arms into the White Dwarf, Black Dwarf and Universium anchors. The fourth arm stays plain and visibly empty. The spans bend a little more than in Tier I. The hardware uses the Pristine Electrogravitic Valve, one tier below the Tier II candidate.
+- **Feeds:** the same three molten feeds and the same feed valves as in Tier II, in smaller amounts.
+- **Reward:** the star powers the reactor's own fusion, so it needs no external EU, and heat tuning speeds it up to **8x**. It exports nothing, because power extraction needs the fourth core. It has no module slots, jobs or condensate.
+- **Learning step:** coolant and DTR, moving targets, sensors, alarms and shutdown work as in Tier II, with wider safe windows of +/-20%.
+- **Failure:** the star is too light to become a singularity. At maximum instability it goes out, the cores inside are lost, and it must cool down before it can be lit again. It never damages blocks.
+- The three anchors stay in place for Tier II, so nothing built here is wasted.
 
 ## Tier II: Anchors and Core Feeds
 
@@ -187,10 +199,11 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 ## Progression
 
 1. Build the BEC ring for faster fusion.
-2. After the Astral Array Fabricator, make Strange Matter, upgrade the ring and light the star with EoH output.
-3. Once Astral Array Fabricators are mass-produced, build the Condensation Core and produce Horizon Condensate. This comes before the Stargate.
-4. Use the Assembly Line to bond condensate to a Universium support, making a **Collapse Anchor**.
-5. Use Collapse Anchors in place of Graviton Shards in the Universal Collapser craft. Do not replace Graviton Shards anywhere else.
+2. During EoH progression, use its White Dwarf Matter, Black Dwarf Matter and Universium to build three anchors and light the Dwarf Star.
+3. After the Astral Array Fabricator, make Strange Matter, add the fourth anchor, rebuild the spans and light the full star.
+4. Once Astral Array Fabricators are mass-produced, build the Condensation Core and produce Horizon Condensate. This comes before the Stargate.
+5. Use the Assembly Line to bond condensate to a Universium support, making a **Collapse Anchor**.
+6. Use Collapse Anchors in place of Graviton Shards in the Universal Collapser craft. Do not replace Graviton Shards anywhere else.
 
 `FoundryFakeModuleCostLoader` lists only what installing the Universal Collapser module costs. Find the real craft in the target pack before setting amounts. A **Horizon Lens** for a later UXV optics recipe is a second candidate. Keep it out until it has its own use.
 
@@ -214,7 +227,8 @@ Use GTNH's existing tools instead of custom systems.
 - The Strange Matter mixer's second condensate, and whether the EoH rework provides it.
 - Core feed amounts, coolant and DTR amounts, and the Strange Matter to condensate ratio.
 - The exact cost of the Condensation Core, and the Perfected component for the Tier II upgrade.
-- The exact Tier I unlock within UXV.
+- The exact Tier I and Tier 1.5 unlocks. Tier I must come before the EoH outputs it is upgraded with.
+- Whether Collapse Anchors gate the Universal Collapser or something closer to the Stargate.
 - How strongly several stars disturb each other, and the size of each target change.
 - The real Universal Collapser craft.
 - Final values for everything marked **(P)**.
@@ -222,7 +236,8 @@ Use GTNH's existing tools instead of custom systems.
 ## Acceptance Checks
 
 - **Tier I:** the same fusion recipe has the same inputs, outputs and startup requirement as in an existing machine, and finishes sooner. Test missing startup energy, missing running power and full output.
-- **Upgrade:** the arms stay in place and only the spans are rebuilt. No condensate is needed.
+- **Dwarf Star:** it runs fusion with no external EU, exports nothing, and goes out without damaging any block.
+- **Upgrades:** the arms stay in place and only the spans are rebuilt. No condensate is needed.
 - **Jobs:** in Craft and Condense, nothing reaches the network. Export returns after the last batch. A batch below the minimum size never interrupts export.
 - **Power:** measure net EU/t at each load, including the cost of the feeds, and compare it with 32 SSASS.
 - **Tuning:** the same batch at 0%, 50% and 100% shows 1x, 8x and 64x throughput, including when it reaches one tick.
