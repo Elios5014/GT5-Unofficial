@@ -90,5 +90,5 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 **À valider**
 - 16 L de chaque cœur par cycle au lieu de 144 L.
 - Pas de craft au-dessus de 70 % d'instabilité sur l'étoile naine.
-- Strange Matter : 1 poussière de Black Dwarf Matter, 1 000 L de condensat de Quark Gluon Plasma et 4 lingots de condensat de Cosmic Neutronium donnent 144 L en 60 s, en UXV.
+- Strange Matter : 1 poussière de Black Dwarf Matter, 1 000 L de condensat de Quark Gluon Plasma et 576 L de condensat de Cosmic Neutronium donnent 144 L en 60 s, en UXV.
 - Coût du mélangeur.

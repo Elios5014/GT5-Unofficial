@@ -112,7 +112,7 @@ The upgrade needs a Perfected BEC component as permanent hardware. The candidate
 - **Source:** the BEC, from condensate and a solid reactant. 
 - **Condensate mixer:** the only source. This BEC multiblock mixes two condensates with a solid reactant and outputs molten Strange Matter. **Decided:** it needs a Maxwell Gate on each side, one for each condensate. Each gate must be set to a single condensate, and the two must differ. **Built in game.** Its own cost, made in the BEC Assembler at UXV, is a proposal **(P)**.
 - **Second use:** the mixer also makes Collapse Anchors, so it needs both a fluid and an item output. Horizon Condensate must be added to the BEC's condensate types.
-- **Strange Matter recipe (P):** 1 Black Dwarf Matter dust, 1,000 L of Quark Gluon Plasma condensate and 4 ingots of Cosmic Neutronium condensate give 144 L in 60 seconds at UXV, up to 256 at once. An EoH rework could add a resource for it.
+- **Strange Matter recipe (P):** 1 Black Dwarf Matter dust, 1,000 L of Quark Gluon Plasma condensate and 576 L of Cosmic Neutronium condensate give 144 L in 60 seconds at UXV, up to 256 at once. An EoH rework could add a resource for it.
 
 ## The Star's Quantities
 
@@ -202,7 +202,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 - Neither the upgrade, the Astral Array Fabricator nor the Collapse Anchor may need a Universal Collapser or a Stargate part. The upgrade must not need Horizon Condensate either. The Stargate recipes are not in this repository, so check the window in the full pack.
 - Reserve output space for a full lot before the cycle starts. A cycle that leaves the safe windows gives no condensate, even if the star recovers.
 
-**Rule (decided):** a condensate is never solidified and exists only in the BEC's storage. The star sends Horizon Condensate straight into the BEC network through a BEC connector hatch, as the BEC Generator does, and never into an output hatch. It has no molten form, no generator recipe and no cell the player can fill. If the network has no room, the star holds.
+**Rule (decided):** a condensate is never solidified and exists only in the BEC's storage. There is no ingot or other solid form, and recipes give amounts in liters. The star sends Horizon Condensate straight into the BEC network through a BEC connector hatch, as the BEC Generator does, and never into an output hatch. It has no molten form, no generator recipe and no cell the player can fill. If the network has no room, the star holds.
 
 **Uses (decided):** Horizon Condensate gates endgame recipes, in a contained quantity of about a million liters. Because of the rule, they can only be BEC recipes. The Collapse Anchor takes none (decided): it must be cheaper and reachable at the end of Tier 1.5. Not coded: the recipe below is to be discussed first.
 
@@ -210,7 +210,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 | --- | --- | --- |
 | Exquisite Amalgatite, in the BEC Mixer (R's idea) | 50 L each, 998,400 L for the 19,968 of one Stargate with its controller | Yes, 312 chevrons of 64 gems |
 
-- **Recipe (P), for 1 gem:** 3 Flawless Amalgatite, 64 each of Chipped Olenite, Salt, Diamond and Vanadio-Oxy-Dravite, a MagMatter nanite that is not consumed, 50 L of Horizon Condensate and 64 ingots of Chromatic Glass condensate. 100 seconds at MAX, as today. The Chromatic Glass condensate replaces the 1,000,000 L of plasma.
+- **Recipe (P), for 1 gem:** 3 Flawless Amalgatite, 64 each of Chipped Olenite, Salt, Diamond and Vanadio-Oxy-Dravite, a MagMatter nanite that is not consumed, 50 L of Horizon Condensate and 9,216 L of Chromatic Glass condensate. 100 seconds at MAX, as today. The Chromatic Glass condensate replaces the 1,000,000 L of plasma.
 - The mixer runs 256 at a time, so one Stargate takes 78 batches, or 2 h 10 min.
 - The mixer's recipe map needs 6 item inputs instead of 4. The Autoclave recipe is removed, or it would bypass the gate. Amalgatite has no automatic gem recipe. The Stargate Chevron recipe does not change.
 - **Rate (P):** 2 L/t at full load, so 998,400 L take 6 h 56 min and give up about 10^22 EU. At half load the rate is 8 times lower. 1 L of molten Strange Matter gives 10 L.
@@ -316,7 +316,7 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 2. During EoH progression, use its White Dwarf Matter, Black Dwarf Matter and Universium to build three anchors and light the Dwarf Star.
 3. After the Astral Array Fabricator, make Strange Matter, add the fourth anchor, and light the full star.
 4. Once Astral Array Fabricators are mass-produced, build the Condensation Core and produce Horizon Condensate. This comes before the Stargate.
-5. **Collapse Anchor, at the end of Tier 1.5 (decided: cheap, made in the BEC's condensate mixer):** 4 Universium Vent Casings + 16 Black Dwarf Matter plates + 64 ingots of Universium condensate + 16 ingots of Eternity condensate, 10 minutes at UXV **(P)**. It must need neither the END upgrade of the Forge of the Gods nor an Astral Array Fabricator, because its purpose is to skip them for the Universal Collapser. MagMatter (EE upgrade) and the EoH remain needed for that module.
+5. **Collapse Anchor, at the end of Tier 1.5 (decided: cheap, made in the BEC's condensate mixer):** 4 Universium Vent Casings + 16 Black Dwarf Matter plates + 9,216 L of Universium condensate + 2,304 L of Eternity condensate, 10 minutes at UXV **(P)**. It must need neither the END upgrade of the Forge of the Gods nor an Astral Array Fabricator, because its purpose is to skip them for the Universal Collapser. MagMatter (EE upgrade) and the EoH remain needed for that module.
 6. **Decided:** the Universal Collapser takes 1 Collapse Anchor in place of its Graviton Shard. The Stargate base needs 4 Collapsers and its controller 1, so it needs 5 Collapse Anchors, and the reactor is required to finish the pack. The recipe is in NewHorizonsCoreMod (`ScriptFoundryRecipes`), so this change is not made in this repository. Do not replace Graviton Shards anywhere else. Other recipes may use Collapse Anchors in their own right.
 
 `FoundryFakeModuleCostLoader` lists only what installing the Universal Collapser module costs. Find the real craft in the target pack before setting amounts. A **Horizon Lens** for a later UXV optics recipe is a second candidate. Keep it out until it has its own use.
