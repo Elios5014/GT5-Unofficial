@@ -2,6 +2,12 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 12 : fusion après un rallumage
+
+**Corrigé**
+- Une étoile perdue éteignait le réacteur. La Stellar Control Hatch la rallumait, mais la fusion restait arrêtée. Elle repart maintenant avec l'étoile, si elle était en marche avant la perte. Essayé en jeu.
+- Un module de métal qui perd sa recette attend la prochaine étoile au lieu de s'éteindre. Pas essayé en jeu.
+
 ## 2026-12-31, version 11 : branches séparées
 
 **Fait** (demande de R : préparer des branches, un plan de travail, l'AOI et les PR)
