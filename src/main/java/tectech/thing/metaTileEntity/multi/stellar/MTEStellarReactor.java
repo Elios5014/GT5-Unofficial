@@ -5,8 +5,8 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.api.casing.Casings.CondensateGuidanceCoil;
 import static gregtech.api.casing.Casings.ElectromagneticallyIsolatedCasing;
+import static gregtech.api.casing.Casings.FineStructureConstantManipulator;
 import static gregtech.api.casing.Casings.NanochipComplexGlass;
-import static gregtech.api.casing.Casings.SpaceTimeBendingCore;
 import static gregtech.api.casing.Casings.StellarFrameCasing;
 import static gregtech.api.casing.Casings.StellarHullPlating;
 import static gregtech.api.casing.Casings.StellarKeelPlating;
@@ -142,7 +142,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addElement('V', StellarVentCasing.asElement())
             .addElement('B', ElectromagneticallyIsolatedCasing.asElement())
             .addElement('C', CondensateGuidanceCoil.asElement())
-            .addElement('S', SpaceTimeBendingCore.asElement())
+            .addElement('S', FineStructureConstantManipulator.asElement())
             .addElement('G', NanochipComplexGlass.asElement())
             .addElement('D', lazy(() -> ofBlock(GregTechAPI.sBlockCasingsSE, 1)))
             .addElement(
@@ -569,7 +569,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         addCasing(tt, "2127", StellarHullPlating);
         addCasing(tt, "1655", StellarLightPanel);
         addCasing(tt, "817", ElectromagneticallyIsolatedCasing);
-        addCasing(tt, "369", SpaceTimeBendingCore);
+        addCasing(tt, "369", FineStructureConstantManipulator);
         addCasing(tt, "276", CondensateGuidanceCoil);
         addCasing(tt, "126", NanochipComplexGlass);
         addCasing(tt, "80", StellarVentCasing);

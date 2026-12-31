@@ -79,6 +79,7 @@ public class BECRecipes implements Runnable {
     @Override
     public void run() {
         addBECCasingRecipes();
+        addStellarReactorRecipes();
         if (NewHorizonsCoreMod.isModLoaded()) addGodforgeRecipes();
         if (Avaritia.isModLoaded() && AE2FluidCraft.isModLoaded()) {
             addEyeOfHarmonyRecipes();
@@ -429,6 +430,92 @@ public class BECRecipes implements Runnable {
                 CondensateType.CelestialTungsten.getEntangled(8 * INGOTS) },
             240 * SECONDS,
             TierEU.RECIPE_UIV);
+    }
+
+    /// Tier I sits between the BEC and the Eye of Harmony, so it only needs the condensates of the BEC's own casings.
+    private void addStellarReactorRecipes() {
+        // Stellar Frame Casing
+        addBec(
+            ItemList.StellarFrameCasing.get(64),
+            new ItemStack[] { GGMaterial.tairitsu.get(OrePrefixes.frameGt, 16),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TranscendentMetal, 16),
+                ItemList.MetaMaterial_Shielding1.get(8),
+                GTOreDictUnificator.get(OrePrefixes.screw, Materials.SixPhasedCopper, 32),
+                MaterialsElements.STANDALONE.HYPOGEN.getScrew(32) },
+            nanites(1, 1, 3, 1, 1),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(32 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UIV);
+
+        // Stellar Hull Plating
+        addBec(
+            ItemList.StellarHullPlating.get(64),
+            new ItemStack[] { ItemList.StellarFrameCasing.get(16),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Churitsu, 16),
+                ItemList.MetaMaterial_Shielding1.get(8), MaterialsElements.STANDALONE.HYPOGEN.getPlate(32) },
+            nanites(2, 1, 3, 1),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(32 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UIV);
+
+        // Stellar Keel Plating
+        addBec(
+            ItemList.StellarKeelPlating.get(64),
+            new ItemStack[] { ItemList.StellarFrameCasing.get(16),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Shijima, 16),
+                ItemList.MetaMaterial_EnergyConduit1.get(8), MaterialsElements.STANDALONE.HYPOGEN.getPlate(32) },
+            nanites(2, 1, 3, 1),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(32 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UIV);
+
+        // Stellar Light Panel
+        addBec(
+            ItemList.StellarLightPanel.get(64),
+            new ItemStack[] { ItemList.StellarFrameCasing.get(16),
+                MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getPlate(32), ItemList.MetaMaterial_Waveguide1.get(8),
+                ItemList.Emitter_UIV.get(1),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.SixPhasedCopper, 32) },
+            nanites(2, 1, 3, 4, 1),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(32 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UIV);
+
+        // Stellar Vent Casing
+        addBec(
+            ItemList.StellarVentCasing.get(16),
+            new ItemStack[] { ItemList.StellarFrameCasing.get(16), ItemList.MetaMaterial_ElectrograviticValve1.get(4),
+                ItemList.Electric_Pump_UIV.get(1),
+                GTOreDictUnificator.get(OrePrefixes.rotor, Materials.SixPhasedCopper, 4) },
+            nanites(2, 3, 4, 1),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(32 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UIV);
+
+        // Stellar Confinement Reactor
+        addBec(
+            CustomItemList.Machine_Multi_StellarReactor.get(1),
+            new ItemStack[] { ItemRefer.Compact_Fusion_MK5.get(4), CustomItemList.Machine_Multi_BECGenerator.get(1),
+                ItemList.StellarFrameCasing.get(64), ItemList.FineStructureConstantManipulator.get(16),
+                ItemList.Field_Generator_UMV.get(4), GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 8),
+                ItemList.MetaMaterial_FieldManipulator1.get(16), ItemList.MetaMaterial_ResonanceChamber1.get(16),
+                ItemList.MetaMaterial_SensorArray1.get(16) },
+            nanites(2, 2, 1, 2, 4, 3, 3, 3, 3),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(1024 * INGOTS),
+                CondensateType.Infinity.getEntangled(256 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(256 * INGOTS) },
+            3600 * SECONDS,
+            TierEU.RECIPE_UMV);
     }
 
     private void addEyeOfHarmonyRecipes() {

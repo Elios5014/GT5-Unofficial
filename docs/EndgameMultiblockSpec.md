@@ -1,6 +1,6 @@
 # Stellar Confinement Reactor
 
-**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). It has no crafting recipes yet, and Tier 1.5 and II are not implemented. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
+**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). Tier 1.5 and II are not implemented. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
 **Destination:** GTNH upstream.
 **Progression:** UXV. The first tier processes fusion recipes, an intermediate tier follows during Eye of Harmony (EoH) progression, and the full stellar tier comes after the EoH and the Astral Array Fabricator, and before the Universal Collapser.
 
@@ -31,7 +31,7 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 - **Built blocks:** four docks, 54 blocks from the star along the axes, and a control deck on one diagonal, 18 blocks lower. About 145 blocks across and about 18,000 blocks at Tier II, against 127 across for the Forge of the Gods. All parts sit on the block grid, and each module fits its dock without overlap.
 - **Module sizes (blocks):** plain 11x11x25, White Dwarf 21x13x30, Black Dwarf 15x15x27, Universium 11x11x29 plus a 23-wide spinning ring, Strange Matter 14x13x27 plus floating shards.
 - **Take-off:** as the Forge of the Gods does with its rings, the controller swaps a docked module's blocks for air and renders the same layout as a moving model (`StructureVBO`). On shutdown the module lands and the blocks come back. Hatches stay on the control deck and docks, never on a module. Losing the chunk, the controller or the server while modules fly must not lose or duplicate blocks.
-- **New blocks:** stellar hull plating (white, black, universium, strange), a trim casing, light panels and vents (five colors each). **Existing blocks reused:** BEC casing and secondary coil, Space Time Bending Core, Nanochip glass, Space Elevator support structure. Their progression must be checked against Tier I.
+- **New blocks:** stellar hull plating (white, black, universium, strange), a trim casing, light panels and vents (five colors each). **Existing blocks reused:** BEC casing and secondary coil, Fine-structure Constant Manipulator, Nanochip glass, Space Elevator support structure. Their progression must be checked against Tier I.
 - **Lighting:** the existing `fadebypass` shader draws models at full brightness. The modules need their own shader for face shading and starlight.
 - **Reading the star:** mass shows as deeper bending, and instability as shaking and torn ribbons, not only as color.
 - **Collapse:** a small, very dark singularity. The ring fades and the grid falls toward it.
@@ -39,7 +39,8 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 
 ## Tier I: Fusion
 
-- The BEC builds the ring. It needs fusion input and output hatches and an external power supply. It does not need anchors, stabilizer fluids or Strange Matter.
+- **Decided:** unlocked between the BEC and the EoH.
+- The Condensate Assembler makes the controller and the new casings, with the condensates of the BEC casings and parts up to UMV. Exact costs are **(P)**. Space Time Bending Cores were dropped: they need UXV power. It needs fusion input and output hatches and an external power supply. It does not need anchors, stabilizer fluids or Strange Matter.
 - Run existing fusion recipes without changing them. Check the startup threshold, the running power and the output space before consuming inputs.
 - Start balancing at up to 4x the recipe's base speed, with the same EU per operation **(P)**. Do not stack this on existing fusion overclocks. Measure it against the best fusion machine at the same progression point first.
 - This tier cannot export EU, light a star, make Horizon Condensate or become unstable.
