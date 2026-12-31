@@ -16,6 +16,7 @@ import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
+import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widget.ParentWidget;
 
@@ -115,7 +116,11 @@ public class MTEStellarController extends MTEHatchConfigurableBase {
 
     /** The load that the signal asks for, as a percentage. */
     public int getLoad() {
-        return Math.round(getSignal() * fullLoad / 15F);
+        return toLoad(getSignal());
+    }
+
+    private int toLoad(int signal) {
+        return Math.round(signal * fullLoad / 15F);
     }
 
     @Override
@@ -194,8 +199,14 @@ public class MTEStellarController extends MTEHatchConfigurableBase {
 
         @Override
         protected ParentWidget<?> createContentSection(ModularPanel panel, PanelSyncManager syncManager) {
+            IntSyncValue signal = new IntSyncValue(MTEStellarController.this::getSignal);
+            syncManager.syncValue("signal", signal);
             // spotless:off
             return super.createContentSection(panel, syncManager)
+                .child(IKey.dynamic(() -> signalText(signal.getIntValue()))
+                    .asWidget()
+                    .bottom(0)
+                    .left(2))
                 .child(SettingsPanel.builder()
                     .addEnumCycleButton(
                         IKey.lang("tt.stellar_controller.control"),
@@ -211,6 +222,14 @@ public class MTEStellarController extends MTEHatchConfigurableBase {
                     .horizontalCenter());
             // spotless:on
         }
+    }
+
+    /** What the signal does now. */
+    private String signalText(int signal) {
+        String key = "tt.stellar_controller.signal";
+        if (signal == 0) return StatCollector.translateToLocal(key + ".none");
+        return StatCollector.translateToLocalFormatted(key, signal)
+            + (control == Control.LOAD ? StatCollector.translateToLocalFormatted(key + ".load", toLoad(signal)) : "");
     }
 
     public enum HatchElement implements IHatchElement<MTEStellarReactor> {

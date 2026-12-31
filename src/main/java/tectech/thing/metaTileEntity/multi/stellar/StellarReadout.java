@@ -79,14 +79,74 @@ public final class StellarReadout {
         }
     }
 
+    /** The hatches of one fluid, in the wall of the control room. Its sign is just above them. */
+    enum Bay {
+
+        COOLANT(-1, 2, 3, 0x30D0FF),
+        DTR(-1, -2, 3, 0xC060FF),
+        WHITE(1, -3, 2, 0xF0F4FF),
+        BLACK(1, -1, 2, 0xE0A030),
+        UNIVERSIUM(1, 1, 2, 0x5070FF),
+        STRANGE(1, 3, 2, 0x40E0A0);
+
+        /** What its hatches hold. */
+        enum State {
+
+            /** Its anchor is not there. */
+            UNUSED,
+            NO_HATCH,
+            EMPTY,
+            WRONG_FLUID,
+            FED;
+
+            static final State[] VALUES = values();
+
+            String key() {
+                return "tt.stellar_bay.state." + name().toLowerCase(Locale.ROOT);
+            }
+        }
+
+        static final Bay[] VALUES = values();
+        /** From the controller to the wall. */
+        static final int WALL = 10;
+
+        /** Offsets from the controller. */
+        final int a, c;
+        /** Of the sign, in blocks. */
+        final int width;
+        final int color;
+
+        Bay(int side, int c, int width, int color) {
+            a = side * WALL;
+            this.c = c;
+            this.width = width;
+            this.color = color;
+        }
+
+        boolean isCore() {
+            return ordinal() >= WHITE.ordinal();
+        }
+
+        /** The number of its anchor. */
+        int core() {
+            return ordinal() - WHITE.ordinal();
+        }
+
+        String key() {
+            return "tt.stellar_bay." + name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     /**
      * What the hologram shows.
      *
      * @param secondsLeft before the star is lost, or 0 when there is no alarm
      * @param mix         percents of the cores, in the order of {@link DwarfStar#mix}
      * @param gauges      one for each {@link Constant}
+     * @param bays        the {@link Bay.State} of each {@link Bay}
      */
-    record Hologram(boolean dwarf, int secondsLeft, float mass, float temperature, byte[] mix, Gauge[] gauges) {
+    record Hologram(boolean dwarf, int secondsLeft, float mass, float temperature, byte[] mix, Gauge[] gauges,
+        byte[] bays) {
 
         byte[] encode() {
             return bytes(buffer -> {
@@ -96,6 +156,7 @@ public final class StellarReadout {
                 buffer.writeFloat(temperature);
                 buffer.writeBytes(mix);
                 for (Gauge gauge : gauges) gauge.write(buffer);
+                buffer.writeBytes(bays);
             });
         }
 
@@ -109,7 +170,9 @@ public final class StellarReadout {
             buffer.readBytes(mix);
             Gauge[] gauges = new Gauge[Constant.VALUES.length];
             for (int i = 0; i < gauges.length; i++) gauges[i] = Gauge.read(buffer);
-            return new Hologram(dwarf, secondsLeft, mass, temperature, mix, gauges);
+            byte[] bays = new byte[Bay.VALUES.length];
+            buffer.readBytes(bays);
+            return new Hologram(dwarf, secondsLeft, mass, temperature, mix, gauges, bays);
         }
     }
 
