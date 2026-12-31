@@ -30,7 +30,7 @@ class DwarfStarTest {
         double coolant = star.coolantTarget, dtr = star.dtrTarget;
         for (int second = 0; second < 1200; second++) {
             double mass = StellarTier.DWARF.mass(1, 10, second * 20);
-            star.update(SEED, second * 20L, mass, second > 600 ? 1 : 0, coolant, dtr);
+            star.update(SEED, second * 20L, mass, second > 600 ? 1 : 0, 0, coolant, dtr);
             assertTrue(star.instability < StellarTier.CRITICAL_INSTABILITY, "second " + second);
             coolant = star.coolantTarget;
             dtr = star.dtrTarget;
@@ -60,7 +60,7 @@ class DwarfStarTest {
                 dtr = Math.min(hatch[1], DwarfStar.MAX_INTAKE * star.dtrTarget);
             hatch[0] -= coolant;
             hatch[1] -= dtr;
-            star.update(SEED, second * 20L, mass, second % 600 > 300 ? 1 : 0, coolant, dtr);
+            star.update(SEED, second * 20L, mass, second % 600 > 300 ? 1 : 0, second % 900 > 450 ? 1 : 0, coolant, dtr);
             worst = Math.max(worst, star.instability);
         }
         return worst;
@@ -70,7 +70,7 @@ class DwarfStarTest {
     void itGoesOutWithoutFluids() {
         DwarfStar star = lit();
         int seconds = 0;
-        while (star.instability < 1) star.update(SEED, 20L * seconds++, 1, 0, 0, 0);
+        while (star.instability < 1) star.update(SEED, 20L * seconds++, 1, 0, 0, 0, 0);
         assertTrue(seconds >= 40 && seconds < 50, "lost after " + seconds + " s");
         star.goOut(true);
         assertFalse(star.isLit());
@@ -119,8 +119,8 @@ class DwarfStarTest {
     void theMixSetsSpeedAndWindow() {
         assertEquals(0.25, DwarfStar.idealWhiteShare(40_000_000L), 1e-9);
         assertEquals(0.55, DwarfStar.idealWhiteShare(6_000_000_000L), 1e-9);
-        assertEquals(8, DwarfStar.mixBonus(StellarTier.DWARF, 0.25, 40_000_000L), 1e-9);
-        assertEquals(1, DwarfStar.mixBonus(StellarTier.DWARF, 0.6, 40_000_000L), 1e-9);
+        assertEquals(8, DwarfStar.mixBonus(StellarTier.DWARF, 0.25, DwarfStar.idealWhiteShare(40_000_000L)), 1e-9);
+        assertEquals(1, DwarfStar.mixBonus(StellarTier.DWARF, 0.6, DwarfStar.idealWhiteShare(40_000_000L)), 1e-9);
         assertEquals(0.1, DwarfStar.safeWindow(StellarTier.DWARF, 0.2), 1e-9);
         assertEquals(0.3, DwarfStar.safeWindow(StellarTier.DWARF, 0.6), 1e-9);
     }
@@ -130,7 +130,7 @@ class DwarfStarTest {
         DwarfStar star = lit();
         star.setLoad(1000);
         assertEquals(100, star.getLoad());
-        star.update(SEED, 0, 5, 1, 100, 100);
+        star.update(SEED, 0, 5, 1, 0, 100, 100);
         DwarfStar loaded = new DwarfStar();
         NBTTagCompound tag = star.save();
         loaded.load(tag);
@@ -145,7 +145,7 @@ class DwarfStarTest {
         star.ignite(StellarTier.STAR);
         star.setLoad(100);
         assertEquals(27, star.targetMass());
-        assertEquals(64, DwarfStar.mixBonus(StellarTier.STAR, 0.25, 40_000_000L), 1e-9);
+        assertEquals(64, DwarfStar.mixBonus(StellarTier.STAR, 0.25, DwarfStar.idealWhiteShare(40_000_000L)), 1e-9);
         assertTrue(DwarfStar.safeWindow(StellarTier.STAR, 0.6) < DwarfStar.safeWindow(StellarTier.DWARF, 0.6));
         System.arraycopy(new double[] { 0.25, 0.5, 0.25 }, 0, star.mix, 0, 3);
         assertTrue(star.export(27) > 1.8e16);

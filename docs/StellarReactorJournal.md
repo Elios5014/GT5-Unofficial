@@ -2,6 +2,24 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 6 : module de travail du métal
+
+**Fait**
+- Nouveau multibloc, le Stellar Metalworking Module (9x7x9). Il s'accroche au bout d'un quai, côté étoile, donc quatre au maximum. L'hologramme du réacteur montre où poser son contrôleur.
+- Six procédés, choisis dans le contrôleur : pliage, tréfilage, découpe, tournage, extrusion, forgeage.
+- Il ne marche qu'avec l'étoile complète et ne coûte pas d'EU : l'étoile n'exporte rien pendant qu'un module travaille.
+- Vitesse de 1000 %, jusqu'à 64 fois plus quand la part de Black Dwarf convient au procédé. La fusion, elle, suit le White Dwarf : il faut donc choisir.
+- Il attend si l'étoile ne produit plus, et perd sa recette si elle s'effondre.
+- Corrigé : la fusion perdait le bonus de vitesse au-delà d'un lot par tick. Il devient maintenant du parallèle.
+- L'icône « découpe » du jeu n'existait pas dans le dépôt, elle est ajoutée.
+
+**À valider**
+- Rendement : sous 100 %, une partie des produits est perdue. Au-dessus, le module va plus vite au lieu de donner plus de produits. Sinon, recycler les plaques donnerait du métal gratuit.
+- Procédés ajoutés à ta liste : tour, extrudeuse, marteau.
+- Parts idéales de Black Dwarf : découpe 25 %, tour 30 %, fil 40 %, pliage 45 %, extrusion 50 %, forgeage 55 %.
+- 1024 en parallèle par module, et la recette du contrôleur.
+- Pas de module de fusion séparé : le réacteur fait déjà la fusion.
+
 ## 2026-12-31, version 5 : salle de contrôle
 
 **Fait**

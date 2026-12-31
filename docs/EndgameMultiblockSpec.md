@@ -1,6 +1,6 @@
 # Stellar Confinement Reactor
 
-**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). Tier 1.5 and the full star of Tier II run in game too, without the craft modules, the condensate and the destructive collapse. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
+**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). Tier 1.5 and the full star of Tier II run in game too, with the metalworking module, but without the condensate and the destructive collapse. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
 **Destination:** GTNH upstream.
 **Progression:** UXV. The first tier processes fusion recipes, an intermediate tier follows during Eye of Harmony (EoH) progression, and the full stellar tier comes after the EoH and the Astral Array Fabricator, and before the Universal Collapser.
 
@@ -91,7 +91,7 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 
 ## Tier II: Anchors and Core Feeds
 
-**Built in game (P):** the Strange Matter anchor on the fourth dock, and the full star. It is the Dwarf Star with higher limits: 27 solar masses, up to 2 x 10^16 EU/t, up to 64x fusion speed, a safe window of +/-5% to +/-15% set by Universium, and 15 minutes of cooldown when it is lost. It still uses molten Eternity and DTR. A heavy star reacts more slowly to its flows, so one regulator and one sensor for each fluid are still enough. **Not built yet:** the craft modules, Horizon Condensate, the collapse that pulls in the base, and the interference between reactors. The sections below describe the goal.
+**Built in game (P):** the Strange Matter anchor on the fourth dock, and the full star. It is the Dwarf Star with higher limits: 27 solar masses, up to 2 x 10^16 EU/t, up to 64x fusion speed, a safe window of +/-5% to +/-15% set by Universium, and 15 minutes of cooldown when it is lost. It still uses molten Eternity and DTR. A heavy star reacts more slowly to its flows, so one regulator and one sensor for each fluid are still enough. **Not built yet:** Horizon Condensate, the collapse that pulls in the base, and the interference between reactors. The sections below describe the goal.
 
 The upgrade needs a Perfected BEC component as permanent hardware. The candidate is the **Perfected Electrogravitic Valve (P)**, which has a UXV recipe and fits the flow-control theme. No required hardware may depend on Horizon Condensate or the Universal Collapser.
 
@@ -146,12 +146,12 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 | --- | --- | --- |
 | Tier I | 4x x sqrt(core temperature / temperature of the recipe), from 3x to 8x. Above 80% of the maximum temperature it falls, down to a quarter | 120% for a cold core, 100% at 63% of the maximum temperature and 70% at the maximum |
 | Tier 1.5 | 4x x heat bonus, up to 8x. No bonus outside of the safe window, and down to a quarter with instability | From 120% with both flows on their targets to 70% at the edge of the window. Export never gets more than 100% |
-| Modules, Tier II | Heat drives fusion, and pressure drives metalworking | From 50% to 100%: high when both flows are close to their targets, and when only the useful property is raised |
+| Metalworking, Tier II | 10x x mix bonus, up to 64x when the Black Dwarf share suits the process (25% for cutting to 55% for forging), none 20 points away | The yield of the star, limited to 100% for the outputs. The rest is speed |
 
 - **Decided:** the efficiency applies to everything, so it multiplies the outputs and divides the EU cost. The reactor holds an internal equivalent energy that pays for it.
 - **Conservation (P):** a craft worth W EU changes the energy of the star by W x (1 / efficiency - efficiency). A hot core puts its lost outputs and EU into the star. A cold one takes them back as extra outputs and cheaper crafts. A craft adds its energy when it ends, and never takes more than the star has: with too little for a full batch, the efficiency falls towards 100%.
 - W is the EU of the recipe. Tier I holds up to 2.5 x 10^13 EU, about three minutes of hot Metastable Oganesson. The star loses it when it collapses or goes out.
-- **Tier II needs another price for W (P).** Bending costs almost no EU, so W = recipe EU would give free material once the products are recycled. There, W should follow the amount of matter, and the output of the star pays for it.
+- **Metalworking never gives more than 100% (P).** Bending costs almost no EU, so extra plates would be free material once recycled. A yield above 100% makes the module faster instead, and a yield under 100% loses outputs.
 
 ### Running Tier I
 
@@ -204,8 +204,9 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 
 ## Crafting Modules
 
-- Two types only: a **Fusion Module** for existing fusion recipes, and a **Metalworking Module** for existing bending, wiremill and cutting recipes. The metalworking operation is chosen while the module is idle.
-- One slot on each dock, so four slots with any mix **(P)**. Modules are optional and Tier II only.
+- The **Metalworking Module** runs the existing bending, wiremill and cutting recipes, and **(P)** those of the lathe, the extruder and the forge hammer. The process is chosen in its controller. **Built.**
+- **(P)** There is no separate Fusion Module: the reactor itself already runs the fusion recipes, at the same time as the modules.
+- One slot on each dock, so four modules **(P)**. They are optional and Tier II only.
 - Each module has its own item and fluid hatches.
 
 | | Best existing machine | Module, before the star bonus (P) |
@@ -213,11 +214,11 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 | Bending | 6x speed, 78 parallel at UXV | 10x speed, 1,024 parallel |
 | Wire | 0.5x speed per pipe casing tier, 52 parallel at UXV | 10x speed, 1,024 parallel |
 | Cutting | 4.5x speed, 78 parallel at UXV, best sawblade | 10x speed, 1,024 parallel |
-| Fusion | Compact Fusion Mk V, 64 to 320 parallel | 1,024 parallel, speed to be measured |
+| Lathe, extruder, forge hammer | Not compared yet | 10x speed, 1,024 parallel |
 
 - Modules have no EU cost of their own. The price of crafting is the export lost during the batch.
 - Recipe voltage and fusion startup limits still apply, checked against the star's output.
-- The player sets a minimum batch size for each module **(P)**. Otherwise, one tiny craft would stop all export.
+- Export only stops on the ticks where something is crafted, so a tiny craft costs almost nothing and no minimum batch size is needed **(P)**.
 - A batch starts only if its inputs and output space are available. If not, it takes nothing and does not interrupt export.
 - In Holding, batches pause and keep their progress and inputs. In a collapse, everything in the modules is lost.
 
