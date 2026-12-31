@@ -86,7 +86,9 @@ Output follows the cube of the load. A new reactor is weaker than one good SSASS
 
 - The Strange Matter core has priority. Only extra feed becomes condensate.
 - Condensate follows the load in the same way as power, so each liter costs a fixed amount of lost EU **(P)**.
-- It needs a UXV unlock: a one-time Condensation Core upgrade in the fourth anchor, built with UXV Field Generators **(P)**. Their recipe in this repository needs neither Horizon Condensate nor the Universal Collapser.
+- It needs a one-time Condensation Core upgrade in the fourth anchor. This unlock falls **after the player mass-produces Astral Array Fabricators and before they craft the Stargate**.
+- To place it there, the upgrade permanently uses 64 Astral Array Fabricators and a set of UXV Field Generators **(P)**. Field Generators alone come too early. This is a single cost, never repeated per cycle or per liter.
+- The upgrade must not need any Stargate part, Horizon Condensate or the Universal Collapser. The Stargate recipes are not in this repository, so check the window in the full pack.
 - Reserve output space for a full lot before the cycle starts. A cycle that leaves the safe windows gives no condensate, even if the star recovers.
 
 ## Crafting Modules
@@ -186,7 +188,7 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 
 1. Build the BEC ring for faster fusion.
 2. After the Astral Array Fabricator, make Strange Matter, upgrade the ring and light the star with EoH output.
-3. Build the UXV Condensation Core and produce Horizon Condensate.
+3. Once Astral Array Fabricators are mass-produced, build the Condensation Core and produce Horizon Condensate. This comes before the Stargate.
 4. Use the Assembly Line to bond condensate to a Universium support, making a **Collapse Anchor**.
 5. Use Collapse Anchors in place of Graviton Shards in the Universal Collapser craft. Do not replace Graviton Shards anywhere else.
 
@@ -211,7 +213,7 @@ Use GTNH's existing tools instead of custom systems.
 
 - The Strange Matter mixer's second condensate, and whether the EoH rework provides it.
 - Core feed amounts, coolant and DTR amounts, and the Strange Matter to condensate ratio.
-- The UXV item that unlocks condensate, and the Perfected component for the upgrade.
+- The exact cost of the Condensation Core, and the Perfected component for the Tier II upgrade.
 - The exact Tier I unlock within UXV.
 - How strongly several stars disturb each other, and the size of each target change.
 - The real Universal Collapser craft.
