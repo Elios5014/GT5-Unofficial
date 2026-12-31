@@ -114,13 +114,17 @@ public class MTEHeatSensor extends MTEHatch {
     public void onPostTick(IGregTechTileEntity aBaseMetaTileEntity, long aTick) {
         super.onPostTick(aBaseMetaTileEntity, aTick);
         ForgeDirection facing = getBaseMetaTileEntity().getFrontFacing();
-        boolean isOn = (heat > threshold) ^ inverted;
         if (aBaseMetaTileEntity.isServerSide()) {
+            byte signal = (byte) getSignal();
             for (ForgeDirection direction : ForgeDirection.VALID_DIRECTIONS) {
-                aBaseMetaTileEntity
-                    .setOutputRedstoneSignal(direction, isOn && direction == facing ? (byte) 15 : (byte) 0);
+                aBaseMetaTileEntity.setOutputRedstoneSignal(direction, direction == facing ? signal : (byte) 0);
             }
         }
+    }
+
+    /** From 0 to 15. */
+    protected int getSignal() {
+        return (heat > threshold) ^ inverted ? 15 : 0;
     }
 
     @Override

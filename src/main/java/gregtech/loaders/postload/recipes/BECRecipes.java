@@ -660,6 +660,30 @@ public class BECRecipes implements Runnable {
             .eut(TierEU.RECIPE_UXV)
             .addTo(TecTechRecipeMaps.condensateMixingRecipes);
 
+        // Stellar Sensor Hatch
+        addBec(
+            CustomItemList.StellarSensor.get(1),
+            new ItemStack[] { ItemList.Hatch_HeatSensor.get(1), ItemList.StellarFrameCasing.get(1),
+                ItemList.Sensor_UMV.get(1), ItemList.MetaMaterial_SensorArray1.get(4) },
+            nanites(2, 2, 3, 3),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(16 * INGOTS),
+                CondensateType.Infinity.getEntangled(4 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(4 * INGOTS) },
+            60 * SECONDS,
+            TierEU.RECIPE_UMV);
+
+        // Stellar Control Hatch
+        addBec(
+            CustomItemList.StellarController.get(1),
+            new ItemStack[] { CustomItemList.StellarSensor.get(1), ItemList.Emitter_UMV.get(1),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 1) },
+            nanites(3, 3, 3),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(16 * INGOTS),
+                CondensateType.Infinity.getEntangled(4 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(4 * INGOTS) },
+            60 * SECONDS,
+            TierEU.RECIPE_UMV);
+
         // Stellar Confinement Reactor
         addBec(
             CustomItemList.Machine_Multi_StellarReactor.get(1),

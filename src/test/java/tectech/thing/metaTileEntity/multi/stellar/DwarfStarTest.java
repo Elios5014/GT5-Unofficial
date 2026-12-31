@@ -42,6 +42,32 @@ class DwarfStarTest {
         assertTrue(star.efficiency() > 0.9);
     }
 
+    /** One regulator and one sensor for each fluid, set for the highest load. */
+    @Test
+    void sensorsAndRegulatorsAreEnough() {
+        assertTrue(worstInstability(StellarTier.DWARF, 400, 1500) < StellarTier.CRITICAL_INSTABILITY);
+        assertTrue(worstInstability(StellarTier.STAR, 1000, 4000) < StellarTier.CRITICAL_INSTABILITY);
+    }
+
+    private static double worstInstability(StellarTier tier, double coolantSupply, double dtrSupply) {
+        DwarfStar star = new DwarfStar();
+        star.ignite(tier);
+        double[] hatch = new double[2];
+        double worst = 0;
+        for (int second = 0; second < 3600; second++) {
+            double mass = tier.mass(1, tier.maxMass, second * 20);
+            if (star.read(MTEStellarSensor.Reading.COOLANT_LOW) > 0) hatch[0] += coolantSupply;
+            if (star.read(MTEStellarSensor.Reading.DTR_LOW) > 0) hatch[1] += dtrSupply;
+            double coolant = Math.min(hatch[0], DwarfStar.MAX_INTAKE * star.coolantTarget),
+                dtr = Math.min(hatch[1], DwarfStar.MAX_INTAKE * star.dtrTarget);
+            hatch[0] -= coolant;
+            hatch[1] -= dtr;
+            star.update(SEED, second * 20L, mass, second % 600 > 300 ? 1 : 0, coolant, dtr);
+            worst = Math.max(worst, star.instability);
+        }
+        return worst;
+    }
+
     @Test
     void itGoesOutWithoutFluids() {
         DwarfStar star = lit();

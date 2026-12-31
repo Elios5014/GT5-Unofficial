@@ -28,7 +28,7 @@ Also burns {white:16 L} of {green:Metastable Strange Matter} every {white:10 s} 
 Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster
 Its safe window is half as wide, and a lost star cools down for {red:15 minutes}
 {gold:{hr}}
-{white:Heat Sensor Hatches} read the core.
+{white:Heat Sensor Hatches} read the core. {white:Stellar Sensor Hatches} read the star, and {white:Stellar Control Hatches} set it by redstone
 To build an anchor, take the plain module of its dock apart
 Then project the structure with {white:2 to 5} hologram projectors in hand
 Never overclocks
