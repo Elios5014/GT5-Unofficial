@@ -68,12 +68,11 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
 
     /** Blocks for each unit of length in the field shader. */
     private static final float SCALE = 4.07F;
-    private static final float ORBIT_RADIUS = 42.5F, DOCK_RADIUS = 54F, DOCK_HEIGHT = -5F;
-    private static final float TAKE_OFF_HEIGHT = 13F;
+    private static final float ORBIT_RADIUS = 42.5F, DOCK_RADIUS = 54F,
+        DOCK_HEIGHT = -MTEStellarReactor.STAR_ABOVE_DOCKS;
     private static final float NOSE = 13.5F / SCALE;
 
-    // Tier I star
-    private static final float STAR_RADIUS = 1.05F;
+    // At the maximum mass of Tier I
     private static final float GRID_PULL = 0.35F;
     private static final float RING_BEND = 0.4F;
     private static final Vector3f HOT = new Vector3f(0.95F, 0.99F, 1F);
@@ -199,6 +198,9 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         float lift = reactor.lift(partialTicks);
         float power = reactor.power(partialTicks);
         float orbit = reactor.orbit(partialTicks);
+        double mass = reactor.mass(partialTicks);
+        float strength = (float) (0.5 + 0.5 * mass);
+        float starRadius = (float) StellarTier.radius(mass) / SCALE * power;
         float time = GTMod.clientProxy()
             .getAnimationRenderTicks() / 20F;
         float cx = (float) x + 0.5F, cy = (float) y + 0.5F, cz = (float) z + 0.5F;
@@ -218,12 +220,12 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
 
         renderModules(cx, cy, cz, lift, power, orbit, time);
         if (power > 0) {
-            renderStar(cx, cy, cz, power, time);
+            renderStar(cx, cy, cz, starRadius, time);
 
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            renderFields(cx, cy, cz, lift, power, orbit, time);
+            renderFields(cx, cy, cz, lift, power, orbit, time, strength, starRadius);
         }
         ShaderProgram.clear();
 
@@ -238,9 +240,9 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     /** Moves the model matrix to a module, with +Z towards the star. */
     private void placeModule(int index, float cx, float cy, float cz, float lift, float orbit, float time) {
         double angle = index * Math.PI / 2 + orbit;
-        float radius = DOCK_RADIUS + (ORBIT_RADIUS - DOCK_RADIUS) * lift;
+        float radius = DOCK_RADIUS + (ORBIT_RADIUS - DOCK_RADIUS) * StellarFlight.approach(lift);
         float bob = (float) Math.sin(time * 0.7 + index * 1.7) * 1.3F * lift;
-        float height = DOCK_HEIGHT * (1 - lift) + bob + (float) Math.sin(lift * Math.PI) * TAKE_OFF_HEIGHT;
+        float height = DOCK_HEIGHT * (1 - StellarFlight.climb(lift)) + bob;
         float px = (float) Math.cos(angle) * radius;
         float pz = (float) Math.sin(angle) * radius;
         // Level in the dock, pointed at the star in orbit
@@ -273,9 +275,9 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         }
     }
 
-    private void renderStar(float cx, float cy, float cz, float power, float time) {
+    private void renderStar(float cx, float cy, float cz, float starRadius, float time) {
         model.translation(cx, cy, cz)
-            .scale(STAR_RADIUS * SCALE * power);
+            .scale(starRadius * SCALE);
         starShader.use();
         starShader.uploadModel(model);
         model.invert(inverse);
@@ -287,10 +289,16 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         sphere.render();
     }
 
-    private void renderFields(float cx, float cy, float cz, float lift, float power, float orbit, float time) {
+    private void renderFields(float cx, float cy, float cz, float lift, float power, float orbit, float time,
+        float strength, float starRadius) {
         fieldShader.use();
         GL20.glUniform1f(fieldShader.loc(FIELD_TIME), time);
-        GL20.glUniform4f(fieldShader.loc(FIELD_STATE), GRID_PULL * power, RING_BEND, power, STAR_RADIUS * power);
+        GL20.glUniform4f(
+            fieldShader.loc(FIELD_STATE),
+            GRID_PULL * strength * power,
+            RING_BEND * strength,
+            power,
+            starRadius);
         GL20.glUniform3f(fieldShader.loc(FIELD_EDGE), EDGE.x, EDGE.y, EDGE.z);
 
         if (Client.render.renderStellarReactorGrid) {
@@ -310,7 +318,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         for (int i = 0; i < 4; i++) {
             placeModule(i, cx, cy, cz, lift, orbit, time);
             model.scale(SCALE);
-            float length = ORBIT_RADIUS / SCALE - NOSE - STAR_RADIUS * power * 0.92F;
+            float length = ORBIT_RADIUS / SCALE - NOSE - starRadius * 0.92F;
             renderField(TETHER, tether, TETHER_COLOR, NOSE, length, 0.2F);
         }
 

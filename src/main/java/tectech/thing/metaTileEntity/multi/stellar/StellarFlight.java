@@ -20,6 +20,16 @@ public final class StellarFlight {
         return (float) smooth(airborne(time, launch, landing) / 0.6);
     }
 
+    /** The part of the way up that a module has done. It leaves the dock straight up. */
+    public static float climb(float lift) {
+        return (float) smooth(lift / 0.7);
+    }
+
+    /** The part of the way towards the star that a module has done, once it is clear of its dock. */
+    public static float approach(float lift) {
+        return (float) smooth((lift - 0.6) / 0.4);
+    }
+
     /** Brightness of the star, the ring and the grid: they light up last and fade first. */
     public static float power(double time, long launch, long landing) {
         return (float) smooth((airborne(time, launch, landing) - 0.5) / 0.5);

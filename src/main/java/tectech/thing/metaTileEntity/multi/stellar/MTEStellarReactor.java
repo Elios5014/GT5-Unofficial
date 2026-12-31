@@ -72,6 +72,8 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.shutdown.ShutDownReason;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import tectech.thing.gui.MTEStellarReactorGui;
 
 /**
  * Stellar Confinement Reactor, Tier I: a very large fusion reactor. Its four modules are built in docks. They leave
@@ -91,8 +93,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final String PIECE_FLIGHT = "flight";
 
     // Structure offsets (a, b, c) from the controller
-    private static final int STAR_A = 39, STAR_B = -15, STAR_C = 39;
-    private static final int DOCK_DISTANCE = 54, DOCK_B = STAR_B + 5;
+    private static final int STAR_A = 39, STAR_B = -28, STAR_C = 39;
+    /** High enough for the modules to orbit above the docks. */
+    static final int STAR_ABOVE_DOCKS = 18;
+    private static final int DOCK_DISTANCE = 54, DOCK_B = STAR_B + STAR_ABOVE_DOCKS;
     // The dock around the star, one per quarter turn
     private static final int[] DOCK_A = { 0, 1, 0, -1 };
     private static final int[] DOCK_C = { -1, 0, 1, 0 };
@@ -107,6 +111,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private int idleTicks;
     /** Highest startup cost paid since the core was last cold. */
     private long paidStartup;
+    private double massFrom, massTarget;
+    private long massTick;
 
     public MTEStellarReactor(int id, String name, String nameRegional) {
         super(id, name, nameRegional);
@@ -280,10 +286,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         if (!world.isAirBlock(star.get0(), star.get1(), star.get2()) || !areDocksLoaded()
             || !checkPieces(PIECE_MODULE, null)) return;
 
+        // Fails above the height limit
+        if (!world.setBlock(star.get0(), star.get1(), star.get2(), BlockStellarReactorRender.INSTANCE)) return;
         flying = true;
         launchTick = world.getTotalWorldTime();
         landingTick = NOT_LANDING;
-        world.setBlock(star.get0(), star.get1(), star.get2(), BlockStellarReactorRender.INSTANCE);
         syncFlight();
         withoutMachineUpdates(() -> buildPieces(PIECE_FLIGHT, null, false));
         markDirty();
@@ -301,6 +308,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         if (getBaseMetaTileEntity().getWorld()
             .getTileEntity(star.get0(), star.get1(), star.get2()) instanceof TileEntityStellarReactor tile) {
             tile.setFlight(launchTick, landingTick);
+            tile.setMass(massFrom, massTarget, massTick);
         }
     }
 
@@ -369,6 +377,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         boolean working = mMaxProgresstime > 0;
         idleTicks = working ? 0 : Math.min(idleTicks + 1, IDLE_TICKS);
         if (idleTicks == IDLE_TICKS) paidStartup = 0;
+        if (tick % 20 == 0) updateMass(working);
 
         if (!flying) {
             if (working && !animationDisabled && mMachine && tick % 20 == 0) launchModules();
@@ -381,6 +390,39 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         } else if ((idleTicks == IDLE_TICKS || animationDisabled) && time >= launchTick + 2 * DURATION) {
             startLanding();
         }
+    }
+
+    /** The star holds the fuel of the running recipes, so its mass follows their parallels. */
+    private void updateMass(boolean working) {
+        double target = paidStartup == 0 ? 0 : massTarget;
+        // In steps of 5%, so that clients are only told about real changes
+        // The parallels are unknown until the first recipe after a restart
+        int parallels = processingLogic.getCurrentParallels();
+        if (working && parallels > 0) target = Math.ceil(20D * parallels / MAX_PARALLEL) / 20;
+        target = Math.min(target, StellarTier.FUSION.maxMass);
+        if (target == massTarget) return;
+        massFrom = getStarMass();
+        massTarget = target;
+        massTick = getBaseMetaTileEntity().getWorld()
+            .getTotalWorldTime();
+        if (flying) syncFlight();
+        markDirty();
+    }
+
+    public double getStarMass() {
+        long time = getBaseMetaTileEntity().getWorld()
+            .getTotalWorldTime();
+        return StellarTier.FUSION.mass(massFrom, massTarget, time - massTick);
+    }
+
+    /** In megakelvins. */
+    public double getStarTemperature() {
+        return StellarTier.fusionTemperature(paidStartup);
+    }
+
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new MTEStellarReactorGui(this);
     }
 
     @Override
@@ -514,6 +556,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tag.setLong("landingTick", landingTick);
         tag.setBoolean("animationDisabled", animationDisabled);
         tag.setLong("paidStartup", paidStartup);
+        tag.setDouble("massFrom", massFrom);
+        tag.setDouble("massTarget", massTarget);
+        tag.setLong("massTick", massTick);
     }
 
     @Override
@@ -524,6 +569,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         landingTick = tag.hasKey("landingTick") ? tag.getLong("landingTick") : NOT_LANDING;
         animationDisabled = tag.getBoolean("animationDisabled");
         paidStartup = tag.getLong("paidStartup");
+        massFrom = tag.getDouble("massFrom");
+        massTarget = tag.getDouble("massTarget");
+        massTick = tag.getLong("massTick");
     }
 
     @Override

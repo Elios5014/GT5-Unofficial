@@ -15,9 +15,23 @@ public class TileEntityStellarReactor extends TileEntity {
     private long launchTick;
     private long landingTick = StellarFlight.NOT_LANDING;
 
+    private double massFrom, massTarget;
+    private long massTick;
+
+    void setMass(double from, double target, long tick) {
+        massFrom = from;
+        massTarget = target;
+        massTick = tick;
+        sync();
+    }
+
     void setFlight(long launchTick, long landingTick) {
         this.launchTick = launchTick;
         this.landingTick = landingTick;
+        sync();
+    }
+
+    private void sync() {
         markDirty();
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
     }
@@ -32,6 +46,10 @@ public class TileEntityStellarReactor extends TileEntity {
 
     public float orbit(float partialTicks) {
         return StellarFlight.orbit(time(partialTicks), launchTick, landingTick);
+    }
+
+    public double mass(float partialTicks) {
+        return StellarTier.FUSION.mass(massFrom, massTarget, time(partialTicks) - massTick);
     }
 
     private double time(float partialTicks) {
@@ -59,6 +77,9 @@ public class TileEntityStellarReactor extends TileEntity {
         super.writeToNBT(tag);
         tag.setLong("launchTick", launchTick);
         tag.setLong("landingTick", landingTick);
+        tag.setDouble("massFrom", massFrom);
+        tag.setDouble("massTarget", massTarget);
+        tag.setLong("massTick", massTick);
     }
 
     @Override
@@ -66,6 +87,9 @@ public class TileEntityStellarReactor extends TileEntity {
         super.readFromNBT(tag);
         launchTick = tag.getLong("launchTick");
         landingTick = tag.getLong("landingTick");
+        massFrom = tag.getDouble("massFrom");
+        massTarget = tag.getDouble("massTarget");
+        massTick = tag.getLong("massTick");
     }
 
     @Override

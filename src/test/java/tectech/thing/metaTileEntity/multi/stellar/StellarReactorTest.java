@@ -33,6 +33,16 @@ class StellarReactorTest {
     }
 
     @Test
+    void modulesOnlyMoveSidewaysOnceClearOfTheirDocks() {
+        // The docks reach 8 blocks above the axis of the module, which is 5 blocks thick around it
+        for (float lift = 0; lift <= 1; lift += 0.01F) {
+            if (StellarFlight.approach(lift) > 0.01F) {
+                assertTrue(StellarFlight.climb(lift) * MTEStellarReactor.STAR_ABOVE_DOCKS > 13, "at " + lift);
+            }
+        }
+    }
+
+    @Test
     void movementHasNoJumps() {
         long launch = 0, landing = 4321;
         double previous = 0;

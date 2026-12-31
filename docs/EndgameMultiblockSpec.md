@@ -28,7 +28,7 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 - **Ring:** ribbons of light drawn by a shader, about 70 blocks wide. The modules pin it in place and the star drags it inward between them. The bend is mild in Tier I and strong in Tier II.
 - **Modules:** four sleek craft, about 26 blocks long, that orbit slowly with their noses toward the star. Each has its own silhouette and color once awake. In Tier I all four are plain. In Tier 1.5 the first three wake up, and the fourth wakes in Tier II.
 - **Spacetime grid:** a gravity sheet below and a 3D lattice around the star. Both bend with star mass and shake with instability.
-- **Built blocks:** four docks, 54 blocks from the star along the axes, and a control deck on one diagonal, 18 blocks lower. About 145 blocks across and about 18,000 blocks at Tier II, against 127 across for the Forge of the Gods. All parts sit on the block grid, and each module fits its dock without overlap.
+- **Built blocks:** four docks, 54 blocks from the star along the axes and 18 blocks below it, so that the modules orbit above them, and a control deck on one diagonal. About 145 blocks across and about 18,000 blocks at Tier II, against 127 across for the Forge of the Gods. All parts sit on the block grid, and each module fits its dock without overlap.
 - **Module sizes (blocks):** plain 11x11x25, White Dwarf 21x13x30, Black Dwarf 15x15x27, Universium 11x11x29 plus a 23-wide spinning ring, Strange Matter 14x13x27 plus floating shards.
 - **Take-off:** as the Forge of the Gods does with its rings, the controller swaps a docked module's blocks for air and renders the same layout as a moving model (`StructureVBO`). On shutdown the module lands and the blocks come back. Hatches stay on the control deck and docks, never on a module. Losing the chunk, the controller or the server while modules fly must not lose or duplicate blocks.
 - **New blocks:** stellar hull plating (white, black, universium, strange), a trim casing, light panels and vents (five colors each). **Existing blocks reused:** BEC casing and secondary coil, Fine-structure Constant Manipulator, Nanochip glass, Space Elevator support structure. Their progression must be checked against Tier I.
@@ -81,6 +81,30 @@ The upgrade needs a Perfected BEC component as permanent hardware. The candidate
 - **Second use:** the mixer also makes Collapse Anchors, so it needs both a fluid and an item output. Horizon Condensate must be added to the BEC's condensate types.
 - **Strange Matter ingredients (P):** Quark Gluon Plasma condensate and a solid neutronium item. The second condensate is open. An EoH rework could add a resource for it.
 
+## The Star's Quantities
+
+All tiers follow the same laws, and only the limits change. The code is `StellarTier`, and every number here is **(P)**. Only Tier I uses it in game so far.
+
+| Quantity | Tier I: Fusion | Tier 1.5: Dwarf Star | Tier II: Star |
+| --- | --- | --- | --- |
+| Maximum mass | 1 solar mass | 10 | 27 |
+| What sets the mass | Parallels in use | Load | Load |
+| Time to reach the maximum | 1 min | 2 min | 5 min |
+| Maximum core temperature | 150 MK | 600 MK | 3,500 MK |
+| Maximum core pressure | 25 PPa | 25 PPa | 2,500 PPa |
+| Export at the maximum mass | 0 | 1 x 10^15 EU/t | 1.97 x 10^16 EU/t |
+| Craft speed bonus from tuning | None | Up to 8x, heat only | Up to 64x, heat or pressure |
+| Safe window | No instability | +/-20% | +/-10%, down to +/-3% when tuned |
+| Radius | 4 blocks | 11 blocks | 16 blocks |
+
+- **Output:** 10^12 EU/t x mass^3. Real stars follow nearly the same law. It gives the load table of Tier II and the limit of Tier 1.5 with one formula.
+- **Failure:** real stars above about 25 solar masses can leave a black hole. At 27 the full star does, and at 10 the Dwarf Star cannot.
+- **Tier I temperature:** it follows the highest startup EU paid since the core was cold, from 15 MK for 40 million EU to 150 MK for 6 billion EU. Mass and temperature have no effect on recipes. They teach the player to read the star.
+- **Coolant:** 40 mB/t per solar mass, x (1 + 0.4 x unused output + 0.5 x fusion use) x (1 + heat + 0.5 x pressure).
+- **DTR:** 30 mB/t per solar mass, x (1 + 0.4 x used output + 0.5 x metalworking use) x (1 + 0.5 x heat + pressure).
+- **Pattern:** three slow waves of 57 to 305 seconds, with a start point unique to each star and each flow. They move a target by up to 10%, or 20% when fully tuned.
+- **Instability:** it rises at full speed once a flow is 30 points outside its window, and more slowly below that.
+
 ## The Star's Three Jobs
 
 The star keeps running until it is shut down correctly or lost. Its output after confinement goes to one job at a time. Switching is gradual, so the stabilizer targets have time to move.
@@ -103,7 +127,7 @@ The player sets the load. It sets the star's target mass, which changes slowly. 
 | 25% | 3 x 10^14 EU/t | Half an SSASS | 25% |
 | 50% | 2.5 x 10^15 EU/t | 4 SSASS | 50% |
 | 75% | 8.4 x 10^15 EU/t | 15 SSASS | 75% |
-| 100% | 2 x 10^16 EU/t | 35 SSASS | 100% |
+| 100% | 1.97 x 10^16 EU/t | 35 SSASS | 100% |
 
 Output follows the cube of the load. Below about 37% load, the full star makes less than a Dwarf Star at its maximum. A new reactor is weaker than one good SSASS, and only a well-run one beats a full antimatter setup.
 
