@@ -29,10 +29,7 @@ class StellarTierTest {
     }
 
     @Test
-    void tuningTradesSafetyForSpeed() {
-        assertEquals(1, STAR.speedBonus(0));
-        assertEquals(8, STAR.speedBonus(0.5), 1e-9);
-        assertEquals(64, STAR.speedBonus(1), 1e-9);
+    void tuningWidensTheSafeWindow() {
         assertEquals(0.05, STAR.safeWindow(0, 0), 1e-9);
         assertEquals(0.15, STAR.safeWindow(0, 1), 1e-9);
         assertEquals(3500, STAR.temperature(1), 1e-6);
@@ -82,13 +79,6 @@ class StellarTierTest {
         assertEquals(1.2, StellarTier.affordableEfficiency(-StellarTier.storedEnergy(1.2)), 1e-9);
         assertTrue(StellarTier.fusionEfficiency(3) > 0, "a core that lost its anchors is still too hot");
         assertTrue(StellarTier.storedEnergy(0.7) > 0 && StellarTier.storedEnergy(1.2) < 0);
-    }
-
-    @Test
-    void modulesNeedAWellRunStar() {
-        assertEquals(1, StellarTier.moduleEfficiency(0, 0.1, 0), 1e-9);
-        assertEquals(0.75, StellarTier.moduleEfficiency(0, 0.1, 1), 1e-9);
-        assertEquals(0.5, StellarTier.moduleEfficiency(0.2, 0.1, 0), 1e-9);
     }
 
     @Test

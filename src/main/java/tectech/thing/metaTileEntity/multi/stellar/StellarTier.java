@@ -2,16 +2,16 @@ package tectech.thing.metaTileEntity.multi.stellar;
 
 /**
  * The physics of the star. All tiers follow the same laws, and only their limits differ. Loads, tunings and fractions
- * go from 0 to 1, masses are in solar masses, temperatures in megakelvins, pressures in petapascals and flows in mB/t.
+ * go from 0 to 1, masses are in solar masses, temperatures in megakelvins and flows in mB/t.
  */
 public enum StellarTier {
 
     /** Lit with external EU: it exports nothing, and is never lost. The player only runs its temperature. */
-    FUSION(1, 200, 25, 1, 1_200, 1, 1),
+    FUSION(1, 200, 1, 1_200, 1, 1),
     /** Too light to become a singularity. Its safe window widens with its Universium, see {@link DwarfStar}. */
-    DWARF(10, 600, 25, 8, 2_400, 0.1, 0.3),
+    DWARF(10, 600, 8, 2_400, 0.1, 0.3),
     /** Heavy enough to leave a black hole behind. Less forgiving, but it follows the same rules. */
-    STAR(27, 3_500, 2_500, 64, 6_000, 0.05, 0.15);
+    STAR(27, 3_500, 64, 6_000, 0.05, 0.15);
 
     /** Ticks for a star in the worst conditions to go from stable to lost. */
     public static final int COLLAPSE_TICKS = 800;
@@ -19,7 +19,6 @@ public enum StellarTier {
 
     private static final double EU_PER_CUBIC_MASS = 1e12;
     static final double SUN_TEMPERATURE = 15;
-    private static final double SUN_PRESSURE = 25;
     /** EU that the Tier I star can hold. */
     public static final double ENERGY_CAPACITY = 2.5e13;
     private static final double RADIUS = 4.3;
@@ -29,16 +28,15 @@ public enum StellarTier {
     /** Startup EU of the easiest fusion recipes, which run at the temperature of the sun. */
     private static final double COLDEST_STARTUP = 4e7;
 
-    public final double maxMass, maxTemperature, maxPressure, maxBonus;
+    public final double maxMass, maxTemperature, maxBonus;
     /** Ticks to go from no mass to the maximum. */
     public final int growthTicks;
     private final double window, tunedWindow;
 
-    StellarTier(double maxMass, double maxTemperature, double maxPressure, double maxBonus, int growthTicks,
-        double window, double tunedWindow) {
+    StellarTier(double maxMass, double maxTemperature, double maxBonus, int growthTicks, double window,
+        double tunedWindow) {
         this.maxMass = maxMass;
         this.maxTemperature = maxTemperature;
-        this.maxPressure = maxPressure;
         this.maxBonus = maxBonus;
         this.growthTicks = growthTicks;
         this.window = window;
@@ -125,26 +123,6 @@ public enum StellarTier {
      */
     public static double storedEnergy(double efficiency) {
         return 1 / efficiency - efficiency;
-    }
-
-    public double pressure(double pressureTuning) {
-        return SUN_PRESSURE * Math.pow(maxPressure / SUN_PRESSURE, pressureTuning);
-    }
-
-    /** Craft speed bonus. Heat drives fusion, and pressure drives metalworking. */
-    public double speedBonus(double tuning) {
-        return Math.pow(maxBonus, tuning);
-    }
-
-    /**
-     * Part of the star's output that reaches a craft module, from 50% to 100%. It rewards flows held close to their
-     * targets, and a star tuned only for the module at work.
-     *
-     * @param flowError    see {@link #flowError}
-     * @param unusedTuning pressure for a fusion module, heat for a metalworking module
-     */
-    public static double moduleEfficiency(double flowError, double window, double unusedTuning) {
-        return 0.5 + 0.5 * Math.max(0, 1 - flowError / window) * (1 - 0.5 * unusedTuning);
     }
 
     /** How far a flow may be from its target, as a fraction of the target. */
