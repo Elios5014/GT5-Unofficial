@@ -14,7 +14,7 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 - L'icône « découpe » du jeu n'existait pas dans le dépôt, elle est ajoutée.
 
 **À valider**
-- Rendement : sous 100 %, une partie des produits est perdue. Au-dessus, le module va plus vite au lieu de donner plus de produits. Sinon, recycler les plaques donnerait du métal gratuit.
+- Rendement (**validé par R**) : sous 100 %, une partie des produits est perdue. Au-dessus, le module va plus vite au lieu de donner plus de produits. Sinon, recycler les plaques donnerait du métal gratuit.
 - Procédés ajoutés à ta liste : tour, extrudeuse, marteau.
 - Parts idéales de Black Dwarf : découpe 25 %, tour 30 %, fil 40 %, pliage 45 %, extrusion 50 %, forgeage 55 %.
 - 1024 en parallèle par module, et la recette du contrôleur.

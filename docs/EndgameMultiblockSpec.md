@@ -151,7 +151,7 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 - **Decided:** the efficiency applies to everything, so it multiplies the outputs and divides the EU cost. The reactor holds an internal equivalent energy that pays for it.
 - **Conservation (P):** a craft worth W EU changes the energy of the star by W x (1 / efficiency - efficiency). A hot core puts its lost outputs and EU into the star. A cold one takes them back as extra outputs and cheaper crafts. A craft adds its energy when it ends, and never takes more than the star has: with too little for a full batch, the efficiency falls towards 100%.
 - W is the EU of the recipe. Tier I holds up to 2.5 x 10^13 EU, about three minutes of hot Metastable Oganesson. The star loses it when it collapses or goes out.
-- **Metalworking never gives more than 100% (P).** Bending costs almost no EU, so extra plates would be free material once recycled. A yield above 100% makes the module faster instead, and a yield under 100% loses outputs.
+- **Metalworking never gives more than 100%.** Approved. Bending costs almost no EU, so extra plates would be free material once recycled. A yield above 100% makes the module faster instead, and a yield under 100% loses outputs.
 
 ### Running Tier I
 
@@ -201,6 +201,17 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 - To place it there, the upgrade permanently uses a number of Astral Array Fabricators, somewhat fewer than 64 and to be fixed later, and a set of UXV Field Generators **(P)**. Field Generators alone come too early. This is a single cost, never repeated per cycle or per liter.
 - Neither the upgrade, the Astral Array Fabricator nor the Collapse Anchor may need a Universal Collapser or a Stargate part. The upgrade must not need Horizon Condensate either. The Stargate recipes are not in this repository, so check the window in the full pack.
 - Reserve output space for a full lot before the cycle starts. A cycle that leaves the safe windows gives no condensate, even if the star recovers.
+
+**Uses (decided):** Horizon Condensate gates endgame recipes, not only the Collapse Anchor, in a contained quantity of about a million liters. Not coded: the recipes below are to be discussed first.
+
+| Recipe **(P)** | Amount | Needed for the Stargate |
+| --- | --- | --- |
+| Collapse Anchor | 100,000 L each, 400,000 L for four | Yes |
+| Exquisite Amalgatite, last step of the gem chain | 600,000 L shared over the gems one Stargate needs | To check in NewHorizonsCoreMod |
+| Wireless UXV laser target | 25,000 L each | No |
+
+- **Rate (P):** 2 L/t at full load, so a million liters takes 6 h 57 min and gives up about 10^22 EU. At half load the rate is 8 times lower. 1 L of molten Strange Matter gives 10 L.
+- **Never in:** MagMatter nanites, UXV components, Eye of Harmony or Forge of the Gods parts. The Astral Array Fabricator needs a MagMatter nanite in the BEC, so gating that nanite would lock the player out of the condensate.
 
 ## Crafting Modules
 
