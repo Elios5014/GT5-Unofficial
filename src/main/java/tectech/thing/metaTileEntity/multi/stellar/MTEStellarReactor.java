@@ -1069,7 +1069,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             dwarf ? none : (float) (StellarTier.OVERHEATING * max),
             max);
         gauges[StellarReadout.Constant.COOLANT.ordinal()] = dwarf ? flowGauge(star.coolant, star.coolantTarget)
-            : new StellarReadout.Gauge(Math.round(coolantFlow), none, none, none, MAX_COOLANT_FLOW);
+            : new StellarReadout.Gauge(perSecond(coolantFlow), none, none, none, perSecond(MAX_COOLANT_FLOW));
         if (dwarf) {
             gauges[StellarReadout.Constant.DTR.ordinal()] = flowGauge(star.dtr, star.dtrTarget);
             gauges[StellarReadout.Constant.INSTABILITY.ordinal()] = new StellarReadout.Gauge(
@@ -1101,11 +1101,16 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private StellarReadout.Gauge flowGauge(double flow, double target) {
         double window = star.window() * target;
         return new StellarReadout.Gauge(
-            Math.round(flow),
-            Math.round(target),
-            Math.round(target - window),
-            Math.round(target + window),
-            Math.round(2 * target));
+            perSecond(flow),
+            perSecond(target),
+            perSecond(target - window),
+            perSecond(target + window),
+            perSecond(2 * target));
+    }
+
+    /** Every display shows flows in L/s. */
+    public static long perSecond(double flow) {
+        return Math.round(20 * flow);
     }
 
     @Override
@@ -1248,13 +1253,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
         info.add(infoLine("mass", getStarMass(), getTier().maxMass));
         info.add(infoLine("temperature", Math.round(temperature), getMaxTemperature()));
-        info.add(infoLine("coolant", Math.round(getCoolantFlow())));
+        info.add(infoLine("coolant", perSecond(getCoolantFlow())));
         info.add(infoLine("efficiency", Math.round(100 * getEfficiency())));
         info.add(infoLine("energy", storedEnergy, StellarTier.ENERGY_CAPACITY));
         if (overheatSeconds > 0) info.add(infoLine("overheat", getCollapseSeconds()));
         if (star.isLit()) {
-            info.add(infoLine("coolant_target", Math.round(star.coolant), Math.round(star.coolantTarget)));
-            info.add(infoLine("dtr_target", Math.round(star.dtr), Math.round(star.dtrTarget)));
+            info.add(infoLine("coolant_target", perSecond(star.coolant), perSecond(star.coolantTarget)));
+            info.add(infoLine("dtr_target", perSecond(star.dtr), perSecond(star.dtrTarget)));
             info.add(infoLine("instability", Math.round(100 * star.instability)));
             info.add(infoLine("export", getExport()));
         }

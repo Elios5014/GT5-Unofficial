@@ -2,7 +2,7 @@ Four modules hold a small star and feed it with fusion fuel
 Use screwdriver to toggle the animation
 {gold:{hr}}
 {light_purple:Fusion:} pays the startup EU of a recipe from the energy hatches, then only the difference while the core stays hot
-Fusion {red:heats} the core, and molten {blue:SpaceTime} {blue:cools} it. A full core needs about {blue:50 to 100 L/t}
+Fusion {red:heats} the core, and molten {blue:SpaceTime} {blue:cools} it. A full core needs about {blue:1,000 to 2,000 L/s}
 The core takes {white:everything that reaches its coolant hatches}: set the flow with fluid regulators
 {white:Speed =} {green:400% * sqrt(Core Temperature / Recipe Temperature)}, from {green:300%} to {green:800%}
 {white:Yield =} {green:120% - 50% * (Core Temperature / Maximum Temperature)^2}. It multiplies the outputs and divides the EU cost
@@ -26,7 +26,7 @@ Also burns {white:16 L} of {green:Metastable Strange Matter} every {white:10 s} 
 Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster and the {white:Stellar Metalworking Modules}
 Its safe window is half as wide, and a lost star cools down for {red:15 minutes}
 With a {white:Condensation Core} in the controller slot, it can stop any export and craft
-to make up to {green:2 L/t} of {gold:Metastable Horizon Matter}. This takes {white:1 L} of extra {green:Metastable Strange Matter} for {white:10 L}, and room in the output hatches
+to make up to {green:40 L/s} of {gold:Metastable Horizon Matter}. This takes {white:1 L} of extra {green:Metastable Strange Matter} for {white:10 L}, and room in the output hatches
 {gold:{hr}}
 {white:Heat Sensor Hatches} read the core. {white:Stellar Sensor Hatches} tell what is wrong with the star
 To build an anchor, take the plain module of its dock apart

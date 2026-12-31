@@ -6,9 +6,9 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 
 **Fait** (demande de R : harmoniser avec le reste du pack)
 - « Star Controls » s'ouvre par un engrenage à côté du panneau d'énergie, comme sur les autres multiblocs. Les réglages sont en haut, les mesures en dessous, et rien ne s'affiche sans étoile.
-- Une infobulle explique chaque réglage et chaque mesure. Celles des deux débits donnent la zone sûre en L/t.
+- Une infobulle explique chaque réglage et chaque mesure. Celles des deux débits donnent la zone sûre en L/s.
 - Le terminal du contrôleur montre d'abord la sortie et l'instabilité.
-- Unités en L/t au lieu de mB/t, comme GregTech.
+- Débits en L/s au lieu de mB/t (**demandé par R**), comme la plupart des machines du pack. L'énergie reste en EU/t.
 - Stellar Sensor Hatch : la mesure se choisit dans son interface. Le tournevis marche toujours. Le seuil n'apparaît que pour l'instabilité.
 - L'infobulle du contrôleur tient sur une page.
 - Les blocs de l'ancien prototype sont cachés de NEI. Ils existent toujours.
@@ -29,7 +29,7 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 
 **À valider**
 - Condensation Core, au BEC en 1 h (UXV) : 24 Astral Array Fabricators (**fixé par R**), 64 Field Generators UXV, 32 Strange Matter Vent Casings, 64 Perfected Electrogravitic Valves, 16 Field Manipulators de rang 4 ; 9 216 L de condensat de Strange Matter, de MHDCSM et d'Eternity, 64 000 L de Boundless Cosmic Solder. Il n'est pas consommé.
-- Débit : 2 L/t à pleine charge, comme l'export. 1 L de Strange Matter donne 10 L d'Horizon.
+- Débit : 40 L/s à pleine charge, comme l'export. 1 L de Strange Matter donne 10 L d'Horizon.
 - Générateur du BEC : 100 L d'Horizon en 180 s à 4x UXV, comme la Strange Matter.
 - Le Collapse Anchor n'a pas encore d'usage dans GT5 : la recette de l'Universal Collapser est dans NewHorizonsCoreMod.
 

@@ -1,6 +1,7 @@
 package tectech.thing.gui;
 
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
+import static tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor.perSecond;
 import static tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor.text;
 
 import java.util.function.BooleanSupplier;
@@ -60,7 +61,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         DoubleSyncValue efficiency = new DoubleSyncValue(multiblock::getEfficiency);
         DoubleSyncValue energy = new DoubleSyncValue(multiblock::getStoredEnergy);
         DoubleSyncValue instability = new DoubleSyncValue(() -> star.instability);
-        LongSyncValue flow = new LongSyncValue(() -> Math.round(multiblock.getCoolantFlow()));
+        LongSyncValue flow = new LongSyncValue(() -> perSecond(multiblock.getCoolantFlow()));
         LongSyncValue export = new LongSyncValue(multiblock::getExport);
         IntSyncValue collapse = new IntSyncValue(multiblock::getCollapseSeconds);
         IntSyncValue horizon = new IntSyncValue(multiblock::getHorizonMade);
@@ -149,10 +150,10 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         BooleanSyncValue ready = new BooleanSyncValue(multiblock::canIgnite);
         BooleanSyncValue full = new BooleanSyncValue(() -> multiblock.nextTier() == StellarTier.STAR);
         BooleanSyncValue canCondense = new BooleanSyncValue(multiblock::canCondense);
-        LongSyncValue coolant = new LongSyncValue(() -> Math.round(star.coolant));
-        LongSyncValue coolantTarget = new LongSyncValue(() -> Math.round(star.coolantTarget));
-        LongSyncValue dtr = new LongSyncValue(() -> Math.round(star.dtr));
-        LongSyncValue dtrTarget = new LongSyncValue(() -> Math.round(star.dtrTarget));
+        LongSyncValue coolant = new LongSyncValue(() -> perSecond(star.coolant));
+        LongSyncValue coolantTarget = new LongSyncValue(() -> perSecond(star.coolantTarget));
+        LongSyncValue dtr = new LongSyncValue(() -> perSecond(star.dtr));
+        LongSyncValue dtrTarget = new LongSyncValue(() -> perSecond(star.dtrTarget));
         DoubleSyncValue white = new DoubleSyncValue(() -> star.mix[DwarfStar.WHITE]);
         DoubleSyncValue black = new DoubleSyncValue(() -> star.mix[DwarfStar.BLACK]);
         DoubleSyncValue universium = new DoubleSyncValue(() -> star.mix[DwarfStar.UNIVERSIUM]);
@@ -182,7 +183,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         return new ModularPanel("starPanel").relative(parent)
             .leftRel(1)
             .topRel(0)
-            .size(PANEL_WIDTH, 190)
+            .size(PANEL_WIDTH, 200)
             .child(
                 Flow.column()
                     .full()
@@ -228,7 +229,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                     .child(createMixLine("mix.black", lit, () -> text("mix.black", percent(black))))
                     .child(createMixLine("mix.universium", lit, () -> text("mix.universium", percent(universium))))
                     .child(createFlowLine("coolant_target", lit, 10, coolant, coolantTarget, window))
-                    .child(createFlowLine("dtr_target", lit, 18, dtr, dtrTarget, window)));
+                    .child(createFlowLine("dtr_target", lit, 28, dtr, dtrTarget, window)));
     }
 
     private static String stateText(DwarfStar.State state, int cooldown, boolean ready, boolean full) {

@@ -103,7 +103,7 @@ The upgrade needs a Perfected BEC component as permanent hardware. The candidate
 | Fourth | Metastable Strange Matter | BEC-built module | Makes full power possible, and Horizon Condensate once unlocked. |
 
 - The EoH supplies the first three feeds.
-- Each anchor has its own feed valve in mB/t and a one-core buffer. It fills the buffer, then stops drawing. Cores cannot be exported.
+- Each anchor has its own feed valve in L/s and a one-core buffer. It fills the buffer, then stops drawing. Cores cannot be exported.
 - Each cycle uses one core from each anchor together. A higher load shortens the cycle. Feeding one anchor faster cannot make up for a slower one.
 
 ### Strange Matter
@@ -133,8 +133,8 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 - **Output:** 10^12 EU/t x mass^3. Real stars follow nearly the same law. It gives the load table of Tier II and the limit of Tier 1.5 with one formula.
 - **Failure:** real stars above about 25 solar masses can leave a black hole. At 27 the full star does, and at 10 the Dwarf Star cannot.
 - **Startup:** paying the startup EU of a recipe heats the core to the temperature of that recipe, from 15 MK for 40 million EU to 150 MK for 6 billion EU.
-- **Coolant, Tier 1.5 and II:** 10 mB/t per solar mass, x (1 + 0.4 x unused output + 0.5 x fusion use) x (1 + heat + 0.5 x pressure).
-- **DTR, Tier 1.5 and II:** 30 mB/t per solar mass, x (1 + 0.4 x used output + 0.5 x metalworking use) x (1 + 0.5 x heat + pressure).
+- **Coolant, Tier 1.5 and II:** 200 L/s per solar mass, x (1 + 0.4 x unused output + 0.5 x fusion use) x (1 + heat + 0.5 x pressure).
+- **DTR, Tier 1.5 and II:** 600 L/s per solar mass, x (1 + 0.4 x used output + 0.5 x metalworking use) x (1 + 0.5 x heat + pressure).
 - **Pattern:** three slow waves of 57 to 305 seconds, with a start point unique to each star and each flow. They move a target by up to 10%, or 20% when fully tuned.
 - **Instability:** it rises at full speed once a flow is 30 points outside its window, and more slowly below that.
 
@@ -157,9 +157,9 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 
 **Decided:** Tier I has light, forgiving controls, to teach the mechanics. The coolant needs a dynamic part. The rest is **(P)**.
 
-- The core temperature is alive. Fuel heats it, by 3 MK/s at full mass, and only molten SpaceTime cools it: each mB/t removes 0.04% per second. It settles within a minute.
-- **Decided:** the reactor takes all the coolant that reaches its hatches, up to 250 mB/t. There is no valve in the controller: the player sets the flow with fluid regulators.
-- The player picks a trade-off: a hot core is fast and fills the star with energy, a cooler one is slower and spends that energy on better yields. A full core needs 50 mB/t to stay at 150 MK and 100 mB/t to stay at 75 MK. A smaller one needs less, in proportion, but no core can do without coolant.
+- The core temperature is alive. Fuel heats it, by 3 MK/s at full mass, and only molten SpaceTime cools it: each 20 L/s removes 0.04% per second. It settles within a minute.
+- **Decided:** the reactor takes all the coolant that reaches its hatches, up to 5,000 L/s. There is no valve in the controller: the player sets the flow with fluid regulators.
+- The player picks a trade-off: a hot core is fast and fills the star with energy, a cooler one is slower and spends that energy on better yields. A full core needs 1,000 L/s to stay at 150 MK and 2,000 L/s to stay at 75 MK. A smaller one needs less, in proportion, but no core can do without coolant.
 - The heating also follows the pseudo-random pattern, by up to 20%, so a fixed flow makes the temperature wander.
 - **Decided:** overheating slows the crafts down, and a core without coolant collapses. At 200 MK no recipe starts until coolant brings the core back under 160 MK, and a dwarf star starts none above 70% instability **(P for the thresholds)**. The speed falls above 160 MK **(P)**. After a minute of overheating the star collapses: the running recipe, its inputs and the stored energy are lost, and the machine stops. No block is damaged, and it can be lit again at once. Any coolant before the end of that minute saves it.
 - A **Heat Sensor Hatch** gives a redstone signal above a chosen temperature, so the coolant supply can be automated outside the reactor.
@@ -213,7 +213,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 - **Recipe, for 1 gem:** 3 Flawless Amalgatite, 64 each of Chipped Olenite, Salt, Diamond and Vanadio-Oxy-Dravite, a MagMatter nanite that is not consumed, 50 L of Horizon Condensate and 9,216 L of Chromatic Glass condensate. 100 seconds at MAX, as today. The Chromatic Glass condensate replaces the 1,000,000 L of plasma.
 - The mixer runs 256 at a time, so one Stargate takes 78 batches, or 2 h 10 min.
 - The mixer's recipe map has 6 item inputs instead of 4. The Autoclave recipe is removed, or it would bypass the gate. Amalgatite has no automatic gem recipe. The Stargate Chevron recipe does not change.
-- **Rate (P):** 2 L/t at full load, so 998,400 L take 6 h 56 min and give up about 10^22 EU. At half load the rate is 8 times lower. 1 L of Metastable Strange Matter gives 10 L.
+- **Rate (P):** 40 L/s at full load, so 998,400 L take 6 h 56 min and give up about 10^22 EU. At half load the rate is 8 times lower. 1 L of Metastable Strange Matter gives 10 L.
 - **Never in:** MagMatter nanites, UXV components, Eye of Harmony or Forge of the Gods parts. The Astral Array Fabricator needs a MagMatter nanite in the BEC, so gating that nanite would lock the player out of the condensate.
 
 ## Crafting Modules
