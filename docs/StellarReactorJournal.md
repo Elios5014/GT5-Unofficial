@@ -2,6 +2,13 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 11 : branches séparées
+
+**Fait** (demande de R : préparer des branches, un plan de travail, l'AOI et les PR)
+- Sept branches empilées sur le fork, une par fonctionnalité : `stellar/1-condensate-mixer` à `stellar/7-horizon`. La septième donne le même code que cette branche, sans `docs/`.
+- L'ordre des choix de la Stellar Control Hatch a changé. Une hatch déjà posée peut avoir ses choix Star et Condensing inversés : à vérifier dans son interface.
+- Formules inutilisées retirées de `StellarTier`. Aucun effet en jeu.
+
 ## 2026-12-31, version 10 : fiabilité
 
 **Fait**
