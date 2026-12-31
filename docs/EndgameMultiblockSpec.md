@@ -87,7 +87,7 @@ Output follows the cube of the load. A new reactor is weaker than one good SSASS
 - The Strange Matter core has priority. Only extra feed becomes condensate.
 - Condensate follows the load in the same way as power, so each liter costs a fixed amount of lost EU **(P)**.
 - It needs a one-time Condensation Core upgrade in the fourth anchor. This unlock falls **after the player mass-produces Astral Array Fabricators and before they craft the Stargate**.
-- To place it there, the upgrade permanently uses 64 Astral Array Fabricators and a set of UXV Field Generators **(P)**. Field Generators alone come too early. This is a single cost, never repeated per cycle or per liter.
+- To place it there, the upgrade permanently uses a number of Astral Array Fabricators, somewhat fewer than 64 and to be fixed later, and a set of UXV Field Generators **(P)**. Field Generators alone come too early. This is a single cost, never repeated per cycle or per liter.
 - The upgrade must not need any Stargate part, Horizon Condensate or the Universal Collapser. The Stargate recipes are not in this repository, so check the window in the full pack.
 - Reserve output space for a full lot before the cycle starts. A cycle that leaves the safe windows gives no condensate, even if the star recovers.
 
