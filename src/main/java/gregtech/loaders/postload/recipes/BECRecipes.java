@@ -655,9 +655,48 @@ public class BECRecipes implements Runnable {
             .fluidInputs(
                 CondensateType.QuarkGluonPlasma.getEntangled(1_000),
                 CondensateType.CosmicNeutronium.getEntangled(4 * INGOTS))
-            .fluidOutputs(Materials.StrangeMatter.getMolten(1 * INGOTS))
+            .fluidOutputs(Materials.StrangeMatter.getFluid(144))
             .duration(60 * SECONDS)
             .eut(TierEU.RECIPE_UXV)
+            .addTo(TecTechRecipeMaps.condensateMixingRecipes);
+
+        // Collapse Anchor
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                ItemList.UniversiumVentCasing.get(4),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 16))
+            .fluidInputs(CondensateType.Universium.getEntangled(9_216), CondensateType.Eternity.getEntangled(2_304))
+            .itemOutputs(CustomItemList.CollapseAnchor.get(1))
+            .duration(600 * SECONDS)
+            .eut(TierEU.RECIPE_UXV)
+            .addTo(TecTechRecipeMaps.condensateMixingRecipes);
+
+        // Condensation Core
+        addBec(
+            CustomItemList.CondensationCore.get(1),
+            new ItemStack[] { CustomItemList.astralArrayFabricator.get(48), ItemList.Field_Generator_UXV.get(64),
+                ItemList.StrangeMatterVentCasing.get(32), ItemList.MetaMaterial_ElectrograviticValve3.get(64),
+                ItemList.MetaMaterial_FieldManipulator4.get(16) },
+            nanites(9, 8, 6, 7, 7),
+            new FluidStack[] { CondensateType.StrangeMatter.getEntangled(9_216),
+                CondensateType.MHDCSM.getEntangled(9_216), CondensateType.Eternity.getEntangled(9_216),
+                CondensateType.BoundlessCosmicSolder.getEntangled(64_000) },
+            3600 * SECONDS,
+            TierEU.RECIPE_UXV);
+
+        // Exquisite Amalgatite
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTUtility.copyAmount(0, GTOreDictUnificator.get(OrePrefixes.nanite, Materials.MagMatter, 1)),
+                GTOreDictUnificator.get(OrePrefixes.gemFlawless, Materials.Amalgatite, 3),
+                WerkstoffLoader.Olenit.get(OrePrefixes.gemChipped, 64),
+                WerkstoffLoader.Salt.get(OrePrefixes.gemChipped, 64),
+                GTOreDictUnificator.get(OrePrefixes.gemChipped, Materials.Diamond, 64),
+                WerkstoffLoader.VanadioOxyDravit.get(OrePrefixes.gemChipped, 64))
+            .fluidInputs(CondensateType.Horizon.getEntangled(50), CondensateType.ChromaticGlass.getEntangled(9_216))
+            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.gemExquisite, Materials.Amalgatite, 1))
+            .duration(100 * SECONDS)
+            .eut(TierEU.RECIPE_MAX)
             .addTo(TecTechRecipeMaps.condensateMixingRecipes);
 
         // Stellar Metalworking Module

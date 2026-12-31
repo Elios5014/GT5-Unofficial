@@ -65,6 +65,10 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         DoubleSyncValue instability = new DoubleSyncValue(() -> star.instability);
         DoubleSyncValue maxMass = new DoubleSyncValue(() -> multiblock.getTier().maxMass);
         syncManager.syncValue("starLit", lit);
+        BooleanSyncValue condensing = new BooleanSyncValue(multiblock::isCondensing);
+        IntSyncValue horizon = new IntSyncValue(multiblock::getHorizonMade);
+        syncManager.syncValue("starCondensing", condensing);
+        syncManager.syncValue("starHorizon", horizon);
         syncManager.syncValue("starMaxMass", maxMass);
         syncManager.syncValue("starExport", export);
         syncManager.syncValue("starInstability", instability);
@@ -83,8 +87,9 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         addLine(
             terminal,
             temperature,
-            () -> lit.getBoolValue() ? text("export", export.getLongValue())
-                : text("energy", energy.getDoubleValue(), StellarTier.ENERGY_CAPACITY));
+            () -> condensing.getBoolValue() ? text("horizon", horizon.getIntValue())
+                : lit.getBoolValue() ? text("export", export.getLongValue())
+                    : text("energy", energy.getDoubleValue(), StellarTier.ENERGY_CAPACITY));
         terminal.child(
             IKey.dynamic(() -> instabilityText(instability.getDoubleValue()))
                 .asWidget()
@@ -160,11 +165,15 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         BooleanSyncValue on = new BooleanSyncValue(
             () -> star.state == DwarfStar.State.LIT || star.state == DwarfStar.State.HOLDING,
             multiblock::setStarOn).allowC2S();
+        BooleanSyncValue condense = new BooleanSyncValue(multiblock::wantsCondensing, multiblock::setCondensing)
+            .allowC2S();
+        BooleanSyncValue canCondense = new BooleanSyncValue(multiblock::canCondense);
+        syncManager.syncValue("canCondense", canCondense);
 
         return new ModularPanel("starPanel").relative(parent)
             .leftRel(1)
             .topRel(0)
-            .size(176, 172)
+            .size(176, 191)
             .child(
                 Flow.column()
                     .full()
@@ -193,7 +202,14 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                             new ToggleButton().value(on)
                                 .overlay(true, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_ON)
                                 .overlay(false, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF)
-                                .size(16))));
+                                .size(16)))
+                    .child(
+                        createRow(
+                            "condense",
+                            new ToggleButton().value(condense)
+                                .overlay(true, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_ON)
+                                .overlay(false, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF)
+                                .size(16)).setEnabledIf(ignored -> canCondense.getBoolValue())));
     }
 
     private static String stateText(DwarfStar.State state, int cooldown, boolean ready, boolean full) {

@@ -2,6 +2,23 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 7 : Horizon et formes métastables
+
+**Fait**
+- Règle de R : un condensat n'existe que dans le stockage du BEC et ne se solidifie jamais. Hors du BEC, la Strange Matter et l'Horizon circulent en fluides métastables ordinaires (**validé par R**). Ils ne se dégradent pas avec le temps.
+- Strange Matter : le mélangeur la sort en fluide métastable, qui remplace l'ancienne forme fondue. La 4e ancre la prend par sa hatch habituelle.
+- Horizon : l'étoile complète peut produire de l'Horizon métastable à la place de l'export et des crafts. Le générateur du BEC le change en condensat.
+- Le réglage « Condense Horizon Matter » du panneau de l'étoile apparaît avec un Condensation Core dans l'emplacement du contrôleur.
+- Rien n'est perdu si la hatch de sortie est pleine : l'étoile attend, sans exporter.
+- Recettes validées par R, au mélangeur : Collapse Anchor et Amalgatite Exquisite. La recette de l'autoclave est retirée.
+- Essayé en jeu : 210 L d'Horizon pour 21 L de Strange Matter, export nul, hatch pleine, une Amalgatite Exquisite fabriquée, recette du Collapse Anchor lancée. Pas essayé : la fabrication du Condensation Core, et le blocage des crafts pendant la production.
+
+**À valider**
+- Condensation Core, au BEC en 1 h (UXV) : 48 Astral Array Fabricators, 64 Field Generators UXV, 32 Strange Matter Vent Casings, 64 Perfected Electrogravitic Valves, 16 Field Manipulators de rang 4 ; 9 216 L de condensat de Strange Matter, de MHDCSM et d'Eternity, 64 000 L de Boundless Cosmic Solder. Il n'est pas consommé.
+- Débit : 2 L/t à pleine charge, comme l'export. 1 L de Strange Matter donne 10 L d'Horizon.
+- Générateur du BEC : 100 L d'Horizon en 180 s à 4x UXV, comme la Strange Matter.
+- Le Collapse Anchor n'a pas encore d'usage dans GT5 : la recette de l'Universal Collapser est dans NewHorizonsCoreMod.
+
 ## 2026-12-31, version 6 : module de travail du métal
 
 **Fait**

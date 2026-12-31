@@ -186,6 +186,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     static final ShutDownReason COLLAPSED = SimpleShutDownReason.ofCritical("stellar_collapse");
     private static final CheckRecipeResult NO_STAR_POWER = SimpleCheckRecipeResult.ofFailure("no_star_power");
     private static final CheckRecipeResult OVERHEATING = SimpleCheckRecipeResult.ofFailure("star_overheating");
+    private static final CheckRecipeResult CONDENSING = SimpleCheckRecipeResult.ofFailure("star_condensing");
     private static final CheckRecipeResult UNSTABLE = SimpleCheckRecipeResult.ofFailure("star_unstable");
     /** From the maximum temperature until the core is safe again. No recipe starts, and only coolant helps. */
     private boolean overheating;
@@ -204,6 +205,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         .of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 
     private final DwarfStar star = new DwarfStar();
+    /** The player wants Horizon Matter instead of EU and crafts. */
+    private boolean condensing;
+    /** In mB, less than what one mB of Strange Matter makes. */
+    private double horizonRemainder;
+    /** What reached the output hatches in the last second, in mB. */
+    private int horizonMade;
+    private static final int HORIZON_PER_STRANGE = 10;
     /** Those that work with this reactor, looked for once per second. */
     private final List<MTEStellarMetalworks> metalworks = new ArrayList<>();
 
@@ -735,7 +743,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     private static FluidStack strangeMatter() {
-        return Materials.StrangeMatter.getMolten(DwarfStar.STRANGE_MB);
+        return Materials.StrangeMatter.getFluid(DwarfStar.STRANGE_MB);
     }
 
     /** The full star cannot take the other cores without it. */
@@ -805,11 +813,59 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .temperature(star.heat);
         int exportTicks = Math.max(0, 20 - craftingTicks);
         craftingTicks = 0;
-        if (complete && star.produces()) addEUToGlobalEnergyMap(getOwner(), exportTicks * getExport());
+        horizonMade = 0;
+        if (complete && isCondensing()) makeHorizonMatter(exportTicks);
+        else if (complete && star.produces()) addEUToGlobalEnergyMap(getOwner(), exportTicks * getExport());
         if (star.targetMass() != massTarget) startMassChange(star.targetMass());
         updateSensors();
         if (flying) syncFlight();
         markDirty();
+    }
+
+    /** Follows the export that it replaces. The fuel of the next cycle stays in the hatches. */
+    private void makeHorizonMatter(int ticks) {
+        horizonRemainder += ticks * DwarfStar.HORIZON_PER_TICK
+            * star.export(getStarMass())
+            / star.tier()
+                .output(star.tier().maxMass);
+        FluidStack strange = strangeMatter();
+        strange.amount = Integer.MAX_VALUE;
+        int available = drain(coreHatches.get(STRANGE_DOCK), strange, true) - DwarfStar.STRANGE_MB;
+        int wanted = (int) (horizonRemainder / HORIZON_PER_STRANGE);
+        horizonRemainder -= wanted * HORIZON_PER_STRANGE;
+        FluidStack horizon = Materials.HorizonMatter
+            .getFluid(Math.max(0, Math.min(wanted, available)) * HORIZON_PER_STRANGE);
+        int offered = horizon.amount;
+        if (offered == 0) return;
+        // Never voids, whatever the player chose for the recipes
+        addOutputPartial(horizon, getOutputHatches(new FluidStack[] { horizon }), true);
+        horizonMade = offered - horizon.amount;
+        strange.amount = GTUtility.ceilDiv(horizonMade, HORIZON_PER_STRANGE);
+        drain(coreHatches.get(STRANGE_DOCK), strange, false);
+    }
+
+    /** The Condensation Core stays in the controller slot, and the full star is the only one strong enough. */
+    public boolean canCondense() {
+        return CustomItemList.CondensationCore.isStackEqual(getControllerSlot()) && nextTier() == StellarTier.STAR;
+    }
+
+    public boolean isCondensing() {
+        return condensing && canCondense() && star.produces() && star.tier() == StellarTier.STAR;
+    }
+
+    /** What the player chose, even without a star. */
+    public boolean wantsCondensing() {
+        return condensing;
+    }
+
+    public void setCondensing(boolean condensing) {
+        this.condensing = condensing;
+        markDirty();
+    }
+
+    /** In mB/s. */
+    public int getHorizonMade() {
+        return horizonMade;
     }
 
     /** The star is lost with the running recipe and its energy. The machine itself is never damaged. */
@@ -834,7 +890,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     /** EU/t that goes to the wireless network while nothing is crafted. */
     public long getExport() {
-        return star.produces() ? (long) star.export(getStarMass()) : 0;
+        return star.produces() && !isCondensing() ? (long) star.export(getStarMass()) : 0;
     }
 
     private UUID getOwner() {
@@ -909,7 +965,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     /** Only the full star has enough pressure for them. */
     boolean feedsMetalworks() {
-        return isValid() && mMachine && star.produces() && star.tier() == StellarTier.STAR;
+        return isValid() && mMachine && star.produces() && star.tier() == StellarTier.STAR && !isCondensing();
     }
 
     /** EU/t of the star, before any loss. */
@@ -1296,6 +1352,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 if (overheating) return OVERHEATING;
                 if (star.isLit() && !star.produces()) return NO_STAR_POWER;
+                if (isCondensing()) return CONDENSING;
                 if (star.instability >= StellarTier.CRITICAL_INSTABILITY) return UNSTABLE;
                 long cost = startupCost(recipe);
                 // Keep a tick of power, or the machine would shut down right after paying
@@ -1449,6 +1506,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tag.setInteger("anchors", anchors);
         tag.setTag("star", star.save());
         tag.setBoolean("flying", flying);
+        tag.setBoolean("condensing", condensing);
         tag.setLong("launchTick", launchTick);
         tag.setLong("landingTick", landingTick);
         tag.setBoolean("animationDisabled", animationDisabled);
@@ -1470,6 +1528,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         anchors = tag.getInteger("anchors");
         star.load(tag.getCompoundTag("star"));
         flying = tag.getBoolean("flying");
+        condensing = tag.getBoolean("condensing");
         launchTick = tag.getLong("launchTick");
         landingTick = tag.hasKey("landingTick") ? tag.getLong("landingTick") : NOT_LANDING;
         animationDisabled = tag.getBoolean("animationDisabled");

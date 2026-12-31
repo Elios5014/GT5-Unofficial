@@ -150,7 +150,7 @@ public class TecTechRecipeMaps {
 
     public static final RecipeMap<RecipeMapBackend> condensateMixingRecipes = RecipeMapBuilder
         .of("gt.recipe.mix-condensate", RecipeMapBackend::new)
-        .maxIO(4, 1, 4, 1)
+        .maxIO(6, 1, 4, 1)
         .logo(TecTechUITextures.PICTURE_TECTECH_LOGO)
         .logoSize(18, 18)
         .logoPos(151, 63)

@@ -35,9 +35,13 @@ Otherwise it gets {red:unstable}, slows down, starts no recipe above {red:70%} i
 A {white:Stellar Sensor Hatch} tells which flow is wrong
 {gold:{hr}}
 {light_purple:Tier II:} with the {green:Strange Matter} anchor too, the star is a {green:full star} and grows to {white:27 solar masses}
-It follows the same rules, and also burns {white:16 L} of molten {green:Strange Matter} in each cycle, from the fourth dock
+It follows the same rules, and also burns {white:16 L} of {green:Metastable Strange Matter} in each cycle, from the fourth dock
 It exports up to {green:2 x 10^16 EU/t}, or powers the fusion with up to {green:64x} more speed
 Its safe window is half as wide, from {red:5%} to {green:15%}, and a lost star cools down for {red:15 minutes}
+{gold:{hr}}
+{light_purple:Horizon Matter:} with a {white:Condensation Core} in the controller slot, the full star can condense {gold:Metastable Horizon Matter} instead of any export or craft
+It makes up to {green:2 L/t}, which follow the export that is lost, from {white:1 L} of extra {green:Metastable Strange Matter} for {white:10 L}
+It goes to the {white:output hatches}. Nothing is made without room for it
 {gold:{hr}}
 A hologram in the control room shows the star and its gauges, between two panes that show its constants over the last five minutes
 {gold:{hr}}
