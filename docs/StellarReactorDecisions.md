@@ -102,15 +102,15 @@ Many cheap recipes already finish in one tick at this stage, so parallels matter
 
 The player selects the load. More load means a heavier star, which needs more coolant.
 
-| Load | Net output | Core use |
-| --- | --- | --- |
-| Holding | 0 | None, but stabilizers are still used |
-| 25% | 2 x 10^15 EU/t | 25% |
-| 50% | 6 x 10^15 EU/t | 50% |
-| 75% | 1.2 x 10^16 EU/t | 75% |
-| 100% | 2 x 10^16 EU/t | 100% |
+| Load | Net output | Same as | Core use |
+| --- | --- | --- | --- |
+| Holding | 0 | - | None, but stabilizers are still used |
+| 25% | 3 x 10^14 EU/t | Half an SSASS | 25% |
+| 50% | 2.5 x 10^15 EU/t | 4 SSASS | 50% |
+| 75% | 8.4 x 10^15 EU/t | 15 SSASS | 75% |
+| 100% | 2 x 10^16 EU/t | 35 SSASS | 100% |
 
-Output grows faster than core use, so a demanding load is also the most efficient one. Feed amounts stay open until they are measured against Eye of Harmony output.
+Output follows the cube of the load. An earlier draft gave too much power at low load. Output grows faster than core use, so a demanding load is also the most efficient one. Feed amounts stay open until they are measured against Eye of Harmony output.
 
 ## Horizon Condensate (Proposed)
 
