@@ -17,6 +17,8 @@ Last updated: 2026-12-31
 | What changes the star | Crafts in the modules, a pseudo-random pattern and the power drawn. See the table below. |
 | Several reactors | Allowed, but hard to run together, so they are not spammed. Every active star feeding the same team's wireless network destabilizes the others, at any distance and in any dimension. |
 | Final look | A ring distorted by the star, keeping everything from the author's Tidal Fault concept (`AsterionTidalFault.svg`) except its rule against a continuous ring. Tier I is already distorted, but less than Tier II. |
+| Ring layout | Both tiers share the four curved arms at offset levels, the coolant and DTR lines and the control deck outside the ring. Tier I uses plain arms around a small fusion core. The upgrade turns the arms into the four anchors, in place, and rebuilds only the spans with a stronger bend. Second block model: 47 x 35 blocks without the deck, 16 tall in Tier I and 20 tall in Tier II. |
+| Singularity look | Smaller and darker than in the second block model. Visual details come later. |
 | Collapse | The singularity pulls in the whole base, not only the reactor. It grows slowly to about 128 blocks, and what it absorbs is lost for good. A server config sets the radius and can turn it off. |
 
 ### Star Effects
@@ -39,16 +41,61 @@ An idle star therefore heats up and needs more coolant. This replaces the spec's
 | Power target | About 2 x 10^16 EU/t net for one reactor at full load. |
 | Condensate mixer | New BEC module: two condensates and a solid reactant in, continuous molten Strange Matter out. It replaces the BEC Assembler recipe before the upstream pull request. |
 | Mixer ingredients | Quark Gluon Plasma condensate and a solid neutronium item. The second condensate is open: Universium is unlikely, and a new resource from an Eye of Harmony rework is possible. |
-| Ring layout | Both tiers share the four curved arms at offset levels, the coolant and DTR lines and the control deck outside the ring. Tier I uses plain arms around a small fusion core. The upgrade turns the arms into the four anchors, in place, and rebuilds only the spans with a stronger bend. Second block model: 47 x 35 blocks without the deck, 16 tall in Tier I and 20 tall in Tier II. |
 | Live distortion | The placed blocks never move. In Tier II they have the low-mass shape. The renderer adds deeper sag as star mass grows and breaks the spans at collapse. |
 | Random pattern | Each star saves its own pattern, so reloading or copying another star's timings gives no advantage. |
 | Critical alarm | 70% instability, as in the spec. |
 | Holding state | Kept, for when a core material or output space is missing. |
 
+## Crafting Modules (Proposed)
+
+Benchmarks and starting values below still need balancing in game.
+
+### Modules and Slots
+
+- Two module types: a **Fusion Module** for existing fusion recipes, and a **Metalworking Module** for existing bending, wiremill and cutting recipes. The metalworking operation is chosen while the module is idle. This merges the spec's three metalworking modules into one.
+- One slot at the outer end of each anchor arm, so four slots, with any mix of modules. Modules are optional and Tier II only. In Tier I, fusion runs in the central core.
+- Each module has its own item and fluid hatches and runs one recipe type at a time, in parallel batches. The controller switches each module on or off.
+
+### Starting Values
+
+Tier factor is 13 at UXV. "Parallel" is the number of recipes run at once.
+
+| | Best existing machine | Existing energy use | Module target |
+| --- | --- | --- | --- |
+| Bending | 6x speed, 6 parallel per tier (78) | 100% | 10x speed, 1,024 parallel, 40% energy |
+| Wire | 0.5x speed per pipe casing tier, 4 parallel per tier (52) | 75% | Same |
+| Cutting | 4.5x speed, 6 parallel per tier (78), best sawblade | 60% | Same |
+| Fusion | Compact Fusion Mk V, 64 to 320 parallel | 100% | 1,024 parallel, 40% energy, speed to be measured |
+
+- Energy is a share of recipe EU/t x recipe duration. The spec's target of two thirds is not enough: the best sawblade already uses 60%, so a module at 67% would be worse. 40% is two thirds of that best case.
+- Module speed adds no overclock energy penalty.
+- Many cheap recipes already finish in one tick at this stage, so parallels matter more than speed.
+
+### Effect of the Star on the Modules
+
+| Star state | Bonus |
+| --- | --- |
+| Hotter | Fusion Module gets more parallels, up to 4x at the top of the safe range. |
+| Higher pressure | Metalworking Module gets more parallels, up to 4x at the top of the safe range. |
+
+Crafting pushes the star further the same way, so a module makes itself stronger while making the star harder to hold. The bonus is capped and applies only while the star is stable.
+
+### Effect of the Modules on the Star
+
+- The push depends on the energy of the batch, not on the number of crafts. Splitting or merging batches gives no advantage.
+- It builds up over the first seconds of a batch and fades after it, so automation has time to react.
+
+### Power and Failure
+
+- Order of priority: confinement, then running batches, then new batches, then EU export.
+- A batch starts only if the inputs, the output space, the running power and any fusion startup energy are all available. Otherwise it waits and takes nothing.
+- If power drops during a batch, the batch pauses and keeps its progress and inputs.
+- Shutdown finishes or pauses running batches and starts no new ones. In a collapse, everything inside the modules is lost.
+
 ## Still Open
 
 - The mixer's second condensate, and whether the Eye of Harmony rework adds a resource for it.
-- Internal crafting speed multiplier.
+- Final speed, parallel and energy values for the crafting modules.
 - Exact Tier I unlock point.
 - The real Universal Collapser recipe. This repository only contains its installation cost.
 - Size of the star effects, and how strongly several stars destabilize each other.
