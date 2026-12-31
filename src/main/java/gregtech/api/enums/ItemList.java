@@ -1767,6 +1767,22 @@ public enum ItemList implements IItemContainer {
     CondensateGuidanceCoil,
     ElectromagneticWaveguide,
 
+    StellarHullPlating,
+    StellarFrameCasing,
+    StellarKeelPlating,
+    StellarLightPanel,
+    StellarVentCasing,
+    WhiteDwarfLightPanel,
+    WhiteDwarfVentCasing,
+    BlackDwarfLightPanel,
+    BlackDwarfVentCasing,
+    UniversiumHullPlating,
+    UniversiumLightPanel,
+    UniversiumVentCasing,
+    StrangeMatterHullPlating,
+    StrangeMatterLightPanel,
+    StrangeMatterVentCasing,
+
     ReinforcedGlass,
 
     MobRep_LV,
