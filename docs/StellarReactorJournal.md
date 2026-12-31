@@ -10,7 +10,7 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 - Ancre de Strange Matter redessinée : trois nacelles blanches autour d'une épine, le vert réduit au cœur.
 - Stellar Sensor Hatch : liste des 14 mesures avec leur valeur en direct. Stellar Control Hatch : l'effet du signal reçu est écrit. Contrôleur : une ligne par berceau.
 - Relecture par un agent indépendant : six petites corrections, aucun plantage trouvé.
-- Essayé en jeu : structure complète, toutes les zones, les six modules formés, crafts lancés avec les quatre premiers. Pas essayé : crafts de l'Extruder et de la Forge, construction en survie, multijoueur.
+- Essayé en jeu : structure complète, toutes les zones, les six modules formés, un craft terminé dans chacun. Pas essayé : construction en survie, multijoueur.
 
 **Pour un réacteur déjà posé**
 - Déplacer les hatches des cœurs des quais vers le mur droit, et construire les berceaux. L'ancienne ancre de Strange Matter est à refaire.
