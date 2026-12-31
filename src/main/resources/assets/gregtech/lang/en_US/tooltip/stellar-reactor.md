@@ -25,7 +25,7 @@ It waits, with its crafts, while its docks are not in loaded chunks
 {gold:{hr}}
 {light_purple:Full Star:} needs a {green:Strange Matter} anchor on the fourth dock
 Also burns {white:16 L} of {green:Metastable Strange Matter} every {white:10 s} at full load
-Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster
+Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster and the {white:Stellar Metalworking Modules}
 Its safe window is half as wide, and a lost star cools down for {red:15 minutes}
 {gold:{hr}}
 {white:Heat Sensor Hatches} read the core. {white:Stellar Sensor Hatches} read the star, and {white:Stellar Control Hatches} set it by redstone

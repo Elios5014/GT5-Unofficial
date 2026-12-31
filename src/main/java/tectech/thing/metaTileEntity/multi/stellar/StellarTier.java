@@ -143,8 +143,13 @@ public enum StellarTier {
             * (1 + drift);
     }
 
-    public double dtrTarget(double mass, double use, double heatTuning, double pressureTuning, double drift) {
-        return DTR_PER_MASS * mass * (1 + 0.4 * use) * (1 + 0.5 * heatTuning + pressureTuning) * (1 + drift);
+    /** @param metalworking how much of their maximum the metalworking modules use */
+    public double dtrTarget(double mass, double use, double metalworking, double heatTuning, double pressureTuning,
+        double drift) {
+        return DTR_PER_MASS * mass
+            * (1 + 0.4 * use + 0.5 * metalworking)
+            * (1 + 0.5 * heatTuning + pressureTuning)
+            * (1 + drift);
     }
 
     /** Pseudo-random pattern of one star, up to 10%, or 20% when fully tuned. Each flow needs its own seed. */

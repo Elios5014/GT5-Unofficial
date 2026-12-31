@@ -68,6 +68,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.io.ByteArrayDataInput;
+import com.gtnewhorizon.structurelib.StructureLibAPI;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -156,6 +157,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     // The dock around the star, one per quarter turn
     private static final int[] DOCK_A = { 0, 1, 0, -1 };
     private static final int[] DOCK_C = { -1, 0, 1, 0 };
+    /** The controller of a metalworking module, in front of each dock: from the star, and below the controller. */
+    private static final int METALWORKS_DISTANCE = 29, METALWORKS_B = 3;
     private static final int CHUNK_CHECK_RADIUS = DOCK_DISTANCE + 18;
 
     private static final IStructureDefinition<MTEStellarReactor> STRUCTURE_DEFINITION = createDefinition();
@@ -203,6 +206,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         .of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 
     private final DwarfStar star = new DwarfStar();
+    /** Those that work with this reactor, looked for once per second. */
+    private final List<MTEStellarMetalworks> metalworks = new ArrayList<>();
 
     /** The control room, from the controller: the hologram floats above the heads, halfway to the front wall. */
     private static final int HOLOGRAM_B = -3, HOLOGRAM_C = -3;
@@ -467,6 +472,20 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         buildPiece(PIECE_DECK, stackSize, hintsOnly, 13, 7, 13);
         buildPieces(PIECE_DOCK, 0, stackSize, hintsOnly);
         if (!flying) buildPieces(PIECE_MODULE, wantedAnchors(stackSize), stackSize, hintsOnly);
+        if (!hintsOnly) return;
+        // Where the controllers of the optional metalworking modules go
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        for (int i = 0; i < DOCK_A.length; i++) {
+            Vec3Impl place = getExtendedFacing().getWorldOffset(metalworksOffset(i))
+                .add(base.getXCoord(), base.getYCoord(), base.getZCoord());
+            StructureLibAPI.hintParticle(
+                base.getWorld(),
+                place.get0(),
+                place.get1(),
+                place.get2(),
+                StructureLibAPI.getBlockHint(),
+                4);
+        }
     }
 
     @Override
@@ -707,9 +726,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             paidStartup = 0;
             storedEnergy = 0;
         }
-        if (mMaxProgresstime > 0) craftingTicks++;
+        if (mMaxProgresstime > 0 || isAnyMetalworksCrafting()) craftingTicks++;
         // The hatches are unknown until the first structure check after a restart
         if (tick % 20 == 0 && mStartUpCheck < 0) {
+            findMetalworks();
             if (mMachine) followControllers();
             if (star.isLit()) updateStar();
             else if (mMachine) {
@@ -872,7 +892,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         int parallels = processingLogic.getCurrentParallels();
         // The parallels are unknown until the first recipe after a restart
         double fusion = !crafting ? 0 : parallels == 0 ? star.fusion : Math.min(1, (double) parallels / MAX_PARALLEL);
-        star.update(getSeed(), getWorldTime(), mass, fusion, coolantFlow, dtrFlow);
+        double metal = 0;
+        for (MTEStellarMetalworks module : metalworks) metal += module.getUse() / DOCK_A.length;
+        star.update(getSeed(), getWorldTime(), mass, fusion, metal, coolantFlow, dtrFlow);
         if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass))
             star.feed(complete ? takeCores(star.tier()) : null);
 
@@ -908,6 +930,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         storedEnergy = temperature = 0;
         setMass(0);
         updateSensors();
+        metalworks.forEach(MTEStellarMetalworks::collapse);
         stopMachine(COLLAPSED);
     }
 
@@ -960,6 +983,43 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     public DwarfStar getStar() {
         return star;
+    }
+
+    /** Offset of the controller of a metalworking module. It faces the star, with its back against the dock. */
+    private static Vec3Impl metalworksOffset(int dock) {
+        return new Vec3Impl(
+            STAR_A + DOCK_A[dock] * METALWORKS_DISTANCE,
+            METALWORKS_B,
+            STAR_C + DOCK_C[dock] * METALWORKS_DISTANCE);
+    }
+
+    private void findMetalworks() {
+        metalworks.clear();
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        for (int i = 0; i < DOCK_A.length; i++) {
+            Vec3Impl place = getExtendedFacing().getWorldOffset(metalworksOffset(i))
+                .add(base.getXCoord(), base.getYCoord(), base.getZCoord());
+            if (!base.getWorld()
+                .blockExists(place.get0(), place.get1(), place.get2())) continue;
+            if (base.getWorld()
+                .getTileEntity(place.get0(), place.get1(), place.get2()) instanceof IGregTechTileEntity tile
+                && tile.getMetaTileEntity() instanceof MTEStellarMetalworks module) {
+                module.link(this);
+                metalworks.add(module);
+            }
+        }
+    }
+
+    private boolean isAnyMetalworksCrafting() {
+        for (MTEStellarMetalworks module : metalworks) {
+            if (module.isValid() && module.isCrafting()) return true;
+        }
+        return false;
+    }
+
+    /** Only the full star has enough pressure for them. */
+    boolean feedsMetalworks() {
+        return isValid() && mMachine && star.produces() && star.tier() == StellarTier.STAR;
     }
 
     /** EU/t of the star, before any loss. */
@@ -1672,6 +1732,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                     .getDisplayName(),
                 hatches,
                 1)
+            .addMiscHatch(
+                "0-4",
+                CustomItemList.Machine_Multi_StellarMetalworks.get(1)
+                    .getDisplayName(),
+                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.metalworks.position"),
+                5)
             .toolTipFinisher();
         return tt;
     }

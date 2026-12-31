@@ -90,7 +90,7 @@ class StellarTierTest {
     @Test
     void anIdleStarHeatsUp() {
         assertTrue(STAR.coolantTarget(27, 0, 0, 0, 0, 0) > STAR.coolantTarget(27, 1, 0, 0, 0, 0));
-        assertTrue(STAR.dtrTarget(27, 0, 0, 0, 0) < STAR.dtrTarget(27, 1, 0, 0, 0));
+        assertTrue(STAR.dtrTarget(27, 0, 0, 0, 0, 0) < STAR.dtrTarget(27, 1, 0, 0, 0, 0));
         assertTrue(STAR.coolantTarget(27, 0, 0, 0, 0, 0) > STAR.coolantTarget(10, 0, 0, 0, 0, 0));
     }
 

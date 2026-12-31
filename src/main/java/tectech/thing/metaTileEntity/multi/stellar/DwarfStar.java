@@ -46,7 +46,7 @@ public final class DwarfStar {
     /** Shares of the three cores in the star, see {@link #WHITE}. */
     public final double[] mix = { 1D / 3, 1D / 3, 1D / 3 };
     /** What the star really has. They follow the mix and jobs slowly, so that automation can react. */
-    public double heat, density, use, fusion, coolant, dtr;
+    public double heat, density, use, fusion, metalworking, coolant, dtr;
     public double coolantTarget, dtrTarget, instability;
     private double cycle;
 
@@ -72,10 +72,10 @@ public final class DwarfStar {
     void ignite(StellarTier tier) {
         this.tier = tier;
         state = State.LIT;
-        heat = density = use = fusion = instability = cycle = 0;
+        heat = density = use = fusion = metalworking = instability = cycle = 0;
         Arrays.fill(mix, 1D / 3);
         coolant = coolantTarget = tier.coolantTarget(1, 0, 0, 0, 0, 0);
-        dtr = dtrTarget = tier.dtrTarget(1, 0, 0, 0, 0);
+        dtr = dtrTarget = tier.dtrTarget(1, 0, 0, 0, 0, 0);
     }
 
     public int getLoad() {
@@ -186,19 +186,22 @@ public final class DwarfStar {
      * One second.
      *
      * @param fusionUse   how much of their maximum the fusion recipes use
+     * @param metalUse    the same for the metalworking modules
      * @param coolantFlow in mB/t, like {@code dtrFlow}
      */
-    void update(long seed, long time, double mass, double fusionUse, double coolantFlow, double dtrFlow) {
+    void update(long seed, long time, double mass, double fusionUse, double metalUse, double coolantFlow,
+        double dtrFlow) {
         heat = approach(heat, produces() ? ramp(mix[WHITE], MIN_SHARE, MAX_SHARE) : 0, 0.02);
         density = approach(density, produces() ? ramp(mix[BLACK], MIN_SHARE, MAX_SHARE) : 0, 0.02);
         use = approach(use, produces() ? 1 : 0, 0.05);
         fusion = approach(fusion, fusionUse, 0.05);
+        metalworking = approach(metalworking, metalUse, 0.05);
         // An average over a few seconds, for supplies that turn on and off
         double smoothing = tier == StellarTier.STAR ? HEAVY_FLOW_SMOOTHING : FLOW_SMOOTHING;
         coolant += (Math.min(coolantFlow, 2 * coolantTarget) - coolant) * smoothing;
         dtr += (Math.min(dtrFlow, 2 * dtrTarget) - dtr) * smoothing;
         coolantTarget = tier.coolantTarget(mass, use, fusion, heat, density, StellarTier.drift(seed, time, heat));
-        dtrTarget = tier.dtrTarget(mass, use, heat, density, StellarTier.drift(~seed, time, heat));
+        dtrTarget = tier.dtrTarget(mass, use, metalworking, heat, density, StellarTier.drift(~seed, time, heat));
         for (int tick = 0; tick < 20; tick++) {
             instability = StellarTier.nextInstability(instability, coolant, coolantTarget, dtr, dtrTarget, window());
         }
@@ -236,6 +239,11 @@ public final class DwarfStar {
     /** An unstable star slows down to a quarter of its speed. */
     double speedBonus(long startupEU, double mass) {
         return bonus(mix[WHITE], idealWhiteShare(startupEU), mass);
+    }
+
+    /** Of the metalworking modules. White Dwarf drives fusion, and Black Dwarf drives them. */
+    double metalBonus(double idealBlackShare, double mass) {
+        return bonus(mix[BLACK], idealBlackShare, mass);
     }
 
     /** Only the heaviest star gives the whole bonus, and the lightest one none. */
@@ -295,6 +303,7 @@ public final class DwarfStar {
         tag.setDouble("density", density);
         tag.setDouble("use", use);
         tag.setDouble("fusion", fusion);
+        tag.setDouble("metalworking", metalworking);
         tag.setDouble("coolant", coolant);
         tag.setDouble("dtr", dtr);
         tag.setDouble("coolantTarget", coolantTarget);
@@ -317,6 +326,7 @@ public final class DwarfStar {
         density = tag.getDouble("density");
         use = tag.getDouble("use");
         fusion = tag.getDouble("fusion");
+        metalworking = tag.getDouble("metalworking");
         coolant = tag.getDouble("coolant");
         dtr = tag.getDouble("dtr");
         coolantTarget = tag.getDouble("coolantTarget");

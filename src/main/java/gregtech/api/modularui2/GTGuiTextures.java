@@ -2305,6 +2305,15 @@ public final class GTGuiTextures {
     public static final UITexture OVERLAY_BUTTON_MACHINEMODE_BENDING = fullImage(
         GregTech.ID,
         "gui/overlay_button/machine_mode_bending");
+    public static final UITexture OVERLAY_BUTTON_MACHINEMODE_WIREMILL = fullImage(
+        GregTech.ID,
+        "gui/overlay_button/machine_mode_wiremill");
+    public static final UITexture OVERLAY_BUTTON_MACHINEMODE_LATHE = fullImage(
+        GregTech.ID,
+        "gui/overlay_button/machine_mode_lathe");
+    public static final UITexture OVERLAY_BUTTON_MACHINEMODE_FORGING = fullImage(
+        GregTech.ID,
+        "gui/overlay_button/machine_mode_forging");
     public static final UITexture OVERLAY_BUTTON_MACHINEMODE_FORMING = fullImage(
         GregTech.ID,
         "gui/overlay_button/machine_mode_forming");

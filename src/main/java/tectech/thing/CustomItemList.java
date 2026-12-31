@@ -311,6 +311,7 @@ public enum CustomItemList implements IItemContainer {
     Machine_Multi_StellarReactor,
     StellarSensor,
     StellarController,
+    Machine_Multi_StellarMetalworks,
     Machine_Multi_SmeltingModule,
     Machine_Multi_MoltenModule,
     Machine_Multi_PlasmaModule,

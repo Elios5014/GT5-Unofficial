@@ -112,6 +112,7 @@ import static gregtech.api.enums.MetaTileEntityIDs.Ownerdetector;
 import static gregtech.api.enums.MetaTileEntityIDs.QuantumComputer;
 import static gregtech.api.enums.MetaTileEntityIDs.Researchstation;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarController;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarMetalworks;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarReactor;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarSensor;
 import static gregtech.api.enums.MetaTileEntityIDs.TeslaTower;
@@ -630,6 +631,7 @@ import tectech.thing.metaTileEntity.multi.godforge.MTEMoltenModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTEPlasmaModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTESmeltingModule;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarController;
+import tectech.thing.metaTileEntity.multi.stellar.MTEStellarMetalworks;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor;
 import tectech.thing.metaTileEntity.pipe.MTEPipeBEC;
@@ -1357,6 +1359,11 @@ public class MachineLoader implements Runnable {
         Machine_Multi_StellarReactor.set(
             new MTEStellarReactor(StellarReactor.ID, "multimachine.stellar_reactor", "Stellar Confinement Reactor")
                 .getStackForm(1L));
+        tectech.thing.CustomItemList.Machine_Multi_StellarMetalworks.set(
+            new MTEStellarMetalworks(
+                StellarMetalworks.ID,
+                "multimachine.stellar_metalworks",
+                "Stellar Metalworking Module").getStackForm(1L));
         tectech.thing.CustomItemList.StellarController
             .set(new MTEStellarController(StellarController.ID, "hatch.stellarcontroller").getStackForm(1L));
         tectech.thing.CustomItemList.StellarSensor.set(
