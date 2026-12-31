@@ -16,7 +16,7 @@ class DwarfStarTest {
 
     private static DwarfStar lit() {
         DwarfStar star = new DwarfStar();
-        star.ignite();
+        star.ignite(StellarTier.DWARF);
         return star;
     }
 
@@ -40,16 +40,22 @@ class DwarfStarTest {
         assertTrue(star.efficiency() > 0.9);
     }
 
-    /** One regulator and one sensor for each fluid, set for a full star. */
+    /** One regulator and one sensor for each fluid, set for the highest load. */
     @Test
     void sensorsAndRegulatorsAreEnough() {
-        DwarfStar star = lit();
+        assertTrue(worstInstability(StellarTier.DWARF, 400, 1500) < StellarTier.CRITICAL_INSTABILITY);
+        assertTrue(worstInstability(StellarTier.STAR, 1000, 4000) < StellarTier.CRITICAL_INSTABILITY);
+    }
+
+    private static double worstInstability(StellarTier tier, double coolantSupply, double dtrSupply) {
+        DwarfStar star = new DwarfStar();
+        star.ignite(tier);
         double[] hatch = new double[2];
         double worst = 0;
         for (int second = 0; second < 3600; second++) {
-            double mass = StellarTier.DWARF.mass(1, 10, second * 20);
-            if (star.read(MTEStellarSensor.Reading.COOLANT_LOW) > 0) hatch[0] += 400;
-            if (star.read(MTEStellarSensor.Reading.DTR_LOW) > 0) hatch[1] += 1500;
+            double mass = tier.mass(1, tier.maxMass, second * 20);
+            if (star.read(MTEStellarSensor.Reading.COOLANT_LOW) > 0) hatch[0] += coolantSupply;
+            if (star.read(MTEStellarSensor.Reading.DTR_LOW) > 0) hatch[1] += dtrSupply;
             double coolant = Math.min(hatch[0], DwarfStar.MAX_INTAKE * star.coolantTarget),
                 dtr = Math.min(hatch[1], DwarfStar.MAX_INTAKE * star.dtrTarget);
             hatch[0] -= coolant;
@@ -57,7 +63,7 @@ class DwarfStarTest {
             star.update(SEED, second * 20L, mass, second % 600 > 300 ? 1 : 0, coolant, dtr);
             worst = Math.max(worst, star.instability);
         }
-        assertTrue(worst < StellarTier.CRITICAL_INSTABILITY, "worst instability " + worst);
+        return worst;
     }
 
     @Test
@@ -113,10 +119,10 @@ class DwarfStarTest {
     void theMixSetsSpeedAndWindow() {
         assertEquals(0.25, DwarfStar.idealWhiteShare(40_000_000L), 1e-9);
         assertEquals(0.55, DwarfStar.idealWhiteShare(6_000_000_000L), 1e-9);
-        assertEquals(8, DwarfStar.mixBonus(0.25, 40_000_000L), 1e-9);
-        assertEquals(1, DwarfStar.mixBonus(0.6, 40_000_000L), 1e-9);
-        assertEquals(0.1, DwarfStar.safeWindow(0.2), 1e-9);
-        assertEquals(0.3, DwarfStar.safeWindow(0.6), 1e-9);
+        assertEquals(8, DwarfStar.mixBonus(StellarTier.DWARF, 0.25, 40_000_000L), 1e-9);
+        assertEquals(1, DwarfStar.mixBonus(StellarTier.DWARF, 0.6, 40_000_000L), 1e-9);
+        assertEquals(0.1, DwarfStar.safeWindow(StellarTier.DWARF, 0.2), 1e-9);
+        assertEquals(0.3, DwarfStar.safeWindow(StellarTier.DWARF, 0.6), 1e-9);
     }
 
     @Test
@@ -130,5 +136,23 @@ class DwarfStarTest {
         loaded.load(tag);
         assertEquals(tag, loaded.save());
         assertTrue(loaded.produces());
+    }
+
+    /** The full star follows the same rules, with a higher bonus, more output and a smaller window. */
+    @Test
+    void theFullStarGoesFurther() {
+        DwarfStar star = new DwarfStar();
+        star.ignite(StellarTier.STAR);
+        star.setLoad(100);
+        assertEquals(27, star.targetMass());
+        assertEquals(64, DwarfStar.mixBonus(StellarTier.STAR, 0.25, 40_000_000L), 1e-9);
+        assertTrue(DwarfStar.safeWindow(StellarTier.STAR, 0.6) < DwarfStar.safeWindow(StellarTier.DWARF, 0.6));
+        System.arraycopy(new double[] { 0.25, 0.5, 0.25 }, 0, star.mix, 0, 3);
+        assertTrue(star.export(27) > 1.8e16);
+        DwarfStar loaded = new DwarfStar();
+        loaded.load(star.save());
+        assertEquals(StellarTier.STAR, loaded.tier());
+        star.goOut(true);
+        assertEquals(3 * DwarfStar.COOLDOWN_SECONDS, star.cooldown);
     }
 }

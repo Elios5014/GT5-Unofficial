@@ -44,7 +44,9 @@ final class RenderStellarDisplays {
         float radius = hologram.mass() <= 0 ? 0
             : (float) Math.max(
                 0.15,
-                STAR_RADIUS * StellarTier.radius(hologram.mass()) / StellarTier.radius(StellarTier.DWARF.maxMass));
+                Math.min(
+                    STAR_RADIUS,
+                    STAR_RADIUS * StellarTier.radius(hologram.mass()) / StellarTier.radius(StellarTier.DWARF.maxMass)));
 
         byte[] shares = hologram.mix();
         int mix = hologram.dwarf() ? shares[0] << 16 | shares[1] << 8 | shares[2] : 0;

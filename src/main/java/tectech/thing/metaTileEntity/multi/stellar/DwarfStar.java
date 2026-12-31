@@ -4,19 +4,24 @@ import java.util.Arrays;
 
 import net.minecraft.nbt.NBTTagCompound;
 
-/** The state of a lit Tier 1.5 star, updated once per second. The reactor moves the fluids and the mass. */
+/**
+ * The state of a lit star, updated once per second: a dwarf star of Tier 1.5, or the full star of Tier II. The reactor
+ * moves the fluids and the mass.
+ */
 public final class DwarfStar {
 
-    static final StellarTier TIER = StellarTier.DWARF;
     /** In mB of all three molten anchor materials, for one cycle. A full star runs a cycle in 10 seconds. */
     static final int CYCLE_MB = 48;
+    /** Strange Matter of a cycle of the full star, in mB. It is not a part of the mix. */
+    static final int STRANGE_MB = 16;
     /** Indexes of the mix. */
     public static final int WHITE = 0, BLACK = 1, UNIVERSIUM = 2;
     private static final double MIN_SHARE = 0.2, MAX_SHARE = 0.6;
     /** Part of the star that each cycle renews. */
     private static final double RENEWAL = 0.05;
     private static final int CYCLE_SECONDS = 10;
-    private static final double FLOW_SMOOTHING = 0.2;
+    /** Per second. A heavy star reacts slowly, so that switched supplies can hold its smaller window. */
+    private static final double FLOW_SMOOTHING = 0.2, HEAVY_FLOW_SMOOTHING = 0.06;
     /** Times the target. The star swallows far more than it needs, so that no excess waits in the hatches. */
     static final double MAX_INTAKE = 20;
     /** The alarm of the control room starts this long before the loss, at the current pace. */
@@ -34,6 +39,7 @@ public final class DwarfStar {
     }
 
     public State state = State.OUT;
+    private StellarTier tier = StellarTier.DWARF;
     public int cooldown;
     /** A percentage, set by the player. */
     private int load = 50;
@@ -44,6 +50,11 @@ public final class DwarfStar {
     public double coolantTarget, dtrTarget, instability;
     private double cycle;
 
+    /** Of the star that burns, or of the last one. */
+    public StellarTier tier() {
+        return tier;
+    }
+
     public boolean isLit() {
         return state != State.OUT;
     }
@@ -53,12 +64,13 @@ public final class DwarfStar {
     }
 
     /** It starts on its targets, which leaves a few seconds for the flows to arrive. */
-    void ignite() {
+    void ignite(StellarTier tier) {
+        this.tier = tier;
         state = State.LIT;
         heat = density = use = fusion = instability = cycle = 0;
         Arrays.fill(mix, 1D / 3);
-        coolant = coolantTarget = TIER.coolantTarget(1, 0, 0, 0, 0, 0);
-        dtr = dtrTarget = TIER.dtrTarget(1, 0, 0, 0, 0, 0);
+        coolant = coolantTarget = tier.coolantTarget(1, 0, 0, 0, 0, 0);
+        dtr = dtrTarget = tier.dtrTarget(1, 0, 0, 0, 0, 0);
     }
 
     public int getLoad() {
@@ -118,15 +130,15 @@ public final class DwarfStar {
         return 0.25 + 0.3 * ramp(Math.log(Math.max(1, startupEU)), Math.log(4e7), Math.log(6e9));
     }
 
-    /** 8x on the ideal share, down to 1x at 20 points from it. */
-    static double mixBonus(double whiteShare, long startupEU) {
+    /** The best bonus of the tier on the ideal share, down to 1x at 20 points from it. */
+    static double mixBonus(StellarTier tier, double whiteShare, long startupEU) {
         double distance = Math.abs(whiteShare - idealWhiteShare(startupEU));
-        return Math.max(1, Math.pow(TIER.maxBonus, 1 - distance / 0.2));
+        return Math.max(1, Math.pow(tier.maxBonus, 1 - distance / 0.2));
     }
 
-    /** Universium widens the safe window, from 10% to 30%. */
-    static double safeWindow(double universiumShare) {
-        return TIER.safeWindow(ramp(universiumShare, MIN_SHARE, MAX_SHARE), 0);
+    /** Universium widens the safe window. */
+    static double safeWindow(StellarTier tier, double universiumShare) {
+        return tier.safeWindow(ramp(universiumShare, MIN_SHARE, MAX_SHARE), 0);
     }
 
     byte[] mixPercents() {
@@ -138,7 +150,7 @@ public final class DwarfStar {
     void goOut(boolean lost) {
         state = State.OUT;
         instability = coolant = coolantTarget = dtr = dtrTarget = 0;
-        if (lost) cooldown = COOLDOWN_SECONDS;
+        if (lost) cooldown = tier == StellarTier.STAR ? 3 * COOLDOWN_SECONDS : COOLDOWN_SECONDS;
     }
 
     /** A star that waited for its cores still waits for them when it goes on. */
@@ -147,12 +159,12 @@ public final class DwarfStar {
     }
 
     double targetMass() {
-        return state == State.LIT ? Math.max(1, TIER.maxMass * load / 100) : 1;
+        return state == State.LIT ? Math.max(1, tier.maxMass * load / 100) : 1;
     }
 
     /** True when the star needs a new core from each anchor. */
     boolean advanceCycle(double mass) {
-        cycle += mass / TIER.maxMass / CYCLE_SECONDS;
+        cycle += mass / tier.maxMass / CYCLE_SECONDS;
         return cycle >= 1;
     }
 
@@ -177,10 +189,11 @@ public final class DwarfStar {
         use = approach(use, produces() ? 1 : 0, 0.05);
         fusion = approach(fusion, fusionUse, 0.05);
         // An average over a few seconds, for supplies that turn on and off
-        coolant += (Math.min(coolantFlow, 2 * coolantTarget) - coolant) * FLOW_SMOOTHING;
-        dtr += (Math.min(dtrFlow, 2 * dtrTarget) - dtr) * FLOW_SMOOTHING;
-        coolantTarget = TIER.coolantTarget(mass, use, fusion, heat, density, StellarTier.drift(seed, time, heat));
-        dtrTarget = TIER.dtrTarget(mass, use, 0, heat, density, StellarTier.drift(~seed, time, heat));
+        double smoothing = tier == StellarTier.STAR ? HEAVY_FLOW_SMOOTHING : FLOW_SMOOTHING;
+        coolant += (Math.min(coolantFlow, 2 * coolantTarget) - coolant) * smoothing;
+        dtr += (Math.min(dtrFlow, 2 * dtrTarget) - dtr) * smoothing;
+        coolantTarget = tier.coolantTarget(mass, use, fusion, heat, density, StellarTier.drift(seed, time, heat));
+        dtrTarget = tier.dtrTarget(mass, use, 0, heat, density, StellarTier.drift(~seed, time, heat));
         for (int tick = 0; tick < 20; tick++) {
             instability = StellarTier.nextInstability(instability, coolant, coolantTarget, dtr, dtrTarget, window());
         }
@@ -191,7 +204,7 @@ public final class DwarfStar {
     }
 
     public double window() {
-        return safeWindow(mix[UNIVERSIUM]);
+        return safeWindow(tier, mix[UNIVERSIUM]);
     }
 
     private double flowError() {
@@ -212,12 +225,12 @@ public final class DwarfStar {
     /** EU/t that a star of this mass exports. Black Dwarf raises it from 60% to 100%. */
     double export(double mass) {
         double density = 0.6 + 0.4 * ramp(mix[BLACK], MIN_SHARE, 0.5);
-        return Math.min(TIER.output(TIER.maxMass), TIER.output(mass) * Math.min(1, flowYield()) * density);
+        return Math.min(tier.output(tier.maxMass), tier.output(mass) * Math.min(1, flowYield()) * density);
     }
 
     /** An unstable star slows down to a quarter of its speed. */
     double speedBonus(long startupEU) {
-        return (flowError() > window() ? 1 : mixBonus(mix[WHITE], startupEU)) * (1 - 0.75 * instability);
+        return (flowError() > window() ? 1 : mixBonus(tier, mix[WHITE], startupEU)) * (1 - 0.75 * instability);
     }
 
     /** Before the star is lost with its current flows, or 0 while its instability does not rise. */
@@ -250,6 +263,7 @@ public final class DwarfStar {
     NBTTagCompound save() {
         NBTTagCompound tag = new NBTTagCompound();
         tag.setInteger("state", state.ordinal());
+        tag.setBoolean("full", tier == StellarTier.STAR);
         tag.setInteger("cooldown", cooldown);
         tag.setInteger("load", load);
         for (int i = 0; i < mix.length; i++) tag.setDouble("mix" + i, mix[i]);
@@ -269,6 +283,7 @@ public final class DwarfStar {
     void load(NBTTagCompound tag) {
         if (tag.hasNoTags()) return;
         state = State.values()[tag.getInteger("state")];
+        tier = tag.getBoolean("full") ? StellarTier.STAR : StellarTier.DWARF;
         cooldown = tag.getInteger("cooldown");
         load = tag.getInteger("load");
         if (tag.hasKey("mix0")) {

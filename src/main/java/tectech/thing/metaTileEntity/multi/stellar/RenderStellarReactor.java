@@ -90,7 +90,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     /** Temperatures of these colors, in megakelvins. */
     private static final float COLD = 20, NORMAL = 80, HOTTEST = 190;
     private static final Vector3f[] TETHER_COLORS = { new Vector3f(0.2F, 0.75F, 0.95F), new Vector3f(0.75F, 0.92F, 1F),
-        new Vector3f(1F, 0.45F, 0.15F), new Vector3f(0.4F, 0.45F, 1F) };
+        new Vector3f(1F, 0.45F, 0.15F), new Vector3f(0.4F, 0.45F, 1F), new Vector3f(0.24F, 1F, 0.66F) };
     private static final int UNIVERSIUM = 3;
     /** Part of the flash of a lost star during which it still shrinks. */
     private static final float IMPLOSION = 0.4F;
@@ -98,8 +98,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static ShaderHandle hullShader, starShader, fieldShader;
     private static IVertexArrayObject sphere, ribbon, sheet, lattice, tether;
     /** For a plain module, then for each anchor. */
-    private static final IVertexArrayObject[] MODULE_HULLS = new IVertexArrayObject[4],
-        MODULE_LIGHTS = new IVertexArrayObject[4];
+    private static final IVertexArrayObject[] MODULE_HULLS = new IVertexArrayObject[5],
+        MODULE_LIGHTS = new IVertexArrayObject[5];
     /** It turns around the Universium anchor. */
     private static IVertexArrayObject universiumRingHull, universiumRingLights;
     private static boolean ready;
@@ -129,6 +129,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             buildModule(1, StellarReactorShapes.WHITE_DWARF_ANCHOR);
             buildModule(2, StellarReactorShapes.BLACK_DWARF_ANCHOR);
             buildModule(UNIVERSIUM, StellarReactorShapes.UNIVERSIUM_ANCHOR);
+            buildModule(4, StellarReactorShapes.STRANGE_MATTER_ANCHOR);
             universiumRingHull = buildHull(StellarReactorShapes.UNIVERSIUM_RING);
             universiumRingLights = buildLights(StellarReactorShapes.UNIVERSIUM_RING);
             sphere = EOHRenderingUtils.buildSphere(starShader, 64, 48);
@@ -178,6 +179,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         map(hull, 'P', Casings.BlackDwarfVentCasing);
         map(hull, 'U', Casings.UniversiumHullPlating);
         map(hull, 'Z', Casings.UniversiumVentCasing);
+        map(hull, 'Q', Casings.StrangeMatterHullPlating);
+        map(hull, 'N', Casings.StrangeMatterVentCasing);
         return hull.assignStructure(shape)
             .build(hullShader.vertexFormat());
     }
@@ -187,6 +190,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         map(lights, 'W', Casings.WhiteDwarfLightPanel);
         map(lights, 'O', Casings.BlackDwarfLightPanel);
         map(lights, 'Y', Casings.UniversiumLightPanel);
+        map(lights, 'M', Casings.StrangeMatterLightPanel);
         return lights.assignStructure(shape)
             .build(hullShader.vertexFormat());
     }
@@ -258,9 +262,9 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         // The surface gets restless from 30%, and flares leap out from 70%
         float agitation = ramp(stress, 0.25F, 0.8F);
         float flare = ramp(stress, 0.65F, 0.85F);
-        setColors(reactor.isDwarf() ? reactor.mix() : 0, reactor.temperature());
+        setColors(reactor.isStar() ? reactor.mix() : 0, reactor.temperature());
         // An overheating Tier I core turns white
-        if (!reactor.isDwarf()) edge.lerp(WHITE_HOT_EDGE, agitation);
+        if (!reactor.isStar()) edge.lerp(WHITE_HOT_EDGE, agitation);
         // Twice as strong for the heaviest dwarf star
         float strength = (float) (0.5 + 0.5 * Math.min(1, mass) + Math.log10(Math.max(1, mass)));
         float starRadius = (float) StellarTier.radius(mass) / SCALE * power;

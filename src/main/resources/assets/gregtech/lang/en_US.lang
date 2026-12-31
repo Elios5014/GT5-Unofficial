@@ -8843,6 +8843,7 @@ abbrev.entangled_spacetime=SpaceTime
 abbrev.entangled_time=Tachyon Rich
 abbrev.entangled_transcendentmetal=Transcendent Metal
 abbrev.entangled_universium=Universium
+abbrev.entangled_strangematter=Strange Matter
 
 fluid.entangled_neutronium=Entangled Neutronium Bose-Einstein Condensate
 fluid.entangled_cosmicneutronium=Entangled Cosmic Neutronium Bose-Einstein Condensate
@@ -8863,6 +8864,7 @@ fluid.entangled_spacetime=Entangled SpaceTime Bose-Einstein Condensate
 fluid.entangled_time=Entangled Tachyon Rich Bose-Einstein Condensate
 fluid.entangled_transcendentmetal=Entangled Transcendent Metal Bose-Einstein Condensate
 fluid.entangled_universium=Entangled Universium Bose-Einstein Condensate
+fluid.entangled_strangematter=Entangled Strange Matter Bose-Einstein Condensate
 
 item.gt.cell.entangled_neutronium.name=Entangled Neutronium Bose-Einstein Condensate Cell
 item.gt.cell.entangled_cosmicneutronium.name=Entangled Cosmic Neutronium Bose-Einstein Condensate Cell
@@ -8883,6 +8885,7 @@ item.gt.cell.entangled_spacetime.name=Entangled SpaceTime Bose-Einstein Condensa
 item.gt.cell.entangled_time.name=Entangled Tachyon Rich Bose-Einstein Condensate Cell
 item.gt.cell.entangled_transcendentmetal.name=Entangled Transcendent Metal Bose-Einstein Condensate Cell
 item.gt.cell.entangled_universium.name=Entangled Universium Bose-Einstein Condensate Cell
+item.gt.cell.entangled_strangematter.name=Entangled Strange Matter Bose-Einstein Condensate Cell
 
 # Entities
 entity.gregtech.PowderBarrelPrimed.name=Lit Powder Barrel
@@ -9598,6 +9601,9 @@ gt.blockcasings.stellar.8.name=Black Dwarf Vent Casing
 gt.blockcasings.stellar.9.name=Universium Hull Plating
 gt.blockcasings.stellar.10.name=Universium Light Panel
 gt.blockcasings.stellar.11.name=Universium Vent Casing
+gt.blockcasings.stellar.12.name=Strange Matter Hull Plating
+gt.blockcasings.stellar.13.name=Strange Matter Light Panel
+gt.blockcasings.stellar.14.name=Strange Matter Vent Casing
 gt.blockglass1.em-glass-bec.tooltip=BEC Glass
 
 gt.blockglass1.0.name=Chemical Grade Glass

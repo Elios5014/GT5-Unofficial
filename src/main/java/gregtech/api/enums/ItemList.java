@@ -1779,6 +1779,9 @@ public enum ItemList implements IItemContainer {
     UniversiumHullPlating,
     UniversiumLightPanel,
     UniversiumVentCasing,
+    StrangeMatterHullPlating,
+    StrangeMatterLightPanel,
+    StrangeMatterVentCasing,
 
     ReinforcedGlass,
 

@@ -33,8 +33,8 @@ class StellarTierTest {
         assertEquals(1, STAR.speedBonus(0));
         assertEquals(8, STAR.speedBonus(0.5), 1e-9);
         assertEquals(64, STAR.speedBonus(1), 1e-9);
-        assertEquals(0.1, STAR.safeWindow(0, 0), 1e-9);
-        assertEquals(0.03, STAR.safeWindow(0, 1), 1e-9);
+        assertEquals(0.05, STAR.safeWindow(0, 0), 1e-9);
+        assertEquals(0.15, STAR.safeWindow(0, 1), 1e-9);
         assertEquals(3500, STAR.temperature(1), 1e-6);
     }
 

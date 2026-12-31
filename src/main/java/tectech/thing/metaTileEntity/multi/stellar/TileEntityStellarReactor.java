@@ -18,7 +18,7 @@ public class TileEntityStellarReactor extends TileEntity {
     private double massFrom, massTarget;
     private long massTick;
 
-    private boolean dwarf;
+    private StellarTier tier = StellarTier.FUSION;
 
     /** Percents of the cores of a dwarf star, one per byte from White Dwarf down, or 0. */
     private int mix;
@@ -77,9 +77,9 @@ public class TileEntityStellarReactor extends TileEntity {
         return !muffled && power(0) > 0 && mass(0) > 0;
     }
 
-    void setMass(double from, double target, long tick, boolean dwarf) {
-        if (tick == massTick && dwarf == this.dwarf) return;
-        this.dwarf = dwarf;
+    void setMass(double from, double target, long tick, StellarTier tier) {
+        if (tick == massTick && tier == this.tier) return;
+        this.tier = tier;
         massFrom = from;
         massTarget = target;
         massTick = tick;
@@ -114,8 +114,9 @@ public class TileEntityStellarReactor extends TileEntity {
         return modules >> 4 * direction & 15;
     }
 
-    public boolean isDwarf() {
-        return dwarf;
+    /** Whether the star has a mix, unlike a Tier I core. */
+    public boolean isStar() {
+        return tier != StellarTier.FUSION;
     }
 
     void setFlight(long launchTick, long landingTick) {
@@ -143,8 +144,7 @@ public class TileEntityStellarReactor extends TileEntity {
     }
 
     public double mass(float partialTicks) {
-        return (dwarf ? StellarTier.DWARF : StellarTier.FUSION)
-            .mass(massFrom, massTarget, time(partialTicks) - massTick);
+        return tier.mass(massFrom, massTarget, time(partialTicks) - massTick);
     }
 
     private double time(float partialTicks) {
@@ -176,7 +176,7 @@ public class TileEntityStellarReactor extends TileEntity {
         tag.setDouble("massFrom", massFrom);
         tag.setDouble("massTarget", massTarget);
         tag.setLong("massTick", massTick);
-        tag.setBoolean("dwarf", dwarf);
+        tag.setByte("tier", (byte) tier.ordinal());
         tag.setFloat("temperature", temperature);
         tag.setInteger("mix", mix);
         tag.setFloat("stress", stress);
@@ -194,7 +194,8 @@ public class TileEntityStellarReactor extends TileEntity {
         massFrom = tag.getDouble("massFrom");
         massTarget = tag.getDouble("massTarget");
         massTick = tag.getLong("massTick");
-        dwarf = tag.getBoolean("dwarf");
+        // Older worlds only know dwarf stars
+        tier = tag.getBoolean("dwarf") ? StellarTier.DWARF : StellarTier.values()[tag.getByte("tier")];
         temperature = tag.getFloat("temperature");
         mix = tag.getInteger("mix");
         stress = tag.getFloat("stress");

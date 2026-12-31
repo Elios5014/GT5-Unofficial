@@ -2,6 +2,23 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 4 : palier II, première partie
+
+**Fait**
+- Ancre de Strange Matter sur le quatrième dock : une cage tenue par des griffes, avec trois nouveaux blocs, leurs textures et leurs recettes.
+- Avec les quatre ancres, l'étoile devient une étoile complète : 27 masses solaires, jusqu'à 2 x 10^16 EU/t ou 64x de vitesse de fusion.
+- Essayé en jeu : 27 masses solaires tenues, 1,7 x 10^16 EU/t exportés, fusion à pleine charge, et redémarrage du serveur avec l'étoile allumée.
+- Un condensat de Strange Matter, car l'assembleur du BEC n'accepte que des condensats.
+
+**À valider**
+- La Strange Matter est un carburant fixe, 16 L par cycle, en plus du mélange des trois cœurs.
+- Marge de sécurité de 5 à 15 % selon l'Universium, deux fois plus étroite que celle de l'étoile naine.
+- Une étoile complète perdue s'éteint pour 15 minutes et ne casse aucun bloc. L'effondrement qui avale la base n'est pas codé : il détruit pour de bon, donc j'attends ton retour.
+- Le coolant reste l'Eternity fondue.
+- Coût des blocs de l'ancre.
+
+**Pas encore fait** : modules de craft, Horizon Condensate, effondrement, gêne entre plusieurs réacteurs.
+
 ## 2026-12-31, version 3 : finitions visuelles et sonores
 
 **Fait**

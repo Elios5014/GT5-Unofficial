@@ -648,6 +648,12 @@ public enum Casings implements ICasing {
         (() -> GregTechAPI.sBlockCasingsStellar, 10, gt(17, 1, 10)),
     UniversiumVentCasing
         (() -> GregTechAPI.sBlockCasingsStellar, 11, gt(17, 1, 11)),
+    StrangeMatterHullPlating
+        (() -> GregTechAPI.sBlockCasingsStellar, 12, gt(17, 1, 12)),
+    StrangeMatterLightPanel
+        (() -> GregTechAPI.sBlockCasingsStellar, 13, gt(17, 1, 13)),
+    StrangeMatterVentCasing
+        (() -> GregTechAPI.sBlockCasingsStellar, 14, gt(17, 1, 14)),
 
     // Block Glass 1
     ChemicalGradeGlass

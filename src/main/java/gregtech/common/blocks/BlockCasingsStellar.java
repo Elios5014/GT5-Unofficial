@@ -16,7 +16,7 @@ public class BlockCasingsStellar extends BlockCasingsAbstract {
     public static final int FIRST_ANCHOR_META = 5;
 
     public BlockCasingsStellar() {
-        super(ItemCasings.class, "gt.blockcasings.stellar", MaterialCasings.INSTANCE, 12);
+        super(ItemCasings.class, "gt.blockcasings.stellar", MaterialCasings.INSTANCE, 15);
         register(0, ItemList.StellarHullPlating);
         register(1, ItemList.StellarFrameCasing);
         register(2, ItemList.StellarKeelPlating);
@@ -29,6 +29,9 @@ public class BlockCasingsStellar extends BlockCasingsAbstract {
         register(9, ItemList.UniversiumHullPlating);
         register(10, ItemList.UniversiumLightPanel);
         register(11, ItemList.UniversiumVentCasing);
+        register(12, ItemList.StrangeMatterHullPlating);
+        register(13, ItemList.StrangeMatterLightPanel);
+        register(14, ItemList.StrangeMatterVentCasing);
     }
 
     @Override
@@ -53,6 +56,9 @@ public class BlockCasingsStellar extends BlockCasingsAbstract {
             case 9 -> Textures.BlockIcons.STELLAR_UNIVERSIUM_HULL.getIcon();
             case 10 -> Textures.BlockIcons.STELLAR_UNIVERSIUM_LIGHT.getIcon();
             case 11 -> Textures.BlockIcons.STELLAR_UNIVERSIUM_VENT.getIcon();
+            case 12 -> Textures.BlockIcons.STELLAR_STRANGE_HULL.getIcon();
+            case 13 -> Textures.BlockIcons.STELLAR_STRANGE_LIGHT.getIcon();
+            case 14 -> Textures.BlockIcons.STELLAR_STRANGE_VENT.getIcon();
             default -> Textures.BlockIcons.MACHINE_CASING_ROBUST_TUNGSTENSTEEL.getIcon();
         };
     }
@@ -60,7 +66,7 @@ public class BlockCasingsStellar extends BlockCasingsAbstract {
     @Override
     public int getLightValue(IBlockAccess world, int x, int y, int z) {
         return switch (world.getBlockMetadata(x, y, z)) {
-            case LIGHT_PANEL_META, 5, 7, 10 -> 15;
+            case LIGHT_PANEL_META, 5, 7, 10, 13 -> 15;
             default -> 0;
         };
     }

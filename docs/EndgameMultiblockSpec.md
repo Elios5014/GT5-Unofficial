@@ -1,6 +1,6 @@
 # Stellar Confinement Reactor
 
-**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). Tier 1.5 and II are not implemented. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
+**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). Tier 1.5 and the full star of Tier II run in game too, without the craft modules, the condensate and the destructive collapse. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
 **Destination:** GTNH upstream.
 **Progression:** UXV. The first tier processes fusion recipes, an intermediate tier follows during Eye of Harmony (EoH) progression, and the full stellar tier comes after the EoH and the Astral Array Fabricator, and before the Universal Collapser.
 
@@ -77,7 +77,7 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 - **Density:** the yield goes from 70% at 20% Black Dwarf to 120% at 50%. Export goes from 60% to 100% of its value, and never above 10^15 EU/t.
 - **Calm:** the safe window goes from +/-10% at 20% Universium to +/-30% at 60%.
 - **The choice:** no mix gives everything. A hard recipe at full speed leaves 45% to share between yield and safety. A calm star suits an automation that has just been built, and a dense one rewards a good one.
-- **Tier II:** Strange Matter becomes the fourth part of the mix. Its property is open.
+- **Tier II (P):** the full star follows the same mix of three cores. Strange Matter is a fixed fuel on top of it, 16 L per cycle, so that the choice between speed, yield and safety stays readable.
 
 ### Control Room Displays
 
@@ -90,6 +90,8 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 - They only show, and never control. Automation keeps using the sensor hatches.
 
 ## Tier II: Anchors and Core Feeds
+
+**Built in game (P):** the Strange Matter anchor on the fourth dock, and the full star. It is the Dwarf Star with higher limits: 27 solar masses, up to 2 x 10^16 EU/t, up to 64x fusion speed, a safe window of +/-5% to +/-15% set by Universium, and 15 minutes of cooldown when it is lost. It still uses molten Eternity and DTR. A heavy star reacts more slowly to its flows, so one regulator and one sensor for each fluid are still enough. **Not built yet:** the craft modules, Horizon Condensate, the collapse that pulls in the base, and the interference between reactors. The sections below describe the goal.
 
 The upgrade needs a Perfected BEC component as permanent hardware. The candidate is the **Perfected Electrogravitic Valve (P)**, which has a UXV recipe and fits the flow-control theme. No required hardware may depend on Horizon Condensate or the Universal Collapser.
 
@@ -125,7 +127,7 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 | Maximum core pressure | 25 PPa | 25 PPa | 2,500 PPa |
 | Export at the maximum mass | 0 | 1 x 10^15 EU/t | 1.97 x 10^16 EU/t |
 | Craft speed bonus from tuning | Up to 2x | Up to 8x, heat only | Up to 64x, heat or pressure |
-| Safe window | No instability | +/-20% | +/-10%, down to +/-3% when tuned |
+| Safe window | No instability | +/-10% to +/-30%, with Universium | +/-5% to +/-15%, with Universium |
 | Radius | 4 blocks | 11 blocks | 16 blocks |
 
 - **Output:** 10^12 EU/t x mass^3. Real stars follow nearly the same law. It gives the load table of Tier II and the limit of Tier 1.5 with one formula.

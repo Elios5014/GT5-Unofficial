@@ -127,6 +127,11 @@ public enum CondensateType {
         () -> Materials.Eternity,
         144,
         () -> Materials.Eternity.getMolten(144), 180 * SECONDS, 4 * TierEU.RECIPE_UXV),
+    StrangeMatter(
+        "strangematter",
+        () -> Materials.StrangeMatter,
+        144,
+        () -> Materials.StrangeMatter.getMolten(144), 180 * SECONDS, 4 * TierEU.RECIPE_UXV),
     // spotless:on
     ;
 

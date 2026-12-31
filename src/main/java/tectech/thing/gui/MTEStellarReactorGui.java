@@ -63,16 +63,12 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         BooleanSyncValue lit = new BooleanSyncValue(star::isLit);
         LongSyncValue export = new LongSyncValue(multiblock::getExport);
         DoubleSyncValue instability = new DoubleSyncValue(() -> star.instability);
+        DoubleSyncValue maxMass = new DoubleSyncValue(() -> multiblock.getTier().maxMass);
         syncManager.syncValue("starLit", lit);
+        syncManager.syncValue("starMaxMass", maxMass);
         syncManager.syncValue("starExport", export);
         syncManager.syncValue("starInstability", instability);
-        addLine(
-            terminal,
-            temperature,
-            () -> text(
-                "mass",
-                mass.getDoubleValue(),
-                (lit.getBoolValue() ? StellarTier.DWARF : StellarTier.FUSION).maxMass));
+        addLine(terminal, temperature, () -> text("mass", mass.getDoubleValue(), maxMass.getDoubleValue()));
         addLine(
             terminal,
             temperature,
@@ -144,7 +140,9 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         LongSyncValue dtrTarget = new LongSyncValue(() -> Math.round(star.dtrTarget));
         syncManager.syncValue("state", state);
         syncManager.syncValue("cooldown", cooldown);
+        BooleanSyncValue full = new BooleanSyncValue(() -> multiblock.nextTier() == StellarTier.STAR);
         syncManager.syncValue("ready", ready);
+        syncManager.syncValue("full", full);
         syncManager.syncValue("coolant", coolant);
         syncManager.syncValue("coolantTarget", coolantTarget);
         syncManager.syncValue("dtr", dtr);
@@ -174,7 +172,12 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                     .crossAxisAlignment(Alignment.CrossAxis.START)
                     .childPadding(3)
                     .child(
-                        IKey.dynamic(() -> stateText(state.getValue(), cooldown.getIntValue(), ready.getBoolValue()))
+                        IKey.dynamic(
+                            () -> stateText(
+                                state.getValue(),
+                                cooldown.getIntValue(),
+                                ready.getBoolValue(),
+                                full.getBoolValue()))
                             .asWidget()
                             .size(166, 18))
                     .child(createRow("load", createField(star::getLoad, star::setLoad)))
@@ -193,11 +196,12 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                                 .size(16))));
     }
 
-    private static String stateText(DwarfStar.State state, int cooldown, boolean ready) {
+    private static String stateText(DwarfStar.State state, int cooldown, boolean ready, boolean full) {
         if (state != DwarfStar.State.OUT) return text(
             "state." + state.name()
                 .toLowerCase());
-        return cooldown > 0 ? text("state.cooldown", cooldown) : text(ready ? "state.ready" : "state.out");
+        return cooldown > 0 ? text("state.cooldown", cooldown)
+            : text(ready ? "state.ready" : full ? "state.out_full" : "state.out");
     }
 
     /** A share of the mix, hidden without a star, or without a recipe for the ideal one. */

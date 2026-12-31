@@ -594,6 +594,47 @@ public class BECRecipes implements Runnable {
             600 * SECONDS,
             TierEU.RECIPE_UXV);
 
+        // StrangeMatterHullPlating
+        addBec(
+            ItemList.StrangeMatterHullPlating.get(64),
+            new ItemStack[] { ItemList.UniversiumHullPlating.get(64),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 32),
+                ItemList.MetaMaterial_Shielding1.get(32) },
+            nanites(2, 4, 1),
+            new FluidStack[] { CondensateType.StrangeMatter.getEntangled(32 * INGOTS),
+                CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            900 * SECONDS,
+            4 * TierEU.RECIPE_UXV);
+
+        // StrangeMatterLightPanel
+        addBec(
+            ItemList.StrangeMatterLightPanel.get(64),
+            new ItemStack[] { ItemList.UniversiumLightPanel.get(64),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 32), ItemList.Emitter_UXV.get(2) },
+            nanites(2, 4, 4),
+            new FluidStack[] { CondensateType.StrangeMatter.getEntangled(32 * INGOTS),
+                CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            900 * SECONDS,
+            4 * TierEU.RECIPE_UXV);
+
+        // StrangeMatterVentCasing
+        addBec(
+            ItemList.StrangeMatterVentCasing.get(32),
+            new ItemStack[] { ItemList.UniversiumVentCasing.get(32),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 16),
+                ItemList.MetaMaterial_ElectrograviticValve2.get(8) },
+            nanites(2, 4, 3),
+            new FluidStack[] { CondensateType.StrangeMatter.getEntangled(16 * INGOTS),
+                CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            900 * SECONDS,
+            4 * TierEU.RECIPE_UXV);
+
         // Condensate mixer
         addBec(
             CustomItemList.Machine_Multi_BECMixer.get(1),

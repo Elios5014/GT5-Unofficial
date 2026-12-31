@@ -19,11 +19,11 @@ Yields above {white:100%} use this {light_purple:energy}, and get smaller when t
 The {light_purple:energy} is lost when the core goes cold
 A {white:Heat Sensor Hatch} reads the core, to switch a coolant supply on and off
 {gold:{hr}}
-{light_purple:Tier 1.5:} three docks can hold a {white:White Dwarf}, {gold:Black Dwarf} or {blue:Universium} anchor instead of a plain module
-Take the plain module apart first, then project the structure with {white:2 to 4} hologram projectors in hand
-The maximum temperature is {red:{var:max_temperature} MK}. Each anchor adds {green:100 MK}, {green:400%} to the maximum speed and {red:50%} to the heating
+{light_purple:Tier 1.5:} the four docks can hold a {white:White Dwarf}, {gold:Black Dwarf}, {blue:Universium} and {green:Strange Matter} anchor instead of a plain module
+Take the plain module apart first, then project the structure with {white:2 to 5} hologram projectors in hand
+The maximum temperature is {red:{var:max_temperature} MK}. Each of the first three anchors adds {green:100 MK}, {green:400%} to the maximum speed and {red:50%} to the heating
 {gold:{hr}}
-{light_purple:Dwarf star:} the three anchors together can light a star, from the controller
+{light_purple:Dwarf star:} the first three anchors together can light a star, from the controller
 It burns {white:48 L} of molten {white:White Dwarf Matter}, {gold:Black Dwarf Matter} and {blue:Universium} every {white:10 seconds} at full load, each from the hatches of {white:its own dock}
 The mix follows the amounts that the three docks hold, with {white:20% to 60%} of each core. Each cycle renews {white:5%} of the star
 {white:White Dwarf} is heat: up to {green:8x} speed at the recipe's ideal share ({green:25%} to {green:55%}, higher for harder recipes), none {red:20 points} away, but more coolant
@@ -33,6 +33,11 @@ It exports up to {green:10^15 EU/t} to the wireless network, or powers the fusio
 Molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR)}, a by-product of the Dimensionally Transcendent Plasma Forge, must stay in the safe window of targets that move with the mass, the mix and the crafts
 Otherwise it gets {red:unstable}, slows down, starts no recipe above {red:70%} instability, and goes out at {red:100%}: its cores and the recipe are lost, and it cools down for {red:5 minutes}
 A {white:Stellar Sensor Hatch} tells which flow is wrong
+{gold:{hr}}
+{light_purple:Tier II:} with the {green:Strange Matter} anchor too, the star is a {green:full star} and grows to {white:27 solar masses}
+It follows the same rules, and also burns {white:16 L} of molten {green:Strange Matter} in each cycle, from the fourth dock
+It exports up to {green:2 x 10^16 EU/t}, or powers the fusion with up to {green:64x} more speed
+Its safe window is half as wide, from {red:5%} to {green:15%}, and a lost star cools down for {red:15 minutes}
 {gold:{hr}}
 A hologram in the control room shows the star and its gauges, and {white:Stellar Screens} on the walls show one constant each
 {gold:{hr}}

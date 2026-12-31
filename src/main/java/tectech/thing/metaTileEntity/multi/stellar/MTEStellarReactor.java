@@ -15,6 +15,9 @@ import static gregtech.api.casing.Casings.StellarHullPlating;
 import static gregtech.api.casing.Casings.StellarKeelPlating;
 import static gregtech.api.casing.Casings.StellarLightPanel;
 import static gregtech.api.casing.Casings.StellarVentCasing;
+import static gregtech.api.casing.Casings.StrangeMatterHullPlating;
+import static gregtech.api.casing.Casings.StrangeMatterLightPanel;
+import static gregtech.api.casing.Casings.StrangeMatterVentCasing;
 import static gregtech.api.casing.Casings.UniversiumHullPlating;
 import static gregtech.api.casing.Casings.UniversiumLightPanel;
 import static gregtech.api.casing.Casings.UniversiumVentCasing;
@@ -159,6 +162,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private static final IStructureDefinition<MTEStellarReactor> STRUCTURE_DEFINITION = createDefinition();
 
+    /** The first anchors, whose cores feed the star. The others are not used by it. */
+    private static final int STAR_ANCHORS = 0b111;
+    private static final int STRANGE_DOCK = 3;
     /** One bit for each dock that holds an anchor instead of a plain module. */
     private int anchors;
     private boolean flying;
@@ -195,7 +201,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private final List<MTEHatchInput> coolantHatches = new ArrayList<>(), dtrHatches = new ArrayList<>();
     /** On the dock of each anchor. */
     private final List<List<MTEHatchInput>> coreHatches = List
-        .of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+        .of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 
     private final DwarfStar star = new DwarfStar();
 
@@ -263,6 +269,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addElement('U', UniversiumHullPlating.asElement())
             .addElement('Y', UniversiumLightPanel.asElement())
             .addElement('Z', UniversiumVentCasing.asElement())
+            .addElement('Q', StrangeMatterHullPlating.asElement())
+            .addElement('M', StrangeMatterLightPanel.asElement())
+            .addElement('N', StrangeMatterVentCasing.asElement())
             .addElement('B', ElectromagneticallyIsolatedCasing.asElement())
             .addElement('C', CondensateGuidanceCoil.asElement())
             .addElement('S', FineStructureConstantManipulator.asElement())
@@ -507,7 +516,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .getTileEntity(center.get0(), center.get1(), center.get2()) instanceof TileEntityStellarReactor tile) {
             tile.setModules(modulesByDirection());
             tile.setFlight(launchTick, landingTick);
-            tile.setMass(massFrom, massTarget, massTick, star.isLit());
+            tile.setMass(massFrom, massTarget, massTick, getTier());
             tile.setTemperature(temperature);
             tile.setState(packedMix(), getStress(), getBaseMetaTileEntity().isMuffled());
         }
@@ -647,12 +656,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
     }
 
-    /** Lights a Tier 1.5 star, or makes it go out safely. */
+    /** Lights a dwarf star or a full one, or makes it go out safely. */
     public void setStarOn(boolean on) {
         if (star.isLit()) {
             star.setStopping(!on);
-        } else if (on && canIgnite() && takeCores() != null) {
-            star.ignite();
+        } else if (on && canIgnite() && takeCores(nextTier()) != null) {
+            star.ignite(nextTier());
             // The panel would still tell why the last star was lost
             getBaseMetaTileEntity().setShutDownReason(ShutDownReasonRegistry.NONE);
             overheating = false;
@@ -666,6 +675,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return mMachine && hasAllAnchors()
             && star.cooldown == 0
             && mMaxProgresstime == 0
+            && hasStrangeMatter(nextTier())
             && DwarfStar.cycleParts(heldCores()) != null;
     }
 
@@ -701,6 +711,25 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             Materials.Universium.getMolten(DwarfStar.CYCLE_MB) };
     }
 
+    /** The full star when the fourth anchor is there. */
+    public StellarTier nextTier() {
+        return hasStrangeAnchor() ? StellarTier.STAR : StellarTier.DWARF;
+    }
+
+    private boolean hasStrangeAnchor() {
+        return (anchors >> STRANGE_DOCK & 1) != 0;
+    }
+
+    private static FluidStack strangeMatter() {
+        return Materials.StrangeMatter.getMolten(DwarfStar.STRANGE_MB);
+    }
+
+    /** The full star cannot take the other cores without it. */
+    private boolean hasStrangeMatter(StellarTier tier) {
+        return tier != StellarTier.STAR
+            || drain(coreHatches.get(STRANGE_DOCK), strangeMatter(), true) == DwarfStar.STRANGE_MB;
+    }
+
     /** What the core hatches hold. Their proportions make the mix. */
     private int[] heldCores() {
         FluidStack[] cores = cores();
@@ -713,7 +742,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     /** One part from each anchor, or none at all. Returns the burned mix, or null. */
-    private double[] takeCores() {
+    private double[] takeCores(StellarTier tier) {
+        if (!hasStrangeMatter(tier)) return null;
         int[] held = heldCores();
         int[] parts = DwarfStar.cycleParts(held);
         if (parts == null) return null;
@@ -722,13 +752,14 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             cores[i].amount = parts[i];
             drain(coreHatches.get(i), cores[i], false);
         }
+        if (tier == StellarTier.STAR) drain(coreHatches.get(STRANGE_DOCK), strangeMatter(), false);
         return DwarfStar.offeredMix(held);
     }
 
     /** One second of a lit star. A broken structure gives it nothing, so it gets unstable. */
     private void updateStar() {
         double mass = getStarMass();
-        boolean complete = mMachine && hasAllAnchors();
+        boolean complete = mMachine && hasAllAnchors() && (star.tier() != StellarTier.STAR || hasStrangeAnchor());
         coolantFlow = complete ? takeFlow(coolantHatches, starCoolant(), DwarfStar.MAX_INTAKE * star.coolantTarget) : 0;
         double dtrFlow = complete
             ? takeFlow(dtrHatches, Materials.DTR.getFluid(1), DwarfStar.MAX_INTAKE * star.dtrTarget)
@@ -738,7 +769,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         // The parallels are unknown until the first recipe after a restart
         double fusion = !crafting ? 0 : parallels == 0 ? star.fusion : Math.min(1, (double) parallels / MAX_PARALLEL);
         star.update(getSeed(), getWorldTime(), mass, fusion, coolantFlow, dtrFlow);
-        if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass)) star.feed(complete ? takeCores() : null);
+        if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass))
+            star.feed(complete ? takeCores(star.tier()) : null);
 
         if (star.instability >= 1) {
             star.goOut(true);
@@ -753,7 +785,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
         // Whatever it does not export pays for the crafts
         storedEnergy = StellarTier.ENERGY_CAPACITY;
-        temperature = DwarfStar.TIER.temperature(star.heat);
+        temperature = star.tier()
+            .temperature(star.heat);
         int exportTicks = crafting ? 0 : Math.max(0, 20 - craftingTicks);
         craftingTicks = 0;
         if (complete && star.produces()) addEUToGlobalEnergyMap(getOwner(), exportTicks * getExport());
@@ -817,8 +850,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         markDirty();
     }
 
-    private StellarTier getTier() {
-        return star.isLit() ? DwarfStar.TIER : StellarTier.FUSION;
+    public StellarTier getTier() {
+        return star.isLit() ? star.tier() : StellarTier.FUSION;
     }
 
     public DwarfStar getStar() {
@@ -831,7 +864,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     public boolean hasAllAnchors() {
-        return Integer.bitCount(anchors) == ANCHORS.length;
+        return (anchors & STAR_ANCHORS) == STAR_ANCHORS;
+    }
+
+    private int starAnchorCount() {
+        return Integer.bitCount(anchors & STAR_ANCHORS);
     }
 
     /** The star holds the fuel of the running recipes, so its mass follows their parallels. */
@@ -850,7 +887,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             : takeFlow(coolantHatches, Materials.SpaceTime.getMolten(1), MAX_COOLANT_FLOW);
         temperature = StellarTier.nextFusionTemperature(
             temperature,
-            Integer.bitCount(anchors),
+            starAnchorCount(),
             getStarMass(),
             working || overheating,
             coolantFlow,
@@ -1037,8 +1074,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     public double getMaxTemperature() {
-        return star.isLit() ? DwarfStar.TIER.maxTemperature
-            : StellarTier.fusionMaxTemperature(Integer.bitCount(anchors));
+        return star.isLit() ? star.tier().maxTemperature : StellarTier.fusionMaxTemperature(starAnchorCount());
     }
 
     /** Before the core collapses, 0 when it is not at its maximum temperature. */
@@ -1228,8 +1264,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private double speed(GTRecipe recipe) {
         if (star.isLit()) return SPEED * star.speedBonus(startupThreshold(recipe));
-        return SPEED
-            * StellarTier.fusionSpeed(temperatureFor(recipe), recipeTemperature(recipe), Integer.bitCount(anchors));
+        return SPEED * StellarTier.fusionSpeed(temperatureFor(recipe), recipeTemperature(recipe), starAnchorCount());
     }
 
     private double efficiency(GTRecipe recipe) {
@@ -1286,7 +1321,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     @Override
     protected void setProcessingLogicPower(ProcessingLogic logic) {
-        logic.setAvailableVoltage(star.produces() ? (long) DwarfStar.TIER.output(getStarMass()) : getMaxInputEu());
+        logic.setAvailableVoltage(
+            star.produces() ? (long) star.tier()
+                .output(getStarMass()) : getMaxInputEu());
         logic.setAvailableAmperage(1);
         logic.setUnlimitedTierSkips();
     }
@@ -1427,7 +1464,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .beginStructureBlock(145, 26, 145, false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
         addCasing(tt, "3533-3663", StellarFrameCasing);
-        addCasing(tt, "2704-2722", StellarKeelPlating);
+        addCasing(tt, "2698-2722", StellarKeelPlating);
         addCasing(tt, "2127", StellarHullPlating);
         addCasing(tt, "1655", StellarLightPanel);
         addCasing(tt, "817", ElectromagneticallyIsolatedCasing);
@@ -1449,7 +1486,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 StatCollector.translateToLocal("tt.tooltip.stellar_reactor.dtr_hatch.position"),
                 3)
             .addMiscHatch(
-                "0-18",
+                "0-24",
                 StatCollector.translateToLocal("tt.tooltip.stellar_reactor.core_hatch"),
                 StatCollector.translateToLocal("tt.tooltip.stellar_reactor.core_hatch.position"),
                 4)
