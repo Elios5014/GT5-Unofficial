@@ -10,7 +10,7 @@ Last updated: 2026-12-31
 | --- | --- |
 | Destination | GTNH upstream, so the design and finish must be ready for maintainer review. |
 | Main purpose | Power. The star's output goes either to EU export or to crafting in the modules. While modules craft, nothing or almost nothing is exported. |
-| Horizon Condensate | Stays. It is made by feeding the fourth fluid, molten Strange Matter, into the module. |
+| Horizon Condensate | Stays. It is made by feeding the fourth fluid, molten Strange Matter, into the module. Producing it cancels power production, and it is gated by something UXV. |
 | Power level | Must beat antimatter power at the stage where MHDCSM-stabilized SSASS are available. Players run up to 32 SSASS, so the comparison is with all of them, not with one. |
 | Fourth material | Strange Matter. It does not come from a Tier II fusion recipe. |
 | Strange Matter source | Made in the BEC from condensate and a solid reactant. A plain BEC Assembler recipe is acceptable at first; the preferred source is a condensate mixer. |
@@ -112,11 +112,17 @@ The player selects the load. More load means a heavier star, which needs more co
 
 Output follows the cube of the load. An earlier draft gave too much power at low load. Output grows faster than core use, so a demanding load is also the most efficient one. Feed amounts stay open until they are measured against Eye of Harmony output.
 
-## Horizon Condensate (Proposed)
+## Horizon Condensate
 
-- Molten Strange Matter goes into the fourth anchor, which already uses it for its core. The core has priority, and any extra feed becomes Horizon Condensate.
+**Decided:** producing condensate cancels power production, and it needs a UXV unlock.
+
+**Proposed:**
+
+- The star does one job at a time: **Export** EU, **Craft** in the modules, or **Condense**. The player chooses, and switching is gradual so the star has time to settle.
+- In Condense, the star's output is spent turning extra molten Strange Matter into condensate in the fourth anchor. Nothing is exported and the modules wait.
+- Condensate output follows the star's load in the same way as power, so each liter costs a fixed amount of lost EU. A heavier star produces more, with the same risk as in the other two jobs.
+- **Unlock:** a one-time Condensation Core upgrade in the fourth anchor, built with UXV Field Generators. The UXV Field Generator recipe in this repository needs neither Horizon Condensate nor the Universal Collapser, so the unlock is not circular.
 - Production needs a stable star and room in the output hatch. It stops during drift, Holding and shutdown.
-- It does not interrupt EU export or crafting.
 
 ## Failure Timings (Proposed)
 
