@@ -33,25 +33,30 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         IntSyncValue flow = new IntSyncValue(multiblock::getCoolantFlow);
         syncManager.syncValue("starMass", mass);
         syncManager.syncValue("starTemperature", temperature);
+        DoubleSyncValue maxTemperature = new DoubleSyncValue(multiblock::getMaxTemperature);
+        syncManager.syncValue("starMaxTemperature", maxTemperature);
         IntSyncValue vent = new IntSyncValue(multiblock::getVentSeconds);
         DoubleSyncValue efficiency = new DoubleSyncValue(multiblock::getEfficiency);
         syncManager.syncValue("coolantFlow", flow);
         syncManager.syncValue("ventSeconds", vent);
         syncManager.syncValue("starEfficiency", efficiency);
+        DoubleSyncValue energy = new DoubleSyncValue(multiblock::getStoredEnergy);
+        syncManager.syncValue("starEnergy", energy);
 
         ListWidget<IWidget, ?> terminal = super.createTerminalTextWidget(syncManager, parent);
         addLine(terminal, temperature, () -> text("mass", mass.getDoubleValue(), StellarTier.FUSION.maxMass));
         addLine(
             terminal,
             temperature,
-            () -> color(temperature.getDoubleValue())
-                + text("temperature", Math.round(temperature.getDoubleValue()), StellarTier.FUSION.maxTemperature));
+            () -> color(temperature.getDoubleValue() / maxTemperature.getDoubleValue())
+                + text("temperature", Math.round(temperature.getDoubleValue()), maxTemperature.getDoubleValue()));
         addLine(terminal, temperature, () -> text("coolant", flow.getIntValue()));
         addLine(
             terminal,
             temperature,
             () -> vent.getIntValue() > 0 ? EnumChatFormatting.RED + text("vent", vent.getIntValue())
                 : text("efficiency", Math.round(100 * efficiency.getDoubleValue())));
+        addLine(terminal, temperature, () -> text("energy", energy.getDoubleValue(), StellarTier.ENERGY_CAPACITY));
         return terminal;
     }
 
@@ -64,8 +69,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
     }
 
     /** Warns before the core vents. */
-    private static EnumChatFormatting color(double temperature) {
-        double heat = temperature / StellarTier.FUSION.maxTemperature;
+    private static EnumChatFormatting color(double heat) {
         return heat > 0.9 ? EnumChatFormatting.RED : heat > 0.75 ? EnumChatFormatting.YELLOW : EnumChatFormatting.WHITE;
     }
 

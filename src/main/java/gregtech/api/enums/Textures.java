@@ -1491,6 +1491,13 @@ public class Textures {
             STELLAR_KEEL = create("STELLAR_KEEL"),
             STELLAR_LIGHT = create("STELLAR_LIGHT"),
             STELLAR_VENT = create("STELLAR_VENT"),
+            STELLAR_WHITE_LIGHT = create("STELLAR_WHITE_LIGHT"),
+            STELLAR_WHITE_VENT = create("STELLAR_WHITE_VENT"),
+            STELLAR_BLACK_LIGHT = create("STELLAR_BLACK_LIGHT"),
+            STELLAR_BLACK_VENT = create("STELLAR_BLACK_VENT"),
+            STELLAR_UNIVERSIUM_HULL = create("STELLAR_UNIVERSIUM_HULL"),
+            STELLAR_UNIVERSIUM_LIGHT = create("STELLAR_UNIVERSIUM_LIGHT"),
+            STELLAR_UNIVERSIUM_VENT = create("STELLAR_UNIVERSIUM_VENT"),
 
             BEC_CONTROLLER_BACKGROUND = createOptional("BEC_CONTROLLER_BACKGROUND"),
             BEC_GENERATOR_ACTIVE = createOptional("BEC_GENERATOR_ACTIVE"),

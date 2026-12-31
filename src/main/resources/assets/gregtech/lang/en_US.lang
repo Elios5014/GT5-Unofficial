@@ -9585,6 +9585,13 @@ gt.blockcasings.stellar.1.name=Stellar Frame Casing
 gt.blockcasings.stellar.2.name=Stellar Keel Plating
 gt.blockcasings.stellar.3.name=Stellar Light Panel
 gt.blockcasings.stellar.4.name=Stellar Vent Casing
+gt.blockcasings.stellar.5.name=White Dwarf Light Panel
+gt.blockcasings.stellar.6.name=White Dwarf Vent Casing
+gt.blockcasings.stellar.7.name=Black Dwarf Light Panel
+gt.blockcasings.stellar.8.name=Black Dwarf Vent Casing
+gt.blockcasings.stellar.9.name=Universium Hull Plating
+gt.blockcasings.stellar.10.name=Universium Light Panel
+gt.blockcasings.stellar.11.name=Universium Vent Casing
 gt.blockglass1.em-glass-bec.tooltip=BEC Glass
 
 gt.blockglass1.0.name=Chemical Grade Glass

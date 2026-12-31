@@ -20,6 +20,8 @@ public enum StellarTier {
     private static final double EU_PER_CUBIC_MASS = 1e12;
     static final double SUN_TEMPERATURE = 15;
     private static final double SUN_PRESSURE = 25;
+    /** EU that the Tier I star can hold. */
+    public static final double ENERGY_CAPACITY = 2.5e13;
     private static final double RADIUS = 4.3;
     private static final double COOLANT_PER_MASS = 40, DTR_PER_MASS = 30;
     /** Startup EU of the easiest fusion recipes, which run at the temperature of the sun. */
@@ -70,26 +72,55 @@ public enum StellarTier {
      * One second of the Tier I core. Burning fuel heats it, coolant and radiation cool it, and it takes about a minute
      * to settle. The hotter it is, the more each mB of coolant takes away.
      *
+     * @param anchors each one holds more fuel, which heats the core by 50% more
      * @param burning whether a recipe is running
      * @param coolant in mB/t
      * @param drift   see {@link #drift}
      */
-    public static double nextFusionTemperature(double temperature, double mass, boolean burning, double coolant,
-        double drift) {
-        double heating = burning ? 3 * mass * (1 + drift) : 0;
+    public static double nextFusionTemperature(double temperature, int anchors, double mass, boolean burning,
+        double coolant, double drift) {
+        double heating = burning ? 3 * mass * (1 + 0.5 * anchors) * (1 + drift) : 0;
         return temperature + heating - temperature * (0.01 + 0.0005 * coolant);
     }
 
-    /** Tier I: a core hotter than the recipe needs is up to 2x faster. A colder one keeps 75% of the speed. */
-    public static double fusionSpeed(double temperature, double recipeTemperature) {
+    /**
+     * Tier I: a core hotter than the recipe needs is up to 2x faster, and 1x more for each anchor. A colder one keeps
+     * 75% of the speed.
+     */
+    public static double fusionSpeed(double temperature, double recipeTemperature, int anchors) {
         double needed = Math.max(SUN_TEMPERATURE, recipeTemperature);
-        return Math.max(0.75, Math.min(2, Math.sqrt(temperature / needed)));
+        return Math.max(0.75, Math.min(2 + anchors, Math.sqrt(temperature / needed)));
     }
 
-    /** Tier I part of the EU that is not lost: a hot core radiates more, down to 70% at the limit. */
-    public static double fusionEfficiency(double temperature) {
-        double heat = temperature / FUSION.maxTemperature;
-        return 1 - 0.3 * heat * heat;
+    /** The core vents at this temperature. */
+    public static double fusionMaxTemperature(int anchors) {
+        return FUSION.maxTemperature + 100 * anchors;
+    }
+
+    /**
+     * Tier I yield, for the outputs as well as the EU: 120% for a cold core, 100% at 63% of its maximum temperature and
+     * 70% at the limit.
+     */
+    public static double fusionEfficiency(double heat) {
+        double limited = Math.min(1, heat);
+        return 1.2 - 0.5 * limited * limited;
+    }
+
+    /**
+     * The highest yield that the star can pay.
+     *
+     * @param energy what it holds for each EU of the craft, see {@link #storedEnergy}
+     */
+    public static double affordableEfficiency(double energy) {
+        return (energy + Math.sqrt(energy * energy + 4)) / 2;
+    }
+
+    /**
+     * What the star keeps of a craft that is worth 1 EU, negative when it gives. A yield under 100% costs 1 / yield EU
+     * and only gives a part of the outputs: the star keeps both losses as energy. A higher yield takes them from it.
+     */
+    public static double storedEnergy(double efficiency) {
+        return 1 / efficiency - efficiency;
     }
 
     public double pressure(double pressureTuning) {

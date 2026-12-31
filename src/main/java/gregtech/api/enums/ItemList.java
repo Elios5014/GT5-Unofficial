@@ -1772,6 +1772,13 @@ public enum ItemList implements IItemContainer {
     StellarKeelPlating,
     StellarLightPanel,
     StellarVentCasing,
+    WhiteDwarfLightPanel,
+    WhiteDwarfVentCasing,
+    BlackDwarfLightPanel,
+    BlackDwarfVentCasing,
+    UniversiumHullPlating,
+    UniversiumLightPanel,
+    UniversiumVentCasing,
 
     ReinforcedGlass,
 

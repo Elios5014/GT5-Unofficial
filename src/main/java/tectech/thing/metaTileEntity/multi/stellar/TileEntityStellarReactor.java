@@ -40,6 +40,20 @@ public class TileEntityStellarReactor extends TileEntity {
         return temperature;
     }
 
+    private int modules;
+
+    /** @param modules four bits for each direction: +X, +Z, -X and -Z. */
+    void setModules(int modules) {
+        if (modules == this.modules) return;
+        this.modules = modules;
+        sync();
+    }
+
+    /** 0 for a plain module, or the number of its anchor. */
+    public int module(int direction) {
+        return modules >> 4 * direction & 15;
+    }
+
     void setFlight(long launchTick, long landingTick) {
         if (launchTick == this.launchTick && landingTick == this.landingTick) return;
         this.launchTick = launchTick;
@@ -91,6 +105,7 @@ public class TileEntityStellarReactor extends TileEntity {
     @Override
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
+        tag.setInteger("modules", modules);
         tag.setLong("launchTick", launchTick);
         tag.setLong("landingTick", landingTick);
         tag.setDouble("massFrom", massFrom);
@@ -102,6 +117,7 @@ public class TileEntityStellarReactor extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
+        modules = tag.getInteger("modules");
         launchTick = tag.getLong("launchTick");
         landingTick = tag.getLong("landingTick");
         massFrom = tag.getDouble("massFrom");

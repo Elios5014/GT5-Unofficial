@@ -50,7 +50,7 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 **Decided:** an intermediate step during EoH progression, built around White Dwarf Matter, Black Dwarf Matter and Universium. It can export power, about 10^14 EU/t at first and up to 10^15 EU/t, never 10^16. **The rest of this section is proposed (P).**
 
 - **Upgrade:** turn three of the four plain modules into the White Dwarf, Black Dwarf and Universium anchors. The fourth module stays plain. The ring bends a little more than in Tier I. The hardware uses the Pristine Electrogravitic Valve, one tier below the Tier II candidate.
-- **One anchor at a time:** the EoH gives White Dwarf Matter at recipe tiers 0 to 2, Black Dwarf Matter at tiers 3 to 5 and Universium at tiers 6 to 9. Each anchor can therefore be added as soon as its material is available. The first raises the maximum fusion speed bonus to 2x and the second to 4x, both still on external EU. The third lights the star.
+- **One anchor at a time:** the EoH gives White Dwarf Matter at recipe tiers 0 to 2, Black Dwarf Matter at tiers 3 to 5 and Universium at tiers 6 to 9. Each anchor can therefore be added as soon as its material is available. Until the star is lit, all of them work on external EU: each one adds 100 MK to the maximum temperature, 1x to the maximum speed bonus and 50% to the heating. The third one lights the star. **Built in game, except the star.**
 - **Feeds:** the same three molten feeds and the same feed valves as in Tier II, in smaller amounts.
 - **Reward:** the star does one of two jobs at a time. It either powers the reactor's own fusion, which then needs no external EU and gets up to **8x** speed from heat tuning, or it exports EU. It has no module slots and makes no condensate.
 - **Power:** the player sets the load, as in Tier II. Output is about 1.2 x 10^14 EU/t at 50% load and 1 x 10^15 EU/t at 100%, which is close to two of the best SSASS. The fourth core is what makes 10^16 possible.
@@ -111,19 +111,22 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 
 | | Speed | Efficiency |
 | --- | --- | --- |
-| Tier I | 4x x sqrt(core temperature / temperature of the recipe), from 3x to 8x | 100% for a cold core, 93% at 100 MK and 70% at 200 MK |
+| Tier I | 4x x sqrt(core temperature / temperature of the recipe), from 3x to 8x | 120% for a cold core, 100% at 63% of the maximum temperature and 70% at the maximum |
 | Modules, Tier 1.5 and II | Heat drives fusion, and pressure drives metalworking | From 50% to 100%: high when both flows are close to their targets, and when only the useful property is raised |
 
-- Efficiency is the part of the energy that reaches the recipe. It never adds items or fluids. Extra outputs in bending, wire or cutting would create material from nothing once recycled.
+- **Decided:** the efficiency applies to everything, so it multiplies the outputs and divides the EU cost. The reactor holds an internal equivalent energy that pays for it.
+- **Conservation (P):** a craft worth W EU changes the energy of the star by W x (1 / efficiency - efficiency). A hot core puts its lost outputs and EU into the star. A cold one takes them back as extra outputs and cheaper crafts. A craft adds its energy when it ends, and never takes more than the star has: with too little for a full batch, the efficiency falls towards 100%.
+- W is the EU of the recipe. Tier I holds up to 2.5 x 10^13 EU, about three minutes of hot Metastable Oganesson. The star loses it when it vents or goes out.
+- **Tier II needs another price for W (P).** Bending costs almost no EU, so W = recipe EU would give free material once the products are recycled. There, W should follow the amount of matter, and the output of the star pays for it.
 
 ### Running Tier I
 
 **Decided:** Tier I has light, forgiving controls, to teach the mechanics. The coolant needs a dynamic part. The rest is **(P)**.
 
 - The core temperature is alive. Fuel heats it, by 3 MK/s at full mass. Radiation removes 1% of it per second. Each mB/t of Super Coolant removes another 0.05%. It settles in about a minute.
-- The player picks a trade-off: a hot core is fast and wasteful, a cooler one slower and thrifty. A full core needs 20 mB/t to stay at 150 MK and 60 mB/t to stay at 75 MK. Below about two thirds of the maximum mass, it never overheats.
+- The player picks a trade-off: a hot core is fast and fills the star with energy, a cooler one is slower and spends that energy on better yields. A full core needs 20 mB/t to stay at 150 MK and 60 mB/t to stay at 75 MK. Below about two thirds of the maximum mass, it never overheats.
 - The heating also follows the pseudo-random pattern, by up to 20%, so a fixed valve makes the temperature wander.
-- At 200 MK the core vents: it drops to 15 MK, and the reactor runs at 3x speed and 70% efficiency for a minute. No recipe, item or startup EU is lost.
+- At 200 MK the core vents: it drops to 15 MK, loses its stored energy, and runs at 3x speed and 70% efficiency for a minute. No recipe, item or startup EU is lost.
 - The controller sets the coolant valve. A **Heat Sensor Hatch** gives a redstone signal above a chosen temperature, so the coolant supply can be automated outside the reactor.
 - The color of the star shows its temperature: orange, then blue, then violet.
 
@@ -297,7 +300,7 @@ Use GTNH's existing tools instead of custom systems.
 
 ## Acceptance Checks
 
-- **Tier I:** the same fusion recipe has the same inputs, outputs and startup requirement as in an existing machine, finishes sooner, and never uses more than 43% more EU per operation. Test missing startup energy, missing running power and full output.
+- **Tier I:** the same fusion recipe has the same inputs and startup requirement as in an existing machine, and finishes sooner. Over a full cycle of the stored energy, the EU paid plus the lost outputs equal the EU saved plus the extra outputs. Test missing startup energy, missing running power and full output.
 - **Dwarf Star:** it runs fusion with no external EU, never exports more than 10^15 EU/t, and goes out without damaging any block.
 - **Upgrades:** the docks stay in place, and each module is upgraded on its own. No condensate is needed.
 - **Jobs:** in Craft and Condense, nothing reaches the network. Export returns after the last batch. A batch below the minimum size never interrupts export.

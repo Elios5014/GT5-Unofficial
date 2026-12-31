@@ -49,7 +49,7 @@ class StellarTierTest {
     private static double settle(double mass, double coolant) {
         double temperature = 60;
         for (int second = 0; second < 600; second++) {
-            temperature = StellarTier.nextFusionTemperature(temperature, mass, true, coolant, 0);
+            temperature = StellarTier.nextFusionTemperature(temperature, 0, mass, true, coolant, 0);
         }
         return temperature;
     }
@@ -60,16 +60,27 @@ class StellarTierTest {
         assertEquals(150, settle(1, 20), 1);
         assertEquals(75, settle(1, 60), 1);
         assertEquals(90, settle(0.3, 0), 2, "a small core cools itself");
-        assertTrue(StellarTier.nextFusionTemperature(100, 1, false, 0, 0) < 100);
+        assertTrue(StellarTier.nextFusionTemperature(100, 0, 1, false, 0, 0) < 100);
     }
 
     @Test
     void aHotFusionCoreIsFasterButWastesMore() {
-        assertEquals(1, StellarTier.fusionSpeed(66, 66));
-        assertEquals(2, StellarTier.fusionSpeed(200, 15));
-        assertEquals(0.75, StellarTier.fusionSpeed(0, 150));
-        assertEquals(1, StellarTier.fusionEfficiency(0));
-        assertEquals(0.7, StellarTier.fusionEfficiency(200), 1e-9);
+        assertEquals(1, StellarTier.fusionSpeed(66, 66, 0));
+        assertEquals(2, StellarTier.fusionSpeed(200, 15, 0));
+        assertEquals(4, StellarTier.fusionSpeed(400, 15, 2));
+        assertEquals(0.75, StellarTier.fusionSpeed(0, 150, 0));
+        assertEquals(1.2, StellarTier.fusionEfficiency(0));
+        assertEquals(1, StellarTier.fusionEfficiency(0.6325), 1e-3);
+        assertEquals(0.7, StellarTier.fusionEfficiency(1), 1e-9);
+    }
+
+    @Test
+    void theStarOnlyGivesBackWhatItKept() {
+        assertEquals(0, StellarTier.storedEnergy(1));
+        assertEquals(1, StellarTier.affordableEfficiency(0));
+        assertEquals(1.2, StellarTier.affordableEfficiency(-StellarTier.storedEnergy(1.2)), 1e-9);
+        assertTrue(StellarTier.fusionEfficiency(3) > 0, "a core that lost its anchors is still too hot");
+        assertTrue(StellarTier.storedEnergy(0.7) > 0 && StellarTier.storedEnergy(1.2) < 0);
     }
 
     @Test

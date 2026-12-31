@@ -81,10 +81,17 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final Vector3f HOT_EDGE = new Vector3f(0.72F, 0.22F, 1F);
     /** Temperatures of these colors, in megakelvins. */
     private static final float COLD = 20, NORMAL = 80, HOTTEST = 190;
-    private static final Vector3f TETHER_COLOR = new Vector3f(0.2F, 0.75F, 0.95F);
+    private static final Vector3f[] TETHER_COLORS = { new Vector3f(0.2F, 0.75F, 0.95F), new Vector3f(0.75F, 0.92F, 1F),
+        new Vector3f(1F, 0.45F, 0.15F), new Vector3f(0.4F, 0.45F, 1F) };
+    private static final int UNIVERSIUM = 3;
 
     private static ShaderHandle hullShader, starShader, fieldShader;
-    private static IVertexArrayObject moduleHull, moduleLights, sphere, ribbon, sheet, lattice, tether;
+    private static IVertexArrayObject sphere, ribbon, sheet, lattice, tether;
+    /** For a plain module, then for each anchor. */
+    private static final IVertexArrayObject[] MODULE_HULLS = new IVertexArrayObject[4],
+        MODULE_LIGHTS = new IVertexArrayObject[4];
+    /** It turns around the Universium anchor. */
+    private static IVertexArrayObject universiumRingHull, universiumRingLights;
     private static boolean ready;
 
     private final Matrix4f model = new Matrix4f();
@@ -104,7 +111,12 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
                 release();
                 return;
             }
-            buildModule();
+            buildModule(0, StellarReactorShapes.PLAIN_MODULE);
+            buildModule(1, StellarReactorShapes.WHITE_DWARF_ANCHOR);
+            buildModule(2, StellarReactorShapes.BLACK_DWARF_ANCHOR);
+            buildModule(UNIVERSIUM, StellarReactorShapes.UNIVERSIUM_ANCHOR);
+            universiumRingHull = buildHull(StellarReactorShapes.UNIVERSIUM_RING);
+            universiumRingLights = buildLights(StellarReactorShapes.UNIVERSIUM_RING);
             sphere = EOHRenderingUtils.buildSphere(starShader, 64, 48);
             ribbon = buildPlane(480, 4, 0);
             tether = buildPlane(48, 8, 0);
@@ -121,25 +133,47 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         for (ShaderHandle shader : new ShaderHandle[] { hullShader, starShader, fieldShader }) {
             if (shader != null) shader.release();
         }
-        for (IVertexArrayObject mesh : new IVertexArrayObject[] { moduleHull, moduleLights, sphere, ribbon, sheet,
-            lattice, tether }) {
+        for (IVertexArrayObject mesh : new IVertexArrayObject[] { sphere, ribbon, sheet, lattice, tether,
+            universiumRingHull, universiumRingLights }) {
             if (mesh != null) mesh.delete();
         }
+        for (int i = 0; i < MODULE_HULLS.length; i++) {
+            if (MODULE_HULLS[i] != null) MODULE_HULLS[i].delete();
+            if (MODULE_LIGHTS[i] != null) MODULE_LIGHTS[i].delete();
+            MODULE_HULLS[i] = MODULE_LIGHTS[i] = null;
+        }
         hullShader = starShader = fieldShader = null;
-        moduleHull = moduleLights = sphere = ribbon = sheet = lattice = tether = null;
+        sphere = ribbon = sheet = lattice = tether = universiumRingHull = universiumRingLights = null;
     }
 
     /** The light panels are a mesh of their own, because they glow in the dark. */
-    private static void buildModule() {
+    private static void buildModule(int index, String[][] shape) {
+        MODULE_HULLS[index] = buildHull(shape);
+        MODULE_LIGHTS[index] = buildLights(shape);
+    }
+
+    private static IVertexArrayObject buildHull(String[][] shape) {
         StructureVBO hull = map(new StructureVBO(), 'H', Casings.StellarHullPlating);
         map(hull, 'T', Casings.StellarFrameCasing);
+        map(hull, 'K', Casings.StellarKeelPlating);
         map(hull, 'V', Casings.StellarVentCasing);
         map(hull, 'B', Casings.ElectromagneticallyIsolatedCasing);
         map(hull, 'C', Casings.CondensateGuidanceCoil);
-        moduleHull = hull.assignStructure(StellarReactorShapes.PLAIN_MODULE)
+        map(hull, 'S', Casings.FineStructureConstantManipulator);
+        map(hull, 'X', Casings.WhiteDwarfVentCasing);
+        map(hull, 'P', Casings.BlackDwarfVentCasing);
+        map(hull, 'U', Casings.UniversiumHullPlating);
+        map(hull, 'Z', Casings.UniversiumVentCasing);
+        return hull.assignStructure(shape)
             .build(hullShader.vertexFormat());
-        moduleLights = map(new StructureVBO(), 'L', Casings.StellarLightPanel)
-            .assignStructure(StellarReactorShapes.PLAIN_MODULE)
+    }
+
+    private static IVertexArrayObject buildLights(String[][] shape) {
+        StructureVBO lights = map(new StructureVBO(), 'L', Casings.StellarLightPanel);
+        map(lights, 'W', Casings.WhiteDwarfLightPanel);
+        map(lights, 'O', Casings.BlackDwarfLightPanel);
+        map(lights, 'Y', Casings.UniversiumLightPanel);
+        return lights.assignStructure(shape)
             .build(hullShader.vertexFormat());
     }
 
@@ -224,14 +258,14 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         GL11.glDepthMask(true);
         GL11.glDisable(GL11.GL_CULL_FACE);
 
-        renderModules(cx, cy, cz, lift, power, orbit, time);
+        renderModules(reactor, cx, cy, cz, lift, power, orbit, time);
         if (power > 0) {
             renderStar(cx, cy, cz, starRadius, time);
 
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            renderFields(cx, cy, cz, lift, power, orbit, time, strength, starRadius);
+            renderFields(reactor, cx, cy, cz, lift, power, orbit, time, strength, starRadius);
         }
         ShaderProgram.clear();
 
@@ -265,7 +299,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             .rotateTowards(-px, -height * lift, -pz, 0, 1, 0);
     }
 
-    private void renderModules(float cx, float cy, float cz, float lift, float power, float orbit, float time) {
+    private void renderModules(TileEntityStellarReactor reactor, float cx, float cy, float cz, float lift, float power,
+        float orbit, float time) {
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         bindTexture(TextureMap.locationBlocksTexture);
         hullShader.use();
@@ -275,19 +310,30 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             // StructureVBO lays the depth of a shape along X, and is one block too high
             model.rotateY((float) -Math.PI / 2)
                 .translate(0, -1, 0);
-            hullShader.uploadModel(model);
-
-            model.invert(inverse);
-            inverse.transformPosition(cx, cy, cz, vector);
-            GL20.glUniform3f(hullShader.loc(HULL_STAR_POSITION), vector.x, vector.y, vector.z);
-            inverse.transformDirection(0, 1, 0, vector);
-            GL20.glUniform3f(hullShader.loc(HULL_UP), vector.x, vector.y, vector.z);
-
-            GL20.glUniform1f(hullShader.loc(HULL_GLOW), 0);
-            moduleHull.render();
-            GL20.glUniform1f(hullShader.loc(HULL_GLOW), 1);
-            moduleLights.render();
+            int type = reactor.module(i);
+            renderHull(MODULE_HULLS[type], MODULE_LIGHTS[type], cx, cy, cz);
+            if (type == UNIVERSIUM) {
+                // Around the axis of the module, and straight again when it lands
+                model.translate(0, 1, 0)
+                    .rotateX((float) Math.IEEEremainder(0.35 * time, 2 * Math.PI) * lift)
+                    .translate(0, -1, 0);
+                renderHull(universiumRingHull, universiumRingLights, cx, cy, cz);
+            }
         }
+    }
+
+    private void renderHull(IVertexArrayObject hull, IVertexArrayObject lights, float cx, float cy, float cz) {
+        hullShader.uploadModel(model);
+        model.invert(inverse);
+        inverse.transformPosition(cx, cy, cz, vector);
+        GL20.glUniform3f(hullShader.loc(HULL_STAR_POSITION), vector.x, vector.y, vector.z);
+        inverse.transformDirection(0, 1, 0, vector);
+        GL20.glUniform3f(hullShader.loc(HULL_UP), vector.x, vector.y, vector.z);
+
+        GL20.glUniform1f(hullShader.loc(HULL_GLOW), 0);
+        hull.render();
+        GL20.glUniform1f(hullShader.loc(HULL_GLOW), 1);
+        lights.render();
     }
 
     private void renderStar(float cx, float cy, float cz, float starRadius, float time) {
@@ -304,8 +350,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         sphere.render();
     }
 
-    private void renderFields(float cx, float cy, float cz, float lift, float power, float orbit, float time,
-        float strength, float starRadius) {
+    private void renderFields(TileEntityStellarReactor reactor, float cx, float cy, float cz, float lift, float power,
+        float orbit, float time, float strength, float starRadius) {
         fieldShader.use();
         GL20.glUniform1f(fieldShader.loc(FIELD_TIME), time);
         GL20.glUniform4f(
@@ -334,7 +380,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             placeModule(i, cx, cy, cz, lift, orbit, time);
             model.scale(SCALE);
             float length = ORBIT_RADIUS / SCALE - NOSE - starRadius * 0.92F;
-            renderField(TETHER, tether, TETHER_COLOR, NOSE, length, 0.2F);
+            renderField(TETHER, tether, TETHER_COLORS[reactor.module(i)], NOSE, length, 0.2F);
         }
 
         model.translation(cx, cy, cz)

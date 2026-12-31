@@ -4,6 +4,8 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static gregtech.api.casing.Casings.BlackDwarfLightPanel;
+import static gregtech.api.casing.Casings.BlackDwarfVentCasing;
 import static gregtech.api.casing.Casings.CondensateGuidanceCoil;
 import static gregtech.api.casing.Casings.ElectromagneticallyIsolatedCasing;
 import static gregtech.api.casing.Casings.FineStructureConstantManipulator;
@@ -13,6 +15,11 @@ import static gregtech.api.casing.Casings.StellarHullPlating;
 import static gregtech.api.casing.Casings.StellarKeelPlating;
 import static gregtech.api.casing.Casings.StellarLightPanel;
 import static gregtech.api.casing.Casings.StellarVentCasing;
+import static gregtech.api.casing.Casings.UniversiumHullPlating;
+import static gregtech.api.casing.Casings.UniversiumLightPanel;
+import static gregtech.api.casing.Casings.UniversiumVentCasing;
+import static gregtech.api.casing.Casings.WhiteDwarfLightPanel;
+import static gregtech.api.casing.Casings.WhiteDwarfVentCasing;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -26,6 +33,7 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.common.tileentities.machines.MTEHeatSensor.HeatSensorHatchElement.HeatSensor;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.DURATION;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.NOT_LANDING;
+import static tectech.thing.metaTileEntity.multi.stellar.StellarReactorShapes.ANCHORS;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -90,6 +98,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
+import gregtech.common.blocks.BlockCasingsStellar;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.tileentities.machines.MTEHeatSensor;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -109,10 +118,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final int IDLE_TICKS = 600;
 
     private static final String LANG_PREFIX = "tt.gui.stellar_reactor.";
+    /** Longest batch, see {@link ParallelHelper}. */
+    private static final double BATCH_TICKS = 128;
+
     private static final String PIECE_DECK = "deck";
     private static final String PIECE_DOCK = "dock";
     private static final String PIECE_MODULE = "module";
     private static final String PIECE_FLIGHT = "flight";
+    /** In front of the module and flight pieces of a dock that holds an anchor. */
+    private static final String ANCHOR = "anchor_";
 
     // Structure offsets (a, b, c) from the controller
     private static final int STAR_A = 39, STAR_B = -28, STAR_C = 39;
@@ -126,6 +140,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private static final IStructureDefinition<MTEStellarReactor> STRUCTURE_DEFINITION = createDefinition();
 
+    /** One bit for each dock that holds an anchor instead of a plain module. */
+    private int anchors;
     private boolean flying;
     private long launchTick;
     private long landingTick = NOT_LANDING;
@@ -141,7 +157,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** A core that gets too hot vents, and gives no bonus for this long. */
     private static final int VENT_SECONDS = 60;
     private int ventSeconds;
-    private static final double VENT_EFFICIENCY = StellarTier.fusionEfficiency(StellarTier.FUSION.maxTemperature);
+    /** EU and matter lost by a hot core, in EU. A cold one gives them back. */
+    private double storedEnergy;
+    /** What the running craft adds to it when it ends. */
+    private double pendingEnergy;
+    private static final double VENT_EFFICIENCY = StellarTier.fusionEfficiency(1);
     private final List<MTEHeatSensor> heatSensors = new ArrayList<>();
 
     private double massFrom, massTarget;
@@ -171,6 +191,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             builder.addShape(PIECE_DOCK + i, dock);
             builder.addShape(PIECE_MODULE + i, module);
             builder.addShape(PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(module, '-'));
+            if (i < ANCHORS.length) {
+                String[][] anchor = ANCHORS[i];
+                for (int turn = 0; turn < i; turn++) anchor = StellarReactorShapes.rotate(anchor);
+                builder.addShape(ANCHOR + PIECE_MODULE + i, anchor);
+                builder.addShape(ANCHOR + PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(anchor, '-'));
+            }
             dock = StellarReactorShapes.rotate(dock);
             module = StellarReactorShapes.rotate(module);
         }
@@ -179,6 +205,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addElement('K', StellarKeelPlating.asElement())
             .addElement('L', StellarLightPanel.asElement())
             .addElement('V', StellarVentCasing.asElement())
+            .addElement('W', WhiteDwarfLightPanel.asElement())
+            .addElement('X', WhiteDwarfVentCasing.asElement())
+            .addElement('O', BlackDwarfLightPanel.asElement())
+            .addElement('P', BlackDwarfVentCasing.asElement())
+            .addElement('U', UniversiumHullPlating.asElement())
+            .addElement('Y', UniversiumLightPanel.asElement())
+            .addElement('Z', UniversiumVentCasing.asElement())
             .addElement('B', ElectromagneticallyIsolatedCasing.asElement())
             .addElement('C', CondensateGuidanceCoil.asElement())
             .addElement('S', FineStructureConstantManipulator.asElement())
@@ -225,11 +258,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** Offsets that put the middle of a dock or module in its place next to the star. */
     private static int[] offsets(String piece, int dock) {
         boolean isDock = piece.equals(PIECE_DOCK);
-        int middleA = isDock ? 11 : 5;
-        int middleB = isDock ? 8 : 5;
-        int middleC = isDock ? 18 : 12;
-        int depth = isDock ? StellarReactorShapes.DOCK.length : StellarReactorShapes.PLAIN_MODULE.length;
-        int width = 2 * middleA + 1;
+        String[][] shape = isDock ? StellarReactorShapes.DOCK
+            : piece.startsWith(ANCHOR) ? ANCHORS[dock] : StellarReactorShapes.PLAIN_MODULE;
+        int depth = shape.length;
+        int width = shape[0][0].length();
+        int middleA = width / 2;
+        int middleB = isDock ? 8 : shape[0].length / 2;
+        int middleC = isDock ? 18 : depth / 2;
         // Same quarter turns as StellarReactorShapes.rotate
         for (int i = 0; i < dock; i++) {
             int previousA = middleA;
@@ -245,24 +280,62 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private boolean checkPieces(String piece, List<StructureError> errors) {
         for (int i = 0; i < DOCK_A.length; i++) {
-            int[] offset = offsets(piece, i);
-            if (!checkPiece(piece + i, offset[0], offset[1], offset[2], errors)) return false;
+            String name = pieceIn(piece, i, anchors);
+            int[] offset = offsets(name, i);
+            if (!checkPiece(name + i, offset[0], offset[1], offset[2], errors)) return false;
         }
         return true;
     }
 
-    private void buildPieces(String piece, ItemStack trigger, boolean hintsOnly) {
+    private static String pieceIn(String piece, int dock, int anchors) {
+        return !piece.equals(PIECE_DOCK) && (anchors >> dock & 1) != 0 ? ANCHOR + piece : piece;
+    }
+
+    /** An anchor has started to replace the plain module as soon as one of its own casings is there. */
+    private int findAnchors() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        int found = 0;
+        for (int i = 0; i < ANCHORS.length; i++) {
+            int[] offset = offsets(ANCHOR + PIECE_MODULE, i);
+            boolean[] hasAnchor = new boolean[1];
+            STRUCTURE_DEFINITION.iterate(
+                ANCHOR + PIECE_MODULE + i,
+                base.getWorld(),
+                getExtendedFacing(),
+                base.getXCoord(),
+                base.getYCoord(),
+                base.getZCoord(),
+                offset[0],
+                offset[1],
+                offset[2],
+                (element, world, x, y, z, a, b, c) -> {
+                    hasAnchor[0] = world.getBlock(x, y, z) == GregTechAPI.sBlockCasingsStellar
+                        && world.getBlockMetadata(x, y, z) >= BlockCasingsStellar.FIRST_ANCHOR_META;
+                    return !hasAnchor[0];
+                });
+            if (hasAnchor[0]) found |= 1 << i;
+        }
+        return found;
+    }
+
+    /** The hologram projector picks the number of anchors: one for each item after the first. */
+    private int wantedAnchors(ItemStack trigger) {
+        return anchors | (1 << Math.min(trigger.stackSize - 1, ANCHORS.length)) - 1;
+    }
+
+    private void buildPieces(String piece, int anchors, ItemStack trigger, boolean hintsOnly) {
         for (int i = 0; i < DOCK_A.length; i++) {
-            int[] offset = offsets(piece, i);
-            buildPiece(piece + i, trigger, hintsOnly, offset[0], offset[1], offset[2]);
+            String name = pieceIn(piece, i, anchors);
+            int[] offset = offsets(name, i);
+            buildPiece(name + i, trigger, hintsOnly, offset[0], offset[1], offset[2]);
         }
     }
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(PIECE_DECK, stackSize, hintsOnly, 13, 7, 13);
-        buildPieces(PIECE_DOCK, stackSize, hintsOnly);
-        if (!flying) buildPieces(PIECE_MODULE, stackSize, hintsOnly);
+        buildPieces(PIECE_DOCK, 0, stackSize, hintsOnly);
+        if (!flying) buildPieces(PIECE_MODULE, wantedAnchors(stackSize), stackSize, hintsOnly);
     }
 
     @Override
@@ -272,7 +345,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         int built = survivalBuildPiece(PIECE_DECK, stackSize, 13, 7, 13, budget, env, false, true);
         for (int i = 0; built < 0 && i < DOCK_A.length; i++) {
             built = survivalBuildDockPiece(PIECE_DOCK, i, stackSize, budget, env);
-            if (built < 0 && !flying) built = survivalBuildDockPiece(PIECE_MODULE, i, stackSize, budget, env);
+            if (built < 0 && !flying) built = survivalBuildDockPiece(
+                pieceIn(PIECE_MODULE, i, wantedAnchors(stackSize)),
+                i,
+                stackSize,
+                budget,
+                env);
         }
         return built;
     }
@@ -288,6 +366,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         // Something was placed where a module belongs: bring the modules back rather than lose them
         if (flying && areDocksLoaded() && !checkPieces(PIECE_FLIGHT, null)) restoreModules();
 
+        if (!flying) anchors = findAnchors();
         if (checkPiece(PIECE_DECK, 13, 7, 13, errors) && checkPieces(PIECE_DOCK, errors)
             && (flying || checkPieces(PIECE_MODULE, errors))) {
             checkHasInputHatch(errors);
@@ -325,7 +404,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         launchTick = world.getTotalWorldTime();
         landingTick = NOT_LANDING;
         syncFlight();
-        withoutMachineUpdates(() -> buildPieces(PIECE_FLIGHT, null, false));
+        withoutMachineUpdates(() -> buildPieces(PIECE_FLIGHT, anchors, null, false));
         markDirty();
     }
 
@@ -340,10 +419,25 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         Vec3Impl star = starPosition();
         if (getBaseMetaTileEntity().getWorld()
             .getTileEntity(star.get0(), star.get1(), star.get2()) instanceof TileEntityStellarReactor tile) {
+            tile.setModules(modulesByDirection());
             tile.setFlight(launchTick, landingTick);
             tile.setMass(massFrom, massTarget, massTick);
             tile.setTemperature(temperature);
         }
+    }
+
+    /**
+     * Four bits for each direction from the star: +X, +Z, -X and -Z. 0 is a plain module, then the anchors in order.
+     */
+    private int modulesByDirection() {
+        int modules = 0;
+        for (int i = 0; i < ANCHORS.length; i++) {
+            if ((anchors >> i & 1) == 0) continue;
+            Vec3Impl side = getExtendedFacing().getWorldOffset(new Vec3Impl(DOCK_A[i], 0, DOCK_C[i]));
+            int direction = side.get0() > 0 ? 0 : side.get2() > 0 ? 1 : side.get0() < 0 ? 2 : 3;
+            modules |= i + 1 << 4 * direction;
+        }
+        return modules;
     }
 
     /** Puts the module blocks back in the docks and removes the star. */
@@ -365,7 +459,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
         withoutMachineUpdates(() -> {
             clearDocks();
-            buildPieces(PIECE_MODULE, null, false);
+            buildPieces(PIECE_MODULE, anchors, null, false);
         });
         markDirty();
     }
@@ -374,9 +468,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private void clearDocks() {
         IGregTechTileEntity base = getBaseMetaTileEntity();
         for (int i = 0; i < DOCK_A.length; i++) {
-            int[] offset = offsets(PIECE_MODULE, i);
+            String name = pieceIn(PIECE_MODULE, i, anchors);
+            int[] offset = offsets(name, i);
             STRUCTURE_DEFINITION.iterate(
-                PIECE_MODULE + i,
+                name + i,
                 base.getWorld(),
                 getExtendedFacing(),
                 base.getXCoord(),
@@ -410,7 +505,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
         boolean working = mMaxProgresstime > 0;
         idleTicks = working ? 0 : Math.min(idleTicks + 1, IDLE_TICKS);
-        if (idleTicks == IDLE_TICKS) paidStartup = 0;
+        if (idleTicks == IDLE_TICKS) {
+            paidStartup = 0;
+            storedEnergy = 0;
+        }
         if (tick % 20 == 0 && mMachine) {
             updateMass(working);
             updateTemperature(working);
@@ -459,19 +557,21 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         } else {
             temperature = StellarTier.nextFusionTemperature(
                 temperature,
+                Integer.bitCount(anchors),
                 getStarMass(),
                 working,
                 coolantFlow,
                 StellarTier.drift(seed, time, 1));
-            if (temperature >= StellarTier.FUSION.maxTemperature) {
+            if (temperature >= getMaxTemperature()) {
                 temperature = StellarTier.SUN_TEMPERATURE;
                 ventSeconds = VENT_SECONDS;
+                storedEnergy = 0;
             }
         }
         if (temperature < 1) temperature = 0;
         if (flying) syncFlight();
         for (MTEHeatSensor sensor : heatSensors) {
-            if (sensor.isValid()) sensor.setHeatValue((float) (100 * temperature / StellarTier.FUSION.maxTemperature));
+            if (sensor.isValid()) sensor.setHeatValue((float) (100 * temperature / getMaxTemperature()));
         }
     }
 
@@ -499,13 +599,23 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return temperature;
     }
 
+    public double getMaxTemperature() {
+        return StellarTier.fusionMaxTemperature(Integer.bitCount(anchors));
+    }
+
     public int getVentSeconds() {
         return ventSeconds;
     }
 
-    /** Part of the EU that is not lost. */
+    public double getStoredEnergy() {
+        return storedEnergy;
+    }
+
+    /** Yield of the outputs and of the EU, if the star has energy to give. */
     public double getEfficiency() {
-        return ventSeconds > 0 ? VENT_EFFICIENCY : StellarTier.fusionEfficiency(temperature);
+        double efficiency = ventSeconds > 0 ? VENT_EFFICIENCY
+            : StellarTier.fusionEfficiency(temperature / getMaxTemperature());
+        return storedEnergy > 0 ? efficiency : Math.min(1, efficiency);
     }
 
     @Override
@@ -540,9 +650,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public String[] getInfoData() {
         List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
         info.add(infoLine("mass", getStarMass(), StellarTier.FUSION.maxMass));
-        info.add(infoLine("temperature", Math.round(temperature), StellarTier.FUSION.maxTemperature));
+        info.add(infoLine("temperature", Math.round(temperature), getMaxTemperature()));
         info.add(infoLine("coolant", coolantFlow));
         info.add(infoLine("efficiency", Math.round(100 * getEfficiency())));
+        info.add(infoLine("energy", storedEnergy, StellarTier.ENERGY_CAPACITY));
         if (ventSeconds > 0) info.add(infoLine("vent", ventSeconds));
         return info.toArray(new String[0]);
     }
@@ -567,6 +678,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         int z) {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
         tag.setDouble("starTemperature", temperature);
+        tag.setDouble("maxTemperature", getMaxTemperature());
         tag.setInteger("ventSeconds", ventSeconds);
     }
 
@@ -576,7 +688,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         double temperature = tag.getDouble("starTemperature");
         int ventSeconds = tag.getInteger("ventSeconds");
         if (temperature > 0) {
-            list.add(text("temperature", Math.round(temperature), StellarTier.FUSION.maxTemperature));
+            list.add(text("temperature", Math.round(temperature), tag.getDouble("maxTemperature")));
         }
         if (ventSeconds > 0) list.add(EnumChatFormatting.RED + text("vent", ventSeconds));
     }
@@ -624,7 +736,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             @NotNull
             @Override
             protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
-                return super.createParallelHelper(recipe).setEUtModifier(speed(recipe) / efficiency(recipe));
+                double efficiency = efficiency(recipe);
+                return super.createParallelHelper(recipe).setEUtModifier(speed(recipe) / efficiency)
+                    .setChanceMultiplier(efficiency);
             }
 
             @NotNull
@@ -642,6 +756,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             @NotNull
             @Override
             protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
+                double energy = energy(recipe) * calculatedParallels * StellarTier.storedEnergy(efficiency(recipe));
+                pendingEnergy = Math.max(0, energy);
+                storedEnergy = Math.max(0, storedEnergy + Math.min(0, energy));
                 long cost = startupCost(recipe);
                 if (cost > 0) {
                     temperature = temperatureFor(recipe);
@@ -655,11 +772,23 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private double speed(GTRecipe recipe) {
         double temperature = ventSeconds > 0 ? 0 : temperatureFor(recipe);
-        return SPEED * StellarTier.fusionSpeed(temperature, recipeTemperature(recipe));
+        return SPEED * StellarTier.fusionSpeed(temperature, recipeTemperature(recipe), Integer.bitCount(anchors));
     }
 
     private double efficiency(GTRecipe recipe) {
-        return ventSeconds > 0 ? VENT_EFFICIENCY : StellarTier.fusionEfficiency(temperatureFor(recipe));
+        double efficiency = ventSeconds > 0 ? VENT_EFFICIENCY
+            : StellarTier.fusionEfficiency(temperatureFor(recipe) / getMaxTemperature());
+        if (efficiency <= 1) return efficiency;
+        // The star pays for everything above 100%, so it must be able to cover the largest batch
+        double batch = !isBatchModeEnabled() ? 1
+            : Math.max(1, Math.min(getMaxBatchSize(), BATCH_TICKS * speed(recipe) / recipe.mDuration));
+        double craft = Math.max(1, energy(recipe) * getTrueParallel() * batch);
+        return Math.min(efficiency, StellarTier.affordableEfficiency(storedEnergy / craft));
+    }
+
+    /** EU of one recipe. This is also what its outputs are worth. */
+    private static double energy(GTRecipe recipe) {
+        return (double) recipe.mEUt * recipe.mDuration;
     }
 
     private static double recipeTemperature(GTRecipe recipe) {
@@ -701,8 +830,16 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     @Override
+    protected void outputAfterRecipe() {
+        super.outputAfterRecipe();
+        storedEnergy = Math.min(StellarTier.ENERGY_CAPACITY, storedEnergy + pendingEnergy);
+        pendingEnergy = 0;
+    }
+
+    @Override
     public void stopMachine(@NotNull ShutDownReason reason) {
         paidStartup = 0;
+        pendingEnergy = 0;
         super.stopMachine(reason);
     }
 
@@ -736,6 +873,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     @Override
     public void saveNBTData(NBTTagCompound tag) {
         super.saveNBTData(tag);
+        tag.setInteger("anchors", anchors);
         tag.setBoolean("flying", flying);
         tag.setLong("launchTick", launchTick);
         tag.setLong("landingTick", landingTick);
@@ -744,6 +882,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tag.setInteger("coolantValve", coolantValve);
         tag.setDouble("temperature", temperature);
         tag.setInteger("ventSeconds", ventSeconds);
+        tag.setDouble("storedEnergy", storedEnergy);
+        tag.setDouble("pendingEnergy", pendingEnergy);
         tag.setDouble("massFrom", massFrom);
         tag.setDouble("massTarget", massTarget);
         tag.setLong("massTick", massTick);
@@ -752,6 +892,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     @Override
     public void loadNBTData(NBTTagCompound tag) {
         super.loadNBTData(tag);
+        anchors = tag.getInteger("anchors");
         flying = tag.getBoolean("flying");
         launchTick = tag.getLong("launchTick");
         landingTick = tag.hasKey("landingTick") ? tag.getLong("landingTick") : NOT_LANDING;
@@ -760,6 +901,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         coolantValve = tag.getInteger("coolantValve");
         temperature = tag.getDouble("temperature");
         ventSeconds = tag.getInteger("ventSeconds");
+        storedEnergy = tag.getDouble("storedEnergy");
+        pendingEnergy = tag.getDouble("pendingEnergy");
         massFrom = tag.getDouble("massFrom");
         massTarget = tag.getDouble("massTarget");
         massTick = tag.getLong("massTick");

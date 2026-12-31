@@ -12,14 +12,23 @@ import gregtech.api.enums.Textures;
 public class BlockCasingsStellar extends BlockCasingsAbstract {
 
     public static final int LIGHT_PANEL_META = 3;
+    /** Casings from here on are only used by the anchors. */
+    public static final int FIRST_ANCHOR_META = 5;
 
     public BlockCasingsStellar() {
-        super(ItemCasings.class, "gt.blockcasings.stellar", MaterialCasings.INSTANCE, 5);
+        super(ItemCasings.class, "gt.blockcasings.stellar", MaterialCasings.INSTANCE, 12);
         register(0, ItemList.StellarHullPlating);
         register(1, ItemList.StellarFrameCasing);
         register(2, ItemList.StellarKeelPlating);
         register(LIGHT_PANEL_META, ItemList.StellarLightPanel);
         register(4, ItemList.StellarVentCasing);
+        register(5, ItemList.WhiteDwarfLightPanel);
+        register(6, ItemList.WhiteDwarfVentCasing);
+        register(7, ItemList.BlackDwarfLightPanel);
+        register(8, ItemList.BlackDwarfVentCasing);
+        register(9, ItemList.UniversiumHullPlating);
+        register(10, ItemList.UniversiumLightPanel);
+        register(11, ItemList.UniversiumVentCasing);
     }
 
     @Override
@@ -37,12 +46,22 @@ public class BlockCasingsStellar extends BlockCasingsAbstract {
             case 2 -> Textures.BlockIcons.STELLAR_KEEL.getIcon();
             case LIGHT_PANEL_META -> Textures.BlockIcons.STELLAR_LIGHT.getIcon();
             case 4 -> Textures.BlockIcons.STELLAR_VENT.getIcon();
+            case 5 -> Textures.BlockIcons.STELLAR_WHITE_LIGHT.getIcon();
+            case 6 -> Textures.BlockIcons.STELLAR_WHITE_VENT.getIcon();
+            case 7 -> Textures.BlockIcons.STELLAR_BLACK_LIGHT.getIcon();
+            case 8 -> Textures.BlockIcons.STELLAR_BLACK_VENT.getIcon();
+            case 9 -> Textures.BlockIcons.STELLAR_UNIVERSIUM_HULL.getIcon();
+            case 10 -> Textures.BlockIcons.STELLAR_UNIVERSIUM_LIGHT.getIcon();
+            case 11 -> Textures.BlockIcons.STELLAR_UNIVERSIUM_VENT.getIcon();
             default -> Textures.BlockIcons.MACHINE_CASING_ROBUST_TUNGSTENSTEEL.getIcon();
         };
     }
 
     @Override
     public int getLightValue(IBlockAccess world, int x, int y, int z) {
-        return world.getBlockMetadata(x, y, z) == LIGHT_PANEL_META ? 15 : 0;
+        return switch (world.getBlockMetadata(x, y, z)) {
+            case LIGHT_PANEL_META, 5, 7, 10 -> 15;
+            default -> 0;
+        };
     }
 }

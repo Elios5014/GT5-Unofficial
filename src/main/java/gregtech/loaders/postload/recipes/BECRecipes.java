@@ -502,6 +502,98 @@ public class BECRecipes implements Runnable {
             600 * SECONDS,
             TierEU.RECIPE_UIV);
 
+        // Anchors: they reuse the casings of the plain modules
+
+        // WhiteDwarfLightPanel
+        addBec(
+            ItemList.WhiteDwarfLightPanel.get(64),
+            new ItemStack[] { ItemList.StellarLightPanel.get(64),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.WhiteDwarfMatter, 32),
+                ItemList.Emitter_UMV.get(1) },
+            nanites(2, 4, 4),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UMV);
+
+        // WhiteDwarfVentCasing
+        addBec(
+            ItemList.WhiteDwarfVentCasing.get(32),
+            new ItemStack[] { ItemList.StellarVentCasing.get(32),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.WhiteDwarfMatter, 16),
+                ItemList.MetaMaterial_ElectrograviticValve2.get(4) },
+            nanites(2, 4, 3),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UMV);
+
+        // BlackDwarfLightPanel
+        addBec(
+            ItemList.BlackDwarfLightPanel.get(64),
+            new ItemStack[] { ItemList.StellarLightPanel.get(64),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 32),
+                ItemList.Emitter_UMV.get(1) },
+            nanites(2, 4, 4),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UMV);
+
+        // BlackDwarfVentCasing
+        addBec(
+            ItemList.BlackDwarfVentCasing.get(32),
+            new ItemStack[] { ItemList.StellarVentCasing.get(32),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 16),
+                ItemList.MetaMaterial_ElectrograviticValve2.get(4) },
+            nanites(2, 4, 3),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UMV);
+
+        // UniversiumHullPlating
+        addBec(
+            ItemList.UniversiumHullPlating.get(64),
+            new ItemStack[] { ItemList.StellarHullPlating.get(64),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 32),
+                ItemList.MetaMaterial_Shielding1.get(16) },
+            nanites(2, 4, 1),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UXV);
+
+        // UniversiumLightPanel
+        addBec(
+            ItemList.UniversiumLightPanel.get(64),
+            new ItemStack[] { ItemList.StellarLightPanel.get(64),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 32), ItemList.Emitter_UXV.get(1) },
+            nanites(2, 4, 4),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UXV);
+
+        // UniversiumVentCasing
+        addBec(
+            ItemList.UniversiumVentCasing.get(32),
+            new ItemStack[] { ItemList.StellarVentCasing.get(32),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 16),
+                ItemList.MetaMaterial_ElectrograviticValve2.get(4) },
+            nanites(2, 4, 3),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UXV);
+
         // Stellar Confinement Reactor
         addBec(
             CustomItemList.Machine_Multi_StellarReactor.get(1),
