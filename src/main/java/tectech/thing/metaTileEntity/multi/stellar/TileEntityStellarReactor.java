@@ -194,8 +194,7 @@ public class TileEntityStellarReactor extends TileEntity {
         massFrom = tag.getDouble("massFrom");
         massTarget = tag.getDouble("massTarget");
         massTick = tag.getLong("massTick");
-        // Older worlds only know dwarf stars
-        tier = tag.getBoolean("dwarf") ? StellarTier.DWARF : StellarTier.values()[tag.getByte("tier")];
+        tier = StellarTier.values()[tag.getByte("tier")];
         temperature = tag.getFloat("temperature");
         mix = tag.getInteger("mix");
         stress = tag.getFloat("stress");

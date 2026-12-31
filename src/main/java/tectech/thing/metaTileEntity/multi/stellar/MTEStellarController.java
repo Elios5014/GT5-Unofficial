@@ -43,8 +43,8 @@ public class MTEStellarController extends MTEHatchConfigurableBase {
     public enum Control {
 
         LOAD,
-        CONDENSE,
-        STAR;
+        STAR,
+        CONDENSE;
 
         private static final Control[] VALUES = values();
 
