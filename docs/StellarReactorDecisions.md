@@ -9,7 +9,8 @@ Last updated: 2026-12-31
 | Topic | Decision |
 | --- | --- |
 | Destination | GTNH upstream, so the design and finish must be ready for maintainer review. |
-| Main purpose | Power. The player spends it on EU export or on crafting in the reactor's modules. |
+| Main purpose | Power. The star's output goes either to EU export or to crafting in the modules. While modules craft, nothing or almost nothing is exported. |
+| Horizon Condensate | Stays. It is made by feeding the fourth fluid, molten Strange Matter, into the module. |
 | Power level | Must beat antimatter power at the stage where MHDCSM-stabilized SSASS are available. Players run up to 32 SSASS, so the comparison is with all of them, not with one. |
 | Fourth material | Strange Matter. It does not come from a Tier II fusion recipe. |
 | Strange Matter source | Made in the BEC from condensate and a solid reactant. A plain BEC Assembler recipe is acceptable at first; the preferred source is a condensate mixer. |
@@ -23,7 +24,7 @@ Last updated: 2026-12-31
 
 ### Star Effects
 
-"Power drawn" is the export level set by the player plus the power used by the modules. Blocked demand cannot be used as a signal, because the wireless network accepts unlimited EU.
+"Power drawn" is the export level set by the player, or the full output while modules are crafting. Blocked demand cannot be used as a signal, because the wireless network accepts unlimited EU.
 
 | Cause | Coolant need | DTR need |
 | --- | --- | --- |
@@ -50,7 +51,9 @@ An idle star therefore heats up and needs more coolant. This replaces the spec's
 
 **Decided:** the overall module design, fusion and metalworking only, with no other recipe types. The player tunes the star to speed crafts up a lot. Whether the modules are too weak or too strong is judged in game.
 
-**Proposed:** every number, and the tuning rules.
+The 64x maximum bonus is also decided.
+
+**Proposed:** every other number, and the tuning rules.
 
 ### Modules and Slots
 
@@ -62,16 +65,14 @@ An idle star therefore heats up and needs more coolant. This replaces the spec's
 
 Tier factor is 13 at UXV. "Parallel" is the number of recipes run at once.
 
-| | Best existing machine | Existing energy use | Module target |
-| --- | --- | --- | --- |
-| Bending | 6x speed, 6 parallel per tier (78) | 100% | 10x speed, 1,024 parallel, 40% energy |
-| Wire | 0.5x speed per pipe casing tier, 4 parallel per tier (52) | 75% | Same |
-| Cutting | 4.5x speed, 6 parallel per tier (78), best sawblade | 60% | Same |
-| Fusion | Compact Fusion Mk V, 64 to 320 parallel | 100% | 1,024 parallel, 40% energy, speed to be measured |
+| | Best existing machine | Module base, before the star bonus |
+| --- | --- | --- |
+| Bending | 6x speed, 6 parallel per tier (78) | 10x speed, 1,024 parallel |
+| Wire | 0.5x speed per pipe casing tier, 4 parallel per tier (52) | 10x speed, 1,024 parallel |
+| Cutting | 4.5x speed, 6 parallel per tier (78), best sawblade | 10x speed, 1,024 parallel |
+| Fusion | Compact Fusion Mk V, 64 to 320 parallel | 1,024 parallel, speed to be measured |
 
-- Energy is a share of recipe EU/t x recipe duration. The spec's target of two thirds is not enough: the best sawblade already uses 60%, so a module at 67% would be worse. 40% is two thirds of that best case.
-- Module speed adds no overclock energy penalty.
-- Many cheap recipes already finish in one tick at this stage, so parallels matter more than speed.
+Many cheap recipes already finish in one tick at this stage, so parallels matter more than speed.
 
 ### Tuning the Star for Crafting
 
@@ -86,15 +87,49 @@ Tier factor is 13 at UXV. "Parallel" is the number of recipes run at once.
 ### Effect of the Modules on the Star
 
 - The push depends on how close a module is to its own maximum power, not on the number of crafts. Splitting or merging batches gives no advantage.
-- It is not measured against the star's output. A Fusion or Metalworking Module running UXV recipes at 64x uses about 1.4 x 10^14 EU/t, so four of them use only about 3% of the 2 x 10^16 EU/t target. Stability is the limit on crafting, not power.
 - It builds up over the first seconds of a batch and fades after it, so automation has time to react.
 
-### Power and Failure
+### Power While Crafting
 
-- Order of priority: confinement, then running batches, then new batches, then EU export.
-- A batch starts only if the inputs, the output space, the running power and any fusion startup energy are all available. Otherwise it waits and takes nothing.
-- If power drops during a batch, the batch pauses and keeps its progress and inputs.
-- Shutdown finishes or pauses running batches and starts no new ones. In a collapse, everything inside the modules is lost.
+- When a batch runs, the star's whole output after confinement goes to the modules instead of the network. Export returns to the player's setting when the last batch ends.
+- Modules have no separate EU cost. The price of crafting is the export lost during the batch. This replaces the spec's internal energy target of 1 million EU against 1.5 million outside.
+- Recipe voltage and fusion startup limits still apply, and both are checked against the star's output.
+- The player sets a **minimum batch size** for each module. Without it, one tiny craft would stop all export.
+- A batch starts only if its inputs and output space are available. Otherwise it waits, takes nothing and does not interrupt export.
+- If the star drops to Holding, batches pause and keep their progress and inputs. A shutdown starts no new batches. In a collapse, everything inside the modules is lost.
+
+## Power Levels (Proposed)
+
+The player selects the load. More load means a heavier star, which needs more coolant.
+
+| Load | Net output | Core use |
+| --- | --- | --- |
+| Holding | 0 | None, but stabilizers are still used |
+| 25% | 2 x 10^15 EU/t | 25% |
+| 50% | 6 x 10^15 EU/t | 50% |
+| 75% | 1.2 x 10^16 EU/t | 75% |
+| 100% | 2 x 10^16 EU/t | 100% |
+
+Output grows faster than core use, so a demanding load is also the most efficient one. Feed amounts stay open until they are measured against Eye of Harmony output.
+
+## Horizon Condensate (Proposed)
+
+- Molten Strange Matter goes into the fourth anchor, which already uses it for its core. The core has priority, and any extra feed becomes Horizon Condensate.
+- Production needs a stable star and room in the output hatch. It stops during drift, Holding and shutdown.
+- It does not interrupt EU export or crafting.
+
+## Failure Timings (Proposed)
+
+| Event | Value |
+| --- | --- |
+| Full instability from zero, worst case | 800 ticks (40 s) |
+| Critical alarm | 70%, which leaves 240 ticks (12 s) |
+| Recovery with both flows correct | 1.5x as fast as the worst-case rise |
+| Controlled shutdown | At least 160 ticks, and only complete at zero instability |
+| Singularity growth to 128 blocks | About 15 minutes |
+
+- The local prototype uses 600 ticks. With the alarm at 70%, that leaves only 180 ticks, below the spec's own minimum of 200. This is why the proposal is 800.
+- A sphere of 128 blocks holds about 8.8 million positions. Checking 500 per tick takes about 15 minutes. The real server cost must be measured. Only loaded chunks are absorbed.
 
 ## Building It with Existing Tools
 
@@ -114,7 +149,8 @@ Tier factor is 13 at UXV. "Parallel" is the number of recipes run at once.
 ## Still Open
 
 - The mixer's second condensate, and whether the Eye of Harmony rework adds a resource for it.
-- Final speed, parallel and energy values for the crafting modules.
+- Final speed and parallel values for the crafting modules.
+- Feed amounts for the four cores, and the Strange Matter to Horizon Condensate ratio.
 - Exact Tier I unlock point.
 - The real Universal Collapser recipe. This repository only contains its installation cost.
 - Size of the star effects, and how strongly several stars destabilize each other.
