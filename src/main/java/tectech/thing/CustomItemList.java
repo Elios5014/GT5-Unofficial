@@ -310,6 +310,7 @@ public enum CustomItemList implements IItemContainer {
     Machine_Multi_ForgeOfGods,
     Machine_Multi_StellarReactor,
     StellarSensor,
+    StellarScreen,
     Machine_Multi_SmeltingModule,
     Machine_Multi_MoltenModule,
     Machine_Multi_PlasmaModule,

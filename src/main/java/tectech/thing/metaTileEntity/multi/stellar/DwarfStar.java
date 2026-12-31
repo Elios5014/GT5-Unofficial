@@ -132,6 +132,14 @@ public final class DwarfStar {
         return (flowError() > window() ? 1 : TIER.speedBonus(heat)) * (1 - 0.75 * instability);
     }
 
+    /** Before the star is lost with its current flows, or 0 while its instability does not rise. */
+    int secondsLeft() {
+        double excess = flowError() - window();
+        if (!isLit() || excess <= 1e-9 || instability == 0) return 0;
+        double ticks = (1 - instability) * StellarTier.COLLAPSE_TICKS / Math.min(1, excess / 0.3);
+        return Math.max(1, (int) Math.ceil(ticks / 20));
+    }
+
     /** What a sensor reads, from 0 to 100. Flows warn halfway to the edge of the safe window. */
     float read(MTEStellarSensor.Reading reading) {
         if (!isLit()) return 0;
