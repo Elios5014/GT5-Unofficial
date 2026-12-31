@@ -10,7 +10,7 @@ Values marked **(P)** are proposals or starting points. They need balancing in g
 
 | Stage | What the player builds | What it does |
 | --- | --- | --- |
-| Tier I: Fusion | A slightly distorted ring around a fusion core | Uses external EU to run existing fusion recipes faster. Generates no power. |
+| Tier I: Fusion | A shader ring, slightly distorted, around a fusion core, with four plain flying modules | Uses external EU to run existing fusion recipes faster. Generates no power. |
 | Tier 1.5: Dwarf Star | The same ring with the first three anchors: White Dwarf, Black Dwarf and Universium | Lights a small star that powers fusion inside the reactor or exports a modest amount of EU. |
 | Tier II: Star | The same ring, bent much further, with four anchors holding a live star | Does one job at a time: exports EU, crafts in modules, or makes Horizon Condensate. |
 
@@ -20,11 +20,17 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 
 ## Shape
 
-- A ring distorted by the star, in the style of the [Tidal Fault concept](AsterionTidalFault.svg). It keeps that concept's four curved arms at offset levels, coolant and DTR lines, and control deck outside the ring. Unlike the concept, the ring is continuous.
-- Both tiers share the arms, lines and deck. Tier I uses plain arms and a mild bend. The upgrade turns the arms into the four anchors, in place, and rebuilds only the spans between them with a stronger bend.
-- Target size without the deck: 47 x 35 blocks, 16 tall in Tier I and 20 tall in Tier II **(P)**.
-- Placed blocks never move. In Tier II they have the low-mass shape. The renderer adds deeper sag as the star grows, makes the lines oscillate when it is unstable, and breaks the spans at collapse. A massive stable star and an unstable one must look different without relying on color.
-- The singularity is small and very dark. Other visual details come later.
+**Decided:** a modern, futuristic look that stands up to the BEC, SLAM, SSASS, EoH and Forge of the Gods. The first block-built ring was rejected. The ring can be a shader, the modules fly around the star, and a shader-drawn spacetime grid bends all around it. The machine can be very large.
+
+**Proposed (P):**
+
+- **Ring:** ribbons of light drawn by a shader, about 70 blocks wide. The modules pin it in place and the star drags it inward between them. The bend is mild in Tier I and strong in Tier II.
+- **Modules:** four sleek craft, about 26 blocks long, that orbit slowly with their noses toward the star. Each has its own silhouette and color once awake. In Tier I all four are plain. In Tier 1.5 the first three wake up, and the fourth wakes in Tier II.
+- **Spacetime grid:** a gravity sheet below and a 3D lattice around the star. Both bend with star mass and shake with instability.
+- **Built blocks:** four docks and a control deck, about 180 blocks across. As in the Forge of the Gods, the renderer takes over moving parts when the machine starts: the modules lift off from the docks.
+- **Reading the star:** mass shows as deeper bending, and instability as shaking and torn ribbons, not only as color.
+- **Collapse:** a small, very dark singularity. The ring fades and the grid falls toward it.
+- Provide GLSL 120 and 330 versions, a fallback without shaders, and a setting to turn the grid down or off.
 
 ## Tier I: Fusion
 
@@ -37,7 +43,7 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 
 **Decided:** an intermediate step during EoH progression, built around White Dwarf Matter, Black Dwarf Matter and Universium. It can export power, about 10^14 EU/t at first and up to 10^15 EU/t, never 10^16. **The rest of this section is proposed (P).**
 
-- **Upgrade:** turn three of the four plain arms into the White Dwarf, Black Dwarf and Universium anchors. The fourth arm stays plain and visibly empty. The spans bend a little more than in Tier I. The hardware uses the Pristine Electrogravitic Valve, one tier below the Tier II candidate.
+- **Upgrade:** turn three of the four plain modules into the White Dwarf, Black Dwarf and Universium anchors. The fourth module stays plain. The ring bends a little more than in Tier I. The hardware uses the Pristine Electrogravitic Valve, one tier below the Tier II candidate.
 - **One anchor at a time:** the EoH gives White Dwarf Matter at recipe tiers 0 to 2, Black Dwarf Matter at tiers 3 to 5 and Universium at tiers 6 to 9. Each anchor can therefore be added as soon as its material is available. The first raises the maximum fusion speed bonus to 2x and the second to 4x, both still on external EU. The third lights the star.
 - **Feeds:** the same three molten feeds and the same feed valves as in Tier II, in smaller amounts.
 - **Reward:** the star does one of two jobs at a time. It either powers the reactor's own fusion, which then needs no external EU and gets up to **8x** speed from heat tuning, or it exports EU. It has no module slots and makes no condensate.
@@ -109,7 +115,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 ## Crafting Modules
 
 - Two types only: a **Fusion Module** for existing fusion recipes, and a **Metalworking Module** for existing bending, wiremill and cutting recipes. The metalworking operation is chosen while the module is idle.
-- One slot at the outer end of each arm, so four slots with any mix **(P)**. Modules are optional and Tier II only.
+- One slot on each dock, so four slots with any mix **(P)**. Modules are optional and Tier II only.
 - Each module has its own item and fluid hatches.
 
 | | Best existing machine | Module, before the star bonus (P) |
@@ -203,7 +209,7 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 
 1. Build the BEC ring for faster fusion.
 2. During EoH progression, use its White Dwarf Matter, Black Dwarf Matter and Universium to build three anchors and light the Dwarf Star.
-3. After the Astral Array Fabricator, make Strange Matter, add the fourth anchor, rebuild the spans and light the full star.
+3. After the Astral Array Fabricator, make Strange Matter, add the fourth anchor, and light the full star.
 4. Once Astral Array Fabricators are mass-produced, build the Condensation Core and produce Horizon Condensate. This comes before the Stargate.
 5. Use the BEC's condensate mixer to bond Horizon Condensate to a Universium support, making a **Collapse Anchor**. To suit the mixer, the recipe also takes Universium condensate **(P)**.
 6. Use Collapse Anchors in place of Graviton Shards in the Universal Collapser craft. Do not replace Graviton Shards anywhere else. Other recipes may use Collapse Anchors in their own right.
@@ -241,7 +247,7 @@ Use GTNH's existing tools instead of custom systems.
 
 - **Tier I:** the same fusion recipe has the same inputs, outputs and startup requirement as in an existing machine, and finishes sooner. Test missing startup energy, missing running power and full output.
 - **Dwarf Star:** it runs fusion with no external EU, never exports more than 10^15 EU/t, and goes out without damaging any block.
-- **Upgrades:** the arms stay in place and only the spans are rebuilt. No condensate is needed.
+- **Upgrades:** the docks stay in place, and each module is upgraded on its own. No condensate is needed.
 - **Jobs:** in Craft and Condense, nothing reaches the network. Export returns after the last batch. A batch below the minimum size never interrupts export.
 - **Power:** measure net EU/t at each load, including the cost of the feeds, and compare it with 32 SSASS.
 - **Tuning:** the same batch at 0%, 50% and 100% shows 1x, 8x and 64x throughput, including when it reaches one tick.
