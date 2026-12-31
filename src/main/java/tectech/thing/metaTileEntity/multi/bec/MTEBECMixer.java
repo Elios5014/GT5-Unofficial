@@ -87,7 +87,7 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
     private boolean shownFormed, shownRunning, recipeChanged;
     private int shownParallels;
     /** Of the stream on the negative A side, of the other one, and of the output. */
-    private final int[] shownColors = new int[3];
+    private final int[] shownColors = { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF };
 
     // On the client
     private float level, phase;
@@ -374,6 +374,12 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
         shownRunning = buffer.readBoolean();
         shownParallels = buffer.readShort();
         for (int i = 0; i < shownColors.length; i++) shownColors[i] = buffer.readInt();
+    }
+
+    /** Over the glass behind it. */
+    @Override
+    public boolean shouldRenderInPass(int pass) {
+        return pass == 1;
     }
 
     @Override

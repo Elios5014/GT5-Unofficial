@@ -2314,6 +2314,12 @@ public class BaseMetaTileEntity extends CommonBaseMetaTileEntity implements IAct
     }
 
     @Override
+    public boolean shouldRenderInPass(int pass) {
+        return getMetaTileEntity() instanceof IMTERenderer mteRenderer ? mteRenderer.shouldRenderInPass(pass)
+            : super.shouldRenderInPass(pass);
+    }
+
+    @Override
     public double getMaxRenderDistanceSquared() {
         return getMetaTileEntity() instanceof IMTERenderer mteRenderer ? mteRenderer.getMaxRenderDistanceSquared()
             : super.getMaxRenderDistanceSquared();

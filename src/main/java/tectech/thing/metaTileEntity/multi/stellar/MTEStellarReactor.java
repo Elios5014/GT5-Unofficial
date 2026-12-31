@@ -1001,6 +1001,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         hologram = StellarReadout.Hologram.decode(StellarReadout.read(buffer));
     }
 
+    /** Over the glass behind it. */
+    @Override
+    public boolean shouldRenderInPass(int pass) {
+        return pass == 1;
+    }
+
     @Override
     @SideOnly(Side.CLIENT)
     public void renderTESR(double x, double y, double z, float timeSinceLastTick) {

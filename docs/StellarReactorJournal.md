@@ -2,6 +2,18 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 3 : finitions visuelles et sonores
+
+**Fait**
+- La couleur de l'étoile naine suit son mélange : bleu-blanc avec White Dwarf, ambre avec Black Dwarf, violet avec Universium.
+- Une étoile instable s'agite, jette des arcs de plasma et fait trembler l'anneau. Un cœur de palier I en surchauffe aussi.
+- Une étoile perdue implose puis éclate, au lieu de disparaître d'un coup.
+- Un bourdonnement suit l'étoile, et une alarme sonne dans la salle de contrôle en même temps que celle de l'hologramme. Le silencieux du contrôleur coupe les deux.
+- Mélangeur du BEC : les deux condensats entrent par les côtés et tournent autour d'un cœur de la couleur du produit.
+
+**À valider**
+- Volume des sons : je les ai codés, mais je ne peux pas les écouter.
+
 ## 2026-12-31, version 2 : composition de l'étoile et salle de contrôle
 
 **Fait**

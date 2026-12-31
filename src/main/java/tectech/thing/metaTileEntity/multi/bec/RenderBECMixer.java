@@ -79,20 +79,23 @@ final class RenderBECMixer {
         float b = -(x * axes[3] + y * axes[4] + z * axes[5]);
         float c = -(x * axes[6] + y * axes[7] + z * axes[8]);
         GL11.glTranslatef(x, y, z);
+        int output = glow(colors[2]);
+        int[] sides = { glow(colors[0]), glow(colors[1]) };
+        int[] threads = { mix(sides[0], 0xFFFFFF, 0.3F), mix(sides[1], 0xFFFFFF, 0.3F) };
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
         for (int side = 0; side < 2; side++) {
             for (int strand = 0; strand < STRANDS; strand++) {
                 trace(axes, side, strand, phase);
                 // A wide soft glow, then a thin bright thread
-                ribbon(tessellator, axes, a, b, c, 0.42F, colors[side], colors[2], level, 60 * fade, phase);
-                ribbon(tessellator, axes, a, b, c, 0.12F, colors[side], colors[2], level, 220 * fade, phase);
+                ribbon(tessellator, axes, a, b, c, 0.45F, sides[side], output, level, 45 * fade, phase);
+                ribbon(tessellator, axes, a, b, c, 0.1F, threads[side], output, level, 150 * fade, phase);
             }
         }
         for (int i = 0; i < SHELLS.length; i++) {
             float breath = 1 + 0.03F * (float) Math.sin(phase * 2 + i * 2);
             float radius = SHELLS[i] * (0.6F + 0.4F * fade) * breath;
-            shell(tessellator, axes, a, b, c, radius, colors[2], SHELL_ALPHA[i] * fade, i % 2 == 0 ? phase : -phase);
+            shell(tessellator, axes, a, b, c, radius, output, SHELL_ALPHA[i] * fade, i % 2 == 0 ? phase : -phase);
         }
         tessellator.draw();
 
@@ -203,6 +206,13 @@ final class RenderBECMixer {
             a * axes[0] + b * axes[3] + c * axes[6],
             a * axes[1] + b * axes[4] + c * axes[7],
             a * axes[2] + b * axes[5] + c * axes[8]);
+    }
+
+    /** The same hue at full brightness. Dark light would not show. */
+    private static int glow(int color) {
+        int red = color >> 16 & 0xFF, green = color >> 8 & 0xFF, blue = color & 0xFF;
+        int top = Math.max(1, Math.max(red, Math.max(green, blue)));
+        return red * 255 / top << 16 | green * 255 / top << 8 | blue * 255 / top;
     }
 
     private static int mix(int from, int to, float amount) {

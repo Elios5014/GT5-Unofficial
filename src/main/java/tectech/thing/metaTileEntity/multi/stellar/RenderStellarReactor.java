@@ -271,8 +271,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         float collapse = reactor.collapseProgress(partialTicks);
         float lostRadius = reactor.collapseRadius() / SCALE * power;
         if (collapse < IMPLOSION) {
-            float left = 1 - collapse / IMPLOSION;
-            starRadius = lostRadius * left * left;
+            float done = collapse / IMPLOSION;
+            starRadius = lostRadius * (1 - done * done * done);
             edge.set(WHITE_HOT_EDGE);
             agitation = flare = 1;
         }
