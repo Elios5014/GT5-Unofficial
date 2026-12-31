@@ -2,6 +2,25 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 13 : hatches, six modules de craft, nouvelle ancre
+
+**Fait** (demandes de R)
+- Hatches : toutes dans la salle de contrôle, à hauteur de main. Mur gauche : DTR et coolant. Mur droit : une colonne par cœur. Un panneau au-dessus de chaque zone dit ce qui arrive et ce qui manque. Il n'y a plus de hatch sur les quais.
+- Modules de craft : six modules, chacun son contrôleur, sa forme et sa recette (Bending, Wiremill, Cutting, Lathe, Extruder, Forge). Chaque quai a un berceau éclairé, côté étoile, pour en poser un.
+- Ancre de Strange Matter redessinée : trois nacelles blanches autour d'une épine, le vert réduit au cœur.
+- Stellar Sensor Hatch : liste des 14 mesures avec leur valeur en direct. Stellar Control Hatch : l'effet du signal reçu est écrit. Contrôleur : une ligne par berceau.
+- Relecture par un agent indépendant : six petites corrections, aucun plantage trouvé.
+- Essayé en jeu : structure complète, toutes les zones, les six modules formés, crafts lancés avec les quatre premiers. Pas essayé : crafts de l'Extruder et de la Forge, construction en survie, multijoueur.
+
+**Pour un réacteur déjà posé**
+- Déplacer les hatches des cœurs des quais vers le mur droit, et construire les berceaux. L'ancienne ancre de Strange Matter est à refaire.
+- L'ancien Metalworking Module devient un Bending Module, avec une nouvelle forme.
+
+**À valider**
+- Quatre berceaux pour six modules, au choix du joueur, doublons permis.
+- Prix de chaque module : la moitié de l'ancien, plus la pièce UXV de sa machine.
+- L'ancre « Trois quarks », préférée aux deux autres propositions.
+
 ## 2026-12-31, version 12 : fusion après un rallumage
 
 **Corrigé**
