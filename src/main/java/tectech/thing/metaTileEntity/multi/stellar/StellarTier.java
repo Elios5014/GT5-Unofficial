@@ -6,8 +6,8 @@ package tectech.thing.metaTileEntity.multi.stellar;
  */
 public enum StellarTier {
 
-    /** Lit with external EU: it never drifts and exports nothing. */
-    FUSION(1, 150, 25, 1, 1_200, 1, 1),
+    /** Lit with external EU: it exports nothing, and is never lost. The player only runs its temperature. */
+    FUSION(1, 200, 25, 1, 1_200, 1, 1),
     /** Too light to become a singularity. */
     DWARF(10, 600, 25, 8, 2_400, 0.2, 0.2),
     /** Heavy enough to leave a black hole behind. */
@@ -18,7 +18,8 @@ public enum StellarTier {
     public static final double CRITICAL_INSTABILITY = 0.7;
 
     private static final double EU_PER_CUBIC_MASS = 1e12;
-    private static final double SUN_TEMPERATURE = 15, SUN_PRESSURE = 25;
+    static final double SUN_TEMPERATURE = 15;
+    private static final double SUN_PRESSURE = 25;
     private static final double RADIUS = 4.3;
     private static final double COOLANT_PER_MASS = 40, DTR_PER_MASS = 30;
     /** Startup EU of the easiest fusion recipes, which run at the temperature of the sun. */
@@ -65,6 +66,32 @@ public enum StellarTier {
         return startupEU <= 0 ? 0 : Math.min(150, SUN_TEMPERATURE * Math.pow(startupEU / COLDEST_STARTUP, 0.46));
     }
 
+    /**
+     * One second of the Tier I core. Burning fuel heats it, coolant and radiation cool it, and it takes about a minute
+     * to settle. The hotter it is, the more each mB of coolant takes away.
+     *
+     * @param burning whether a recipe is running
+     * @param coolant in mB/t
+     * @param drift   see {@link #drift}
+     */
+    public static double nextFusionTemperature(double temperature, double mass, boolean burning, double coolant,
+        double drift) {
+        double heating = burning ? 3 * mass * (1 + drift) : 0;
+        return temperature + heating - temperature * (0.01 + 0.0005 * coolant);
+    }
+
+    /** Tier I: a core hotter than the recipe needs is up to 2x faster. A colder one keeps 75% of the speed. */
+    public static double fusionSpeed(double temperature, double recipeTemperature) {
+        double needed = Math.max(SUN_TEMPERATURE, recipeTemperature);
+        return Math.max(0.75, Math.min(2, Math.sqrt(temperature / needed)));
+    }
+
+    /** Tier I part of the EU that is not lost: a hot core radiates more, down to 70% at the limit. */
+    public static double fusionEfficiency(double temperature) {
+        double heat = temperature / FUSION.maxTemperature;
+        return 1 - 0.3 * heat * heat;
+    }
+
     public double pressure(double pressureTuning) {
         return SUN_PRESSURE * Math.pow(maxPressure / SUN_PRESSURE, pressureTuning);
     }
@@ -72,6 +99,17 @@ public enum StellarTier {
     /** Craft speed bonus. Heat drives fusion, and pressure drives metalworking. */
     public double speedBonus(double tuning) {
         return Math.pow(maxBonus, tuning);
+    }
+
+    /**
+     * Part of the star's output that reaches a craft module, from 50% to 100%. It rewards flows held close to their
+     * targets, and a star tuned only for the module at work.
+     *
+     * @param flowError    see {@link #flowError}
+     * @param unusedTuning pressure for a fusion module, heat for a metalworking module
+     */
+    public static double moduleEfficiency(double flowError, double window, double unusedTuning) {
+        return 0.5 + 0.5 * Math.max(0, 1 - flowError / window) * (1 - 0.5 * unusedTuning);
     }
 
     /** How far a flow may be from its target, as a fraction of the target. */
@@ -115,9 +153,14 @@ public enum StellarTier {
     /** One tick of instability. Only the flow with the largest error counts, and none makes up for the other. */
     public static double nextInstability(double current, double coolant, double coolantTarget, double dtr,
         double dtrTarget, double window) {
-        double excess = Math.max(error(coolant, coolantTarget), error(dtr, dtrTarget)) - window;
+        double excess = flowError(coolant, coolantTarget, dtr, dtrTarget) - window;
         double change = excess <= 1e-9 ? -1.5 : Math.min(1, excess / 0.3);
         return Math.max(0, Math.min(1, current + change / COLLAPSE_TICKS));
+    }
+
+    /** Error of the worst flow, as a fraction of its target. */
+    public static double flowError(double coolant, double coolantTarget, double dtr, double dtrTarget) {
+        return Math.max(error(coolant, coolantTarget), error(dtr, dtrTarget));
     }
 
     private static double error(double flow, double target) {

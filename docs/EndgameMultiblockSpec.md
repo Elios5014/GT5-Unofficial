@@ -90,20 +90,42 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 | Maximum mass | 1 solar mass | 10 | 27 |
 | What sets the mass | Parallels in use | Load | Load |
 | Time to reach the maximum | 1 min | 2 min | 5 min |
-| Maximum core temperature | 150 MK | 600 MK | 3,500 MK |
+| Maximum core temperature | 200 MK, then it vents | 600 MK | 3,500 MK |
 | Maximum core pressure | 25 PPa | 25 PPa | 2,500 PPa |
 | Export at the maximum mass | 0 | 1 x 10^15 EU/t | 1.97 x 10^16 EU/t |
-| Craft speed bonus from tuning | None | Up to 8x, heat only | Up to 64x, heat or pressure |
+| Craft speed bonus from tuning | Up to 2x | Up to 8x, heat only | Up to 64x, heat or pressure |
 | Safe window | No instability | +/-20% | +/-10%, down to +/-3% when tuned |
 | Radius | 4 blocks | 11 blocks | 16 blocks |
 
 - **Output:** 10^12 EU/t x mass^3. Real stars follow nearly the same law. It gives the load table of Tier II and the limit of Tier 1.5 with one formula.
 - **Failure:** real stars above about 25 solar masses can leave a black hole. At 27 the full star does, and at 10 the Dwarf Star cannot.
-- **Tier I temperature:** it follows the highest startup EU paid since the core was cold, from 15 MK for 40 million EU to 150 MK for 6 billion EU. Mass and temperature have no effect on recipes. They teach the player to read the star.
-- **Coolant:** 40 mB/t per solar mass, x (1 + 0.4 x unused output + 0.5 x fusion use) x (1 + heat + 0.5 x pressure).
-- **DTR:** 30 mB/t per solar mass, x (1 + 0.4 x used output + 0.5 x metalworking use) x (1 + 0.5 x heat + pressure).
+- **Startup:** paying the startup EU of a recipe heats the core to the temperature of that recipe, from 15 MK for 40 million EU to 150 MK for 6 billion EU.
+- **Coolant, Tier 1.5 and II:** 40 mB/t per solar mass, x (1 + 0.4 x unused output + 0.5 x fusion use) x (1 + heat + 0.5 x pressure).
+- **DTR, Tier 1.5 and II:** 30 mB/t per solar mass, x (1 + 0.4 x used output + 0.5 x metalworking use) x (1 + 0.5 x heat + pressure).
 - **Pattern:** three slow waves of 57 to 305 seconds, with a start point unique to each star and each flow. They move a target by up to 10%, or 20% when fully tuned.
 - **Instability:** it rises at full speed once a flow is 30 points outside its window, and more slowly below that.
+
+### Speed and Efficiency
+
+**Decided:** the speed and the efficiency of crafting depend on the state of the star. The formulas are **(P)**.
+
+| | Speed | Efficiency |
+| --- | --- | --- |
+| Tier I | 4x x sqrt(core temperature / temperature of the recipe), from 3x to 8x | 100% for a cold core, 93% at 100 MK and 70% at 200 MK |
+| Modules, Tier 1.5 and II | Heat drives fusion, and pressure drives metalworking | From 50% to 100%: high when both flows are close to their targets, and when only the useful property is raised |
+
+- Efficiency is the part of the energy that reaches the recipe. It never adds items or fluids. Extra outputs in bending, wire or cutting would create material from nothing once recycled.
+
+### Running Tier I
+
+**Decided:** Tier I has light, forgiving controls, to teach the mechanics. The coolant needs a dynamic part. The rest is **(P)**.
+
+- The core temperature is alive. Fuel heats it, by 3 MK/s at full mass. Radiation removes 1% of it per second. Each mB/t of Super Coolant removes another 0.05%. It settles in about a minute.
+- The player picks a trade-off: a hot core is fast and wasteful, a cooler one slower and thrifty. A full core needs 20 mB/t to stay at 150 MK and 60 mB/t to stay at 75 MK. Below about two thirds of the maximum mass, it never overheats.
+- The heating also follows the pseudo-random pattern, by up to 20%, so a fixed valve makes the temperature wander.
+- At 200 MK the core vents: it drops to 15 MK, and the reactor runs at 3x speed and 70% efficiency for a minute. No recipe, item or startup EU is lost.
+- The controller sets the coolant valve. A **Heat Sensor Hatch** gives a redstone signal above a chosen temperature, so the coolant supply can be automated outside the reactor.
+- The color of the star shows its temperature: orange, then blue, then violet.
 
 ## The Star's Three Jobs
 
@@ -275,7 +297,7 @@ Use GTNH's existing tools instead of custom systems.
 
 ## Acceptance Checks
 
-- **Tier I:** the same fusion recipe has the same inputs, outputs and startup requirement as in an existing machine, and finishes sooner. Test missing startup energy, missing running power and full output.
+- **Tier I:** the same fusion recipe has the same inputs, outputs and startup requirement as in an existing machine, finishes sooner, and never uses more than 43% more EU per operation. Test missing startup energy, missing running power and full output.
 - **Dwarf Star:** it runs fusion with no external EU, never exports more than 10^15 EU/t, and goes out without damaging any block.
 - **Upgrades:** the docks stay in place, and each module is upgraded on its own. No condensate is needed.
 - **Jobs:** in Craft and Condense, nothing reaches the network. Export returns after the last batch. A batch below the minimum size never interrupts export.

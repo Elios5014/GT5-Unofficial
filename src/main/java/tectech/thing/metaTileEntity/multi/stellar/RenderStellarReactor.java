@@ -76,7 +76,11 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final float GRID_PULL = 0.35F;
     private static final float RING_BEND = 0.4F;
     private static final Vector3f HOT = new Vector3f(0.95F, 0.99F, 1F);
+    private static final Vector3f COLD_EDGE = new Vector3f(1F, 0.32F, 0.06F);
     private static final Vector3f EDGE = new Vector3f(0.05F, 0.58F, 1F);
+    private static final Vector3f HOT_EDGE = new Vector3f(0.72F, 0.22F, 1F);
+    /** Temperatures of these colors, in megakelvins. */
+    private static final float COLD = 20, NORMAL = 80, HOTTEST = 190;
     private static final Vector3f TETHER_COLOR = new Vector3f(0.2F, 0.75F, 0.95F);
 
     private static ShaderHandle hullShader, starShader, fieldShader;
@@ -86,6 +90,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private final Matrix4f model = new Matrix4f();
     private final Matrix4f inverse = new Matrix4f();
     private final Vector3f vector = new Vector3f();
+    private final Vector3f edge = new Vector3f();
 
     public static void reload() {
         ready = false;
@@ -199,6 +204,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         float power = reactor.power(partialTicks);
         float orbit = reactor.orbit(partialTicks);
         double mass = reactor.mass(partialTicks);
+        setEdgeColor(reactor.temperature());
         float strength = (float) (0.5 + 0.5 * mass);
         float starRadius = (float) StellarTier.radius(mass) / SCALE * power;
         float time = GTMod.clientProxy()
@@ -237,6 +243,15 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         RenderState.restoreBlendFunc(blendFuncWas);
     }
 
+    /** Orange, then blue, then violet. */
+    private void setEdgeColor(float temperature) {
+        if (temperature < NORMAL) {
+            COLD_EDGE.lerp(EDGE, Math.max(0, (temperature - COLD) / (NORMAL - COLD)), edge);
+        } else {
+            EDGE.lerp(HOT_EDGE, Math.min(1, (temperature - NORMAL) / (HOTTEST - NORMAL)), edge);
+        }
+    }
+
     /** Moves the model matrix to a module, with +Z towards the star. */
     private void placeModule(int index, float cx, float cy, float cz, float lift, float orbit, float time) {
         double angle = index * Math.PI / 2 + orbit;
@@ -254,7 +269,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         bindTexture(TextureMap.locationBlocksTexture);
         hullShader.use();
-        GL20.glUniform4f(hullShader.loc(HULL_STAR_LIGHT), EDGE.x, EDGE.y, EDGE.z, power * 1.6F);
+        GL20.glUniform4f(hullShader.loc(HULL_STAR_LIGHT), edge.x, edge.y, edge.z, power * 1.6F);
         for (int i = 0; i < 4; i++) {
             placeModule(i, cx, cy, cz, lift, orbit, time);
             // StructureVBO lays the depth of a shape along X, and is one block too high
@@ -285,7 +300,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         GL20.glUniform3f(starShader.loc(STAR_CAMERA), vector.x, vector.y, vector.z);
         GL20.glUniform1f(starShader.loc(STAR_TIME), time);
         GL20.glUniform3f(starShader.loc(STAR_HOT), HOT.x, HOT.y, HOT.z);
-        GL20.glUniform3f(starShader.loc(STAR_EDGE), EDGE.x, EDGE.y, EDGE.z);
+        GL20.glUniform3f(starShader.loc(STAR_EDGE), edge.x, edge.y, edge.z);
         sphere.render();
     }
 
@@ -299,7 +314,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             RING_BEND * strength,
             power,
             starRadius);
-        GL20.glUniform3f(fieldShader.loc(FIELD_EDGE), EDGE.x, EDGE.y, EDGE.z);
+        GL20.glUniform3f(fieldShader.loc(FIELD_EDGE), edge.x, edge.y, edge.z);
 
         if (Client.render.renderStellarReactorGrid) {
             model.translation(cx, cy, cz)

@@ -19,13 +19,29 @@ public class TileEntityStellarReactor extends TileEntity {
     private long massTick;
 
     void setMass(double from, double target, long tick) {
+        if (tick == massTick) return;
         massFrom = from;
         massTarget = target;
         massTick = tick;
         sync();
     }
 
+    private float temperature;
+
+    /** Sent in steps, because only its color shows. */
+    void setTemperature(double temperature) {
+        if (Math.abs(temperature - this.temperature) < 3) return;
+        this.temperature = (float) temperature;
+        sync();
+    }
+
+    /** In megakelvins. */
+    public float temperature() {
+        return temperature;
+    }
+
     void setFlight(long launchTick, long landingTick) {
+        if (launchTick == this.launchTick && landingTick == this.landingTick) return;
         this.launchTick = launchTick;
         this.landingTick = landingTick;
         sync();
@@ -80,6 +96,7 @@ public class TileEntityStellarReactor extends TileEntity {
         tag.setDouble("massFrom", massFrom);
         tag.setDouble("massTarget", massTarget);
         tag.setLong("massTick", massTick);
+        tag.setFloat("temperature", temperature);
     }
 
     @Override
@@ -90,6 +107,7 @@ public class TileEntityStellarReactor extends TileEntity {
         massFrom = tag.getDouble("massFrom");
         massTarget = tag.getDouble("massTarget");
         massTick = tag.getLong("massTick");
+        temperature = tag.getFloat("temperature");
     }
 
     @Override

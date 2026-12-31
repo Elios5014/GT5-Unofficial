@@ -45,6 +45,40 @@ class StellarTierTest {
         assertEquals(150, StellarTier.fusionTemperature(6_000_000_000L), 1);
     }
 
+    /** Temperature after ten minutes. */
+    private static double settle(double mass, double coolant) {
+        double temperature = 60;
+        for (int second = 0; second < 600; second++) {
+            temperature = StellarTier.nextFusionTemperature(temperature, mass, true, coolant, 0);
+        }
+        return temperature;
+    }
+
+    @Test
+    void coolantSetsTheTemperatureOfTheFusionCore() {
+        assertTrue(settle(1, 0) > FUSION.maxTemperature, "a full core needs coolant");
+        assertEquals(150, settle(1, 20), 1);
+        assertEquals(75, settle(1, 60), 1);
+        assertEquals(90, settle(0.3, 0), 2, "a small core cools itself");
+        assertTrue(StellarTier.nextFusionTemperature(100, 1, false, 0, 0) < 100);
+    }
+
+    @Test
+    void aHotFusionCoreIsFasterButWastesMore() {
+        assertEquals(1, StellarTier.fusionSpeed(66, 66));
+        assertEquals(2, StellarTier.fusionSpeed(200, 15));
+        assertEquals(0.75, StellarTier.fusionSpeed(0, 150));
+        assertEquals(1, StellarTier.fusionEfficiency(0));
+        assertEquals(0.7, StellarTier.fusionEfficiency(200), 1e-9);
+    }
+
+    @Test
+    void modulesNeedAWellRunStar() {
+        assertEquals(1, StellarTier.moduleEfficiency(0, 0.1, 0), 1e-9);
+        assertEquals(0.75, StellarTier.moduleEfficiency(0, 0.1, 1), 1e-9);
+        assertEquals(0.5, StellarTier.moduleEfficiency(0.2, 0.1, 0), 1e-9);
+    }
+
     @Test
     void theStarFitsInsideTheOrbit() {
         // The noses of the modules are 29 blocks from the middle of the star
