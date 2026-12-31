@@ -15,6 +15,7 @@ public class MTEBECMixerGui extends MTEBECMultiblockBaseGui<MTEBECMixer> {
 
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
-        return super.createTerminalTextWidget(syncManager, parent).child(createCondensateWidget(syncManager, parent));
+        return super.createTerminalTextWidget(syncManager, parent)
+            .child(createCondensateWidget(syncManager, parent, multiblock::getCondensates));
     }
 }

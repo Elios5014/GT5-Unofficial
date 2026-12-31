@@ -1,6 +1,7 @@
 package tectech.thing.metaTileEntity.multi.stellar;
 
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 import com.google.common.io.ByteArrayDataInput;
@@ -33,7 +34,7 @@ public final class StellarReadout {
         }
 
         String key() {
-            return "tt.stellar_display." + name().toLowerCase();
+            return "tt.stellar_display." + name().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -78,12 +79,13 @@ public final class StellarReadout {
     }
 
     /**
-     * What the hologram shows. The mix of the cores goes here too, once it exists.
+     * What the hologram shows.
      *
      * @param secondsLeft before the star is lost, or 0 when there is no alarm
+     * @param mix         percents of the cores, in the order of {@link DwarfStar#mix}
      * @param gauges      one for each {@link Constant}
      */
-    record Hologram(boolean dwarf, int secondsLeft, float mass, float temperature, Gauge[] gauges) {
+    record Hologram(boolean dwarf, int secondsLeft, float mass, float temperature, byte[] mix, Gauge[] gauges) {
 
         byte[] encode() {
             return bytes(buffer -> {
@@ -91,6 +93,7 @@ public final class StellarReadout {
                 buffer.writeInt(secondsLeft);
                 buffer.writeFloat(mass);
                 buffer.writeFloat(temperature);
+                buffer.writeBytes(mix);
                 for (Gauge gauge : gauges) gauge.write(buffer);
             });
         }
@@ -101,9 +104,11 @@ public final class StellarReadout {
             int secondsLeft = buffer.readInt();
             float mass = buffer.readFloat();
             float temperature = buffer.readFloat();
+            byte[] mix = new byte[3];
+            buffer.readBytes(mix);
             Gauge[] gauges = new Gauge[Constant.VALUES.length];
             for (int i = 0; i < gauges.length; i++) gauges[i] = Gauge.read(buffer);
-            return new Hologram(dwarf, secondsLeft, mass, temperature, gauges);
+            return new Hologram(dwarf, secondsLeft, mass, temperature, mix, gauges);
         }
     }
 

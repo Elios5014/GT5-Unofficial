@@ -19,6 +19,8 @@ public final class DwarfStar {
     private static final double FLOW_SMOOTHING = 0.2;
     /** Times the target. The star swallows far more than it needs, so that no excess waits in the hatches. */
     static final double MAX_INTAKE = 20;
+    /** The alarm of the control room starts this long before the loss, at the current pace. */
+    private static final int ALARM_SECONDS = 120;
     /** Before a lost star can be lit again. */
     static final int COOLDOWN_SECONDS = 300;
 
@@ -127,10 +129,21 @@ public final class DwarfStar {
         return TIER.safeWindow(ramp(universiumShare, MIN_SHARE, MAX_SHARE), 0);
     }
 
+    byte[] mixPercents() {
+        byte[] percents = new byte[mix.length];
+        for (int i = 0; i < mix.length; i++) percents[i] = (byte) Math.round(100 * mix[i]);
+        return percents;
+    }
+
     void goOut(boolean lost) {
         state = State.OUT;
         instability = coolant = coolantTarget = dtr = dtrTarget = 0;
         if (lost) cooldown = COOLDOWN_SECONDS;
+    }
+
+    /** A star that waited for its cores still waits for them when it goes on. */
+    void setStopping(boolean stopping) {
+        state = stopping ? State.STOPPING : cycle >= 1 ? State.HOLDING : State.LIT;
     }
 
     double targetMass() {
@@ -209,6 +222,11 @@ public final class DwarfStar {
 
     /** Before the star is lost with its current flows, or 0 while its instability does not rise. */
     int secondsLeft() {
+        int seconds = secondsToLoss();
+        return seconds <= ALARM_SECONDS ? seconds : 0;
+    }
+
+    private int secondsToLoss() {
         double excess = flowError() - window();
         if (!isLit() || excess <= 1e-9 || instability == 0) return 0;
         double ticks = (1 - instability) * StellarTier.COLLAPSE_TICKS / Math.min(1, excess / 0.3);

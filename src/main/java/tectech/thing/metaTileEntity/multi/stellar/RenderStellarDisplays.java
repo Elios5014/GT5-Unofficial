@@ -27,6 +27,8 @@ final class RenderStellarDisplays {
 
     private static final int WHITE = 0xFFFFFF, GREY = 0x808890, GREEN = 0x40E060, ORANGE = 0xFFA020, RED = 0xFF3030,
         CYAN = 0x30D0FF, VIOLET = 0xC060FF;
+    /** White Dwarf, Black Dwarf and Universium. */
+    private static final int[] CORES = { 0xF0F4FF, 0xE0A030, 0x5070FF };
     /** Blocks for each pixel. */
     private static final float HOLOGRAM_SCALE = 0.025F, SCREEN_SCALE = 1F / 96;
     /** Of the hologram of the heaviest dwarf star, in blocks. */
@@ -68,12 +70,27 @@ final class RenderStellarDisplays {
             if (alarm) colors[i] = mix(colors[i], RED, pulse);
             ring(gauge, 64 - 10 * i, colors[i]);
         }
-        // The mix of the cores goes here, as three arcs under the star, in the open bottom of the rings
+        // The mix of the cores, in the open bottom of the rings
+        if (hologram.dwarf()) {
+            float from = 220;
+            for (int i = 0; i < CORES.length; i++) {
+                float to = from - 0.8F * hologram.mix()[i];
+                arc(52, 62, to + 1, from - 1, CORES[i], 255);
+                from = to;
+            }
+        }
 
         Constant[] labels = hologram.dwarf() ? rings
             : new Constant[] { Constant.TEMPERATURE, Constant.COOLANT, Constant.ENERGY, Constant.YIELD };
         GL11.glDisable(GL11.GL_TEXTURE_2D);
-        quad(-90, 68, 90, 70 + 10 * labels.length, 0, 0x101418, 160);
+        // It hides the screens behind the labels, and stays behind the labels itself
+        GL11.glDepthMask(true);
+        GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+        GL11.glPolygonOffset(1, 1);
+        quad(-90, 68, 90, 70 + 10 * labels.length, 0, 0x101418, 190);
+        GL11.glPolygonOffset(0, 0);
+        GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
+        GL11.glDepthMask(false);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         for (int i = 0; i < labels.length; i++) {
             Gauge gauge = hologram.gauges()[labels[i].ordinal()];

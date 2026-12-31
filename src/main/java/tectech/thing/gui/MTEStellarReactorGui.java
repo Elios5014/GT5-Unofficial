@@ -166,7 +166,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         return new ModularPanel("starPanel").relative(parent)
             .leftRel(1)
             .topRel(0)
-            .size(150, 182)
+            .size(176, 172)
             .child(
                 Flow.column()
                     .full()
@@ -176,12 +176,12 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                     .child(
                         IKey.dynamic(() -> stateText(state.getValue(), cooldown.getIntValue(), ready.getBoolValue()))
                             .asWidget()
-                            .size(140, 28))
+                            .size(166, 18))
                     .child(createRow("load", createField(star::getLoad, star::setLoad)))
                     .child(mixLine("mix.white", white, state, 10))
                     .child(mixLine("mix.black", black, state, 10))
                     .child(mixLine("mix.universium", universium, state, 10))
-                    .child(mixLine("mix.ideal", ideal, state, 18))
+                    .child(mixLine("mix.ideal", ideal, state, 10))
                     .child(flowLine("coolant_target", coolant, coolantTarget, window))
                     .child(flowLine("dtr_target", dtr, dtrTarget, window))
                     .child(
@@ -205,7 +205,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         int height) {
         return IKey.dynamic(() -> EnumChatFormatting.WHITE + text(key, Math.round(100 * share.getDoubleValue())))
             .asWidget()
-            .size(140, height)
+            .size(166, height)
             .setEnabledIf(ignored -> state.getValue() != DwarfStar.State.OUT && share.getDoubleValue() > 0);
     }
 
@@ -218,7 +218,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                 + text(key, flow.getLongValue(), target.getLongValue());
         })
             .asWidget()
-            .size(140, 18);
+            .size(166, 18);
     }
 
     private static Flow createRow(String key, IWidget widget) {

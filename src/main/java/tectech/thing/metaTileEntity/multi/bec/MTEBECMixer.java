@@ -17,10 +17,16 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
@@ -40,22 +46,26 @@ import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.StructureWrapperTooltipBuilder;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import tectech.mechanics.boseEinsteinCondensate.CondensateList;
 import tectech.recipe.TecTechRecipeMaps;
 import tectech.thing.gui.bec.MTEBECMixerGui;
+import tectech.thing.metaTileEntity.hatch.bec.MTEHatchBEC;
 import tectech.thing.metaTileEntity.multi.base.MTEBECMultiblockBase;
 import tectech.thing.metaTileEntity.multi.structures.BECStructureDefinitions;
 
-/** Mixes condensates of its network with a solid. */
+/** Mixes two condensates with a solid. Each one comes through a Maxwell Gate, on its own side. */
 @IMetaTileEntity.SkipGenerateDescription
 public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> {
 
     private static final int MAX_PARALLEL = 256;
+    private static final CheckRecipeResult NO_GATES = SimpleCheckRecipeResult.ofFailure("no_maxwell_gates");
 
     public MTEBECMixer(int aID, String aName) {
         super(aID, aName);
@@ -121,7 +131,7 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> {
             .addOutputHatch("0+", hatches, 1)
             .addOutputBus("0+", hatches, 1)
             .addMiscHatch(
-                "1-2",
+                "2",
                 "Bose-Einstein Condensate Hatch",
                 StatCollector.translateToLocal("GT5U.tooltip.bec-mixer.bec-hatch-pos"),
                 2)
@@ -177,13 +187,47 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> {
         return true;
     }
 
-    /** The recipes take their fluids from the network. */
+    /**
+     * The Maxwell Gate behind each hatch, with the only condensate that it lets through. Empty unless both sides have
+     * one, set to different condensates.
+     */
+    private Map<Fluid, MTEBECDiode> getGates() {
+        Map<Fluid, MTEBECDiode> gates = new HashMap<>();
+        for (MTEHatchBEC hatch : mBECHatches) {
+            var neighbours = getRoutedNeighbours(Collections.singletonList(hatch));
+            if (neighbours.size() != 1 || !(neighbours.get(0)
+                .element() instanceof MTEBECDiode gate)) return Collections.emptyMap();
+            Set<Fluid> filters = new HashSet<>(gate.getCondensateFilters());
+            filters.remove(null);
+            if (filters.size() != 1) return Collections.emptyMap();
+            gates.put(
+                filters.iterator()
+                    .next(),
+                gate);
+        }
+        return gates.size() == 2 ? gates : Collections.emptyMap();
+    }
+
+    @Override
+    protected @NotNull CheckRecipeResult doCheckRecipe() {
+        return network == null || getGates().isEmpty() ? NO_GATES : super.doCheckRecipe();
+    }
+
+    /** What the gates let through. */
+    public CondensateList getCondensates() {
+        CondensateList condensates = new CondensateList();
+        if (network != null) {
+            getGates().forEach((fluid, gate) -> {
+                long amount = network.getStoredCondensate(gate, fluid);
+                if (amount > 0) condensates.addTo(fluid, amount);
+            });
+        }
+        return condensates;
+    }
+
     @Override
     public ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color) {
-        return network == null ? new ArrayList<>()
-            : new ArrayList<>(
-                network.getStoredCondensate(this)
-                    .toFluidStacks());
+        return new ArrayList<>(getCondensates().toFluidStacks());
     }
 
     @Override
@@ -199,9 +243,10 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> {
             @NotNull
             @Override
             protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
+                Map<Fluid, MTEBECDiode> gates = getGates();
                 for (FluidStack condensate : recipe.mFluidInputs) {
                     network.drainCondensate(
-                        MTEBECMixer.this,
+                        gates.get(condensate.getFluid()),
                         AEFluidStack.create(condensate)
                             .setStackSize((long) condensate.amount * calculatedParallels));
                 }

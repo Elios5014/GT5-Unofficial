@@ -3087,6 +3087,7 @@ GT5U.gui.text.fluid_amount_display=§b%s§f x §6%sL§f
 GT5U.gui.text.recipe_result.generating=§aGenerating power
 GT5U.gui.text.recipe_result.star_overheating=§cThe core is overheating
 GT5U.gui.text.recipe_result.star_unstable=§cThe star is too unstable to craft
+GT5U.gui.text.recipe_result.no_maxwell_gates=§cNeeds a Maxwell Gate on each side, each set to a different condensate
 GT5U.gui.text.recipe_result.no_star_power=§7The star is too weak to craft
 GT5U.gui.text.recipe_result.no_recipe=§7No valid recipe found
 GT5U.gui.text.recipe_result.item_output_full=§7Not enough item output space

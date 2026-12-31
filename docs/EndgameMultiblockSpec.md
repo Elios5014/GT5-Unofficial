@@ -80,7 +80,7 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 
 ### Control Room Displays
 
-**Decided:** the constants of the star are visible in the control room without opening the controller, on a central hologram and on wall screens. **The rest is proposed (P). Built, except the arcs of the mix.**
+**Decided:** the constants of the star are visible in the control room without opening the controller, on a central hologram and on wall screens. **The rest is proposed (P). Built.**
 
 - **Hologram:** a small copy of the star floats in the middle of the room, with its real color and relative size. Three rings around it are gauges: coolant, DTR and instability. A mark on each ring shows the target and the safe window. The ring of a wrong flow turns orange, then red. The mix is shown as three arcs under the star.
 - **Alarm:** when the core overheats or the star becomes unstable, the hologram pulses red with the seconds left before the loss.
@@ -107,7 +107,7 @@ The upgrade needs a Perfected BEC component as permanent hardware. The candidate
 
 - A new exotic material: the dense quark matter thought to exist in strange stars. It is not made by Tier II fusion and must be available before the first ignition.
 - **Source:** the BEC, from condensate and a solid reactant. 
-- **Condensate mixer:** the only source. This BEC multiblock takes condensates from its BEC network, mixes them with a solid reactant and outputs molten Strange Matter. **Built in game.** Its own cost, made in the BEC Assembler at UXV, is a proposal **(P)**.
+- **Condensate mixer:** the only source. This BEC multiblock mixes two condensates with a solid reactant and outputs molten Strange Matter. **Decided:** it needs a Maxwell Gate on each side, one for each condensate. Each gate must be set to a single condensate, and the two must differ. **Built in game.** Its own cost, made in the BEC Assembler at UXV, is a proposal **(P)**.
 - **Second use:** the mixer also makes Collapse Anchors, so it needs both a fluid and an item output. Horizon Condensate must be added to the BEC's condensate types.
 - **Strange Matter recipe (P):** 1 Black Dwarf Matter dust, 1,000 L of Quark Gluon Plasma condensate and 4 ingots of Cosmic Neutronium condensate give 144 L in 60 seconds at UXV, up to 256 at once. An EoH rework could add a resource for it.
 

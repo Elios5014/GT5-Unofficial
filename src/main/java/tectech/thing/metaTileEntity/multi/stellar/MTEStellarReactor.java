@@ -111,10 +111,12 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
+import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gregtech.common.blocks.BlockCasingsStellar;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.render.IMTERenderer;
+import gregtech.common.tileentities.machines.MTEHatchInputME;
 import gregtech.common.tileentities.machines.MTEHeatSensor;
 import io.netty.buffer.ByteBuf;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -232,7 +234,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             if (i < ANCHORS.length) {
                 int anchor = i;
                 builder.addShape(PIECE_DOCK + i, StellarReactorShapes.replaceBlock(dock, 'f', (char) ('0' + i)));
-                builder.addElement((char) ('0' + i), fluidHatch(r -> r.coreHatches.get(anchor), StellarKeelPlating, 4));
+                builder.addElement(
+                    (char) ('0' + i),
+                    fluidHatch(r -> r.coreHatches.get(anchor), StellarKeelPlating, 4, false));
             } else {
                 builder.addShape(PIECE_DOCK + i, StellarReactorShapes.replaceBlock(dock, 'f', 'K'));
             }
@@ -279,19 +283,27 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                     .casingIndex(StellarFrameCasing.getTextureId())
                     .hint(1)
                     .buildAndChain(StellarFrameCasing.asElement()))
-            .addElement('c', fluidHatch(r -> r.coolantHatches, StellarFrameCasing, 2))
-            .addElement('d', fluidHatch(r -> r.dtrHatches, StellarFrameCasing, 3))
+            .addElement(
+                'e',
+                buildHatchAdder(MTEStellarReactor.class).atLeast(ScreenElement.Screen)
+                    .casingIndex(StellarFrameCasing.getTextureId())
+                    .hint(5)
+                    .buildAndChain(StellarFrameCasing.asElement()))
+            .addElement('c', fluidHatch(r -> r.coolantHatches, StellarFrameCasing, 2, true))
+            .addElement('d', fluidHatch(r -> r.dtrHatches, StellarFrameCasing, 3, true))
             .addElement('-', isAir())
             .build();
     }
 
     /** A casing or an input hatch for one fluid only. */
     private static IStructureElement<MTEStellarReactor> fluidHatch(
-        Function<MTEStellarReactor, List<MTEHatchInput>> hatches, Casings casing, int hint) {
+        Function<MTEStellarReactor, List<MTEHatchInput>> hatches, Casings casing, int hint, boolean allowME) {
         return buildHatchAdder(MTEStellarReactor.class).hatchClass(MTEHatchInput.class)
             .adder((reactor, tileEntity, texture) -> {
                 if (tileEntity == null || !(tileEntity.getMetaTileEntity() instanceof MTEHatchInput hatch))
                     return false;
+                // An ME hatch offers the stock of the whole network, which would set the mix of the star
+                if (!allowME && hatch instanceof MTEHatchInputME) return false;
                 hatch.updateTexture(texture);
                 hatch.updateCraftingIcon(reactor.getMachineCraftingIcon());
                 return hatches.apply(reactor)
@@ -610,9 +622,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** Lights a Tier 1.5 star, or makes it go out safely. */
     public void setStarOn(boolean on) {
         if (star.isLit()) {
-            star.state = on ? DwarfStar.State.LIT : DwarfStar.State.STOPPING;
+            star.setStopping(!on);
         } else if (on && canIgnite() && takeCores() != null) {
             star.ignite();
+            // The panel would still tell why the last star was lost
+            getBaseMetaTileEntity().setShutDownReason(ShutDownReasonRegistry.NONE);
             overheating = false;
             overheatSeconds = 0;
             setMass(1);
@@ -621,7 +635,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     public boolean canIgnite() {
-        return mMachine && hasAllAnchors() && star.cooldown == 0 && mMaxProgresstime == 0
+        return mMachine && hasAllAnchors()
+            && star.cooldown == 0
+            && mMaxProgresstime == 0
             && DwarfStar.cycleParts(heldCores()) != null;
     }
 
@@ -843,6 +859,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 dwarf ? star.secondsLeft() : getCollapseSeconds(),
                 Math.round(10 * getStarMass()) / 10F,
                 Math.round(temperature),
+                star.mixPercents(),
                 gauges).encode();
         }
         if (!Arrays.equals(data, hologramData)) {
@@ -1366,7 +1383,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addSupportAny()
             .beginStructureBlock(145, 26, 145, false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
-        addCasing(tt, "3586-3663", StellarFrameCasing);
+        addCasing(tt, "3533-3663", StellarFrameCasing);
         addCasing(tt, "2704-2722", StellarKeelPlating);
         addCasing(tt, "2127", StellarHullPlating);
         addCasing(tt, "1655", StellarLightPanel);
@@ -1407,8 +1424,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 "0+",
                 CustomItemList.StellarScreen.get(1)
                     .getDisplayName(),
-                hatches,
-                1)
+                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.screen.position"),
+                1,
+                5)
             .addMiscHatch(
                 "0-1",
                 ItemList.Hatch_DroneDownLink.get(1)
