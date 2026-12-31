@@ -46,7 +46,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
-import java.util.function.Function;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -122,6 +121,7 @@ import io.netty.buffer.ByteBuf;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.gui.MTEStellarReactorGui;
+import tectech.thing.metaTileEntity.multi.stellar.StellarReadout.Bay;
 
 /**
  * Stellar Confinement Reactor, Tier I: a very large fusion reactor. Its four modules are built in docks. They leave
@@ -197,7 +197,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private final List<MTEHeatSensor> heatSensors = new ArrayList<>();
     // One place for each fluid, so that each one can have its own automation
     private final List<MTEHatchInput> coolantHatches = new ArrayList<>(), dtrHatches = new ArrayList<>();
-    /** On the dock of each anchor. */
+    /** In the order of the anchors. */
     private final List<List<MTEHatchInput>> coreHatches = List
         .of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 
@@ -244,15 +244,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         String[][] dock = StellarReactorShapes.DOCK;
         String[][] module = StellarReactorShapes.PLAIN_MODULE;
         for (int i = 0; i < DOCK_A.length; i++) {
-            if (i < ANCHORS.length) {
-                int anchor = i;
-                builder.addShape(PIECE_DOCK + i, StellarReactorShapes.replaceBlock(dock, 'f', (char) ('0' + i)));
-                builder.addElement(
-                    (char) ('0' + i),
-                    fluidHatch(r -> r.coreHatches.get(anchor), StellarKeelPlating, 4, false));
-            } else {
-                builder.addShape(PIECE_DOCK + i, StellarReactorShapes.replaceBlock(dock, 'f', 'K'));
-            }
+            builder.addShape(PIECE_DOCK + i, dock);
             builder.addShape(PIECE_MODULE + i, module);
             builder.addShape(PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(module, '_'));
             if (i < ANCHORS.length) {
@@ -291,8 +283,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                     .casingIndex(StellarFrameCasing.getTextureId())
                     .hint(1)
                     .buildAndChain(StellarFrameCasing.asElement()))
-            .addElement('c', fluidHatch(r -> r.coolantHatches, StellarFrameCasing, 2, true))
-            .addElement('d', fluidHatch(r -> r.dtrHatches, StellarFrameCasing, 3, true))
+            .addElement('c', fluidHatch(Bay.COOLANT, StellarVentCasing, 2))
+            .addElement('d', fluidHatch(Bay.DTR, StellarVentCasing, 3))
+            .addElement('w', fluidHatch(Bay.WHITE, WhiteDwarfVentCasing, 4))
+            .addElement('b', fluidHatch(Bay.BLACK, BlackDwarfVentCasing, 5))
+            .addElement('u', fluidHatch(Bay.UNIVERSIUM, UniversiumVentCasing, 6))
+            .addElement('s', fluidHatch(Bay.STRANGE, StrangeMatterVentCasing, 7))
             .addElement('-', isAir())
             .addElement(
                 '_',
@@ -303,23 +299,30 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .build();
     }
 
-    /** A casing or an input hatch for one fluid only. */
-    private static IStructureElement<MTEStellarReactor> fluidHatch(
-        Function<MTEStellarReactor, List<MTEHatchInput>> hatches, Casings casing, int hint, boolean allowME) {
+    /** A casing or an input hatch for one fluid only, which takes the look of what it feeds. */
+    private static IStructureElement<MTEStellarReactor> fluidHatch(Bay bay, Casings look, int hint) {
         return buildHatchAdder(MTEStellarReactor.class).hatchClass(MTEHatchInput.class)
             .adder((reactor, tileEntity, texture) -> {
                 if (tileEntity == null || !(tileEntity.getMetaTileEntity() instanceof MTEHatchInput hatch))
                     return false;
                 // An ME hatch offers the stock of the whole network, which would set the mix of the star
-                if (!allowME && hatch instanceof MTEHatchInputME) return false;
+                if (bay.isCore() && hatch instanceof MTEHatchInputME) return false;
                 hatch.updateTexture(texture);
                 hatch.updateCraftingIcon(reactor.getMachineCraftingIcon());
-                return hatches.apply(reactor)
+                return reactor.bayHatches(bay)
                     .add(hatch);
             })
-            .casingIndex(casing.getTextureId())
+            .casingIndex(look.getTextureId())
             .hint(hint)
-            .buildAndChain(casing.asElement());
+            .buildAndChain(StellarFrameCasing.asElement());
+    }
+
+    private List<MTEHatchInput> bayHatches(Bay bay) {
+        return switch (bay) {
+            case COOLANT -> coolantHatches;
+            case DTR -> dtrHatches;
+            default -> coreHatches.get(bay.core());
+        };
     }
 
     @Override
@@ -1015,12 +1018,47 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 Math.round(10 * getStarMass()) / 10F,
                 Math.round(temperature),
                 star.mixPercents(),
-                gauges).encode();
+                gauges,
+                readBays()).encode();
         }
         if (!Arrays.equals(data, hologramData)) {
             hologramData = data;
             StellarReadout.send(this, getBaseMetaTileEntity());
         }
+    }
+
+    /** In the order of {@link Bay}. */
+    private byte[] readBays() {
+        byte[] states = new byte[Bay.VALUES.length];
+        for (Bay bay : Bay.VALUES) states[bay.ordinal()] = (byte) readBay(bay).ordinal();
+        return states;
+    }
+
+    private Bay.State readBay(Bay bay) {
+        boolean needed = switch (bay) {
+            case COOLANT -> true;
+            case DTR -> hasAllAnchors();
+            default -> (anchors >> bay.core() & 1) != 0;
+        };
+        if (!needed) return Bay.State.UNUSED;
+        List<MTEHatchInput> hatches = bayHatches(bay);
+        if (hatches.isEmpty()) return Bay.State.NO_HATCH;
+        // A regulated flow leaves the hatch empty between two seconds
+        if (bay == Bay.COOLANT && getCoolantFlow() > 0 || bay == Bay.DTR && star.isLit() && star.dtr > 0)
+            return Bay.State.FED;
+        FluidStack[] accepted = switch (bay) {
+            // The next star needs its own coolant at once
+            case COOLANT -> star.isLit() ? new FluidStack[] { starCoolant() }
+                : new FluidStack[] { Materials.SpaceTime.getMolten(1), starCoolant() };
+            case DTR -> new FluidStack[] { Materials.DTR.getFluid(1) };
+            case STRANGE -> new FluidStack[] { strangeMatter() };
+            default -> new FluidStack[] { cores()[bay.core()] };
+        };
+        for (FluidStack fluid : accepted) if (drain(hatches, fluid, true) > 0) return Bay.State.FED;
+        for (MTEHatchInput hatch : validMTEList(hatches)) {
+            if (hatch.getFluidAmount() > 0) return Bay.State.WRONG_FLUID;
+        }
+        return Bay.State.EMPTY;
     }
 
     /** One for each {@link StellarReadout.Constant}, rounded so that they are only sent when they change. */
@@ -1143,11 +1181,37 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             x + 0.5 + offset.get0(),
             y + 0.5 + offset.get1(),
             z + 0.5 + offset.get2());
+        renderBays(x + 0.5, y + 0.5, z + 0.5);
+    }
+
+    /** Above each group of hatches, on both faces of the wall. */
+    @SideOnly(Side.CLIENT)
+    private void renderBays(double x, double y, double z) {
+        for (int face = -1; face <= 1; face += 2) {
+            for (Bay bay : Bay.VALUES) {
+                int side = Integer.signum(bay.a);
+                sign(bay, new Vec3Impl(bay.a, 0, bay.c), new Vec3Impl(side * face, 0, 0), x, y, z);
+            }
+            sign(null, new Vec3Impl(0, 0, -Bay.WALL), new Vec3Impl(0, 0, -face), x, y, z);
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    private void sign(Bay bay, Vec3Impl place, Vec3Impl normal, double x, double y, double z) {
+        Vec3Impl offset = getExtendedFacing().getWorldOffset(place);
+        Vec3Impl viewer = getExtendedFacing().getWorldOffset(normal);
+        RenderStellarDisplays.sign(
+            bay,
+            hologram,
+            (float) Math.toDegrees(Math.atan2(viewer.get0(), viewer.get2())),
+            x + offset.get0(),
+            y + offset.get1(),
+            z + offset.get2());
     }
 
     @Override
     public AxisAlignedBB getRenderBoundingBox(int x, int y, int z) {
-        return IMTERenderer.super.getRenderBoundingBox(x, y, z).expand(6, 7, 6);
+        return IMTERenderer.super.getRenderBoundingBox(x, y, z).expand(11, 7, 11);
     }
 
     // endregion
@@ -1578,33 +1642,24 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addSupportAny()
             .beginStructureBlock(145, 26, 145, false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
-        addCasing(tt, "3533-3663", StellarFrameCasing);
-        addCasing(tt, "2698-2722", StellarKeelPlating);
-        addCasing(tt, "2127", StellarHullPlating);
-        addCasing(tt, "1655", StellarLightPanel);
+        addCasing(tt, "3878-3951", StellarFrameCasing);
+        addCasing(tt, "2818", StellarKeelPlating);
+        addCasing(tt, "2131", StellarHullPlating);
+        addCasing(tt, "1751", StellarLightPanel);
         addCasing(tt, "817", ElectromagneticallyIsolatedCasing);
         addCasing(tt, "369", FineStructureConstantManipulator);
         addCasing(tt, "276", CondensateGuidanceCoil);
         addCasing(tt, "126", NanochipComplexGlass);
         addCasing(tt, "80", StellarVentCasing);
-        tt.addCasing("1349", new ItemStack(GregTechAPI.sBlockCasingsSE, 1, 1).getDisplayName(), false);
+        tt.addCasing("1421", new ItemStack(GregTechAPI.sBlockCasingsSE, 1, 1).getDisplayName(), false);
         String hatches = StatCollector.translateToLocal("tt.tooltip.stellar_reactor.hatches");
         tt.addInputHatch("1+", hatches, 1)
-            .addMiscHatch(
-                "0-6",
-                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.coolant_hatch"),
-                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.coolant_hatch.position"),
-                2)
-            .addMiscHatch(
-                "0-6",
-                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.dtr_hatch"),
-                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.dtr_hatch.position"),
-                3)
-            .addMiscHatch(
-                "0-24",
-                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.core_hatch"),
-                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.core_hatch.position"),
-                4)
+            .addMiscHatch("0-6", bayName(Bay.COOLANT), bayPlace(Bay.COOLANT), 2)
+            .addMiscHatch("0-6", bayName(Bay.DTR), bayPlace(Bay.DTR), 3)
+            .addMiscHatch("0-2", bayName(Bay.WHITE), bayPlace(Bay.WHITE), 4)
+            .addMiscHatch("0-2", bayName(Bay.BLACK), bayPlace(Bay.BLACK), 5)
+            .addMiscHatch("0-2", bayName(Bay.UNIVERSIUM), bayPlace(Bay.UNIVERSIUM), 6)
+            .addMiscHatch("0-2", bayName(Bay.STRANGE), bayPlace(Bay.STRANGE), 7)
             .addOutputHatch("1+", hatches, 1)
             .addInputBus("0+", hatches, 1)
             .addEnergyHatch("1+", hatches, 1)
@@ -1617,6 +1672,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 1)
             .toolTipFinisher();
         return tt;
+    }
+
+    private static String bayName(Bay bay) {
+        return StatCollector
+            .translateToLocalFormatted("tt.tooltip.stellar_reactor.bay", StatCollector.translateToLocal(bay.key()));
+    }
+
+    private static String bayPlace(Bay bay) {
+        return StatCollector.translateToLocal("tt.tooltip.stellar_reactor.bay." + (bay.isCore() ? "core" : "left"));
     }
 
     private static void addCasing(MultiblockTooltipBuilder tt, String count, Casings casing) {

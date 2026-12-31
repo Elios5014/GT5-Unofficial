@@ -15,9 +15,9 @@ A collapse loses the recipe and its inputs, but damages no block
 Each anchor adds {green:100 MK} to the maximum temperature, {green:400%} to the maximum speed and {red:50%} to the heating
 With all three, light the star from {white:Star Controls} in the GUI
 It exports up to {green:10^15 EU/t} to the wireless network, or powers the fusion for free
-It burns {white:48 L} of their molten materials every {white:10 s} at full load, each from the hatches of its own dock
+It burns {white:48 L} of their molten materials every {white:10 s} at full load, each from its own bay in the right wall
 The bonus to the speed of crafts grows with the {white:load}, from none at {white:0%} to all of it at {white:100%}
-The mix follows what the docks hold: {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
+The mix follows what the bays hold: {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
 Keep molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR)} near their moving targets, shown in the GUI
 Out of the safe window the star gets {red:unstable}: no recipe starts above {red:70%}
 At {red:100%} it is lost and cools down for {red:5 minutes}. Breaking the controller also loses it
