@@ -1,5 +1,6 @@
 package tectech.thing.metaTileEntity.multi.stellar;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
@@ -16,6 +17,7 @@ import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
+import static gregtech.api.enums.HatchElement.Maintenance;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF_GLOW;
@@ -27,21 +29,26 @@ import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.NOT_LANDI
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.google.common.collect.ImmutableMap;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -54,17 +61,22 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
+import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IHeatProducer;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.api.modularui2.GTGuiTheme;
+import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
@@ -80,6 +92,8 @@ import gregtech.api.util.ParallelHelper;
 import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.tileentities.machines.MTEHeatSensor;
+import mcp.mobius.waila.api.IWailaConfigHandler;
+import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.gui.MTEStellarReactorGui;
 
 /**
@@ -94,6 +108,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** Ticks without a recipe before the modules land and the core goes cold. */
     private static final int IDLE_TICKS = 600;
 
+    private static final String LANG_PREFIX = "tt.gui.stellar_reactor.";
     private static final String PIECE_DECK = "deck";
     private static final String PIECE_DOCK = "dock";
     private static final String PIECE_MODULE = "module";
@@ -172,7 +187,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addElement(
                 'I',
                 buildHatchAdder(MTEStellarReactor.class)
-                    .atLeast(InputHatch, InputBus, OutputHatch, Energy, ExoticEnergy, HeatSensor)
+                    .atLeast(InputHatch, InputBus, OutputHatch, Energy, ExoticEnergy, HeatSensor, Maintenance)
                     .casingIndex(StellarFrameCasing.getTextureId())
                     .hint(1)
                     .buildAndChain(StellarFrameCasing.asElement()))
@@ -517,6 +532,56 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     @Override
+    public GTGuiTheme getGuiTheme() {
+        return GTGuiThemes.TECTECH_STANDARD;
+    }
+
+    @Override
+    public String[] getInfoData() {
+        List<String> info = new ArrayList<>(Arrays.asList(super.getInfoData()));
+        info.add(infoLine("mass", getStarMass(), StellarTier.FUSION.maxMass));
+        info.add(infoLine("temperature", Math.round(temperature), StellarTier.FUSION.maxTemperature));
+        info.add(infoLine("coolant", coolantFlow));
+        info.add(infoLine("efficiency", Math.round(100 * getEfficiency())));
+        if (ventSeconds > 0) info.add(infoLine("vent", ventSeconds));
+        return info.toArray(new String[0]);
+    }
+
+    /** Translated by the client, unlike {@link #text}. */
+    private static String infoLine(String key, double... values) {
+        return IGregTechDeviceInformation.encode(LANG_PREFIX + key, format(values));
+    }
+
+    public static String text(String key, double... values) {
+        return StatCollector.translateToLocalFormatted(LANG_PREFIX + key, format(values));
+    }
+
+    private static Object[] format(double[] values) {
+        Object[] formatted = new Object[values.length];
+        for (int i = 0; i < values.length; i++) formatted[i] = formatNumber(values[i]);
+        return formatted;
+    }
+
+    @Override
+    public void getWailaNBTData(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+        int z) {
+        super.getWailaNBTData(player, tile, tag, world, x, y, z);
+        tag.setDouble("starTemperature", temperature);
+        tag.setInteger("ventSeconds", ventSeconds);
+    }
+
+    @Override
+    public void getExtraWailaBody(ItemStack itemStack, List<String> list, NBTTagCompound tag,
+        IWailaDataAccessor accessor, IWailaConfigHandler config) {
+        double temperature = tag.getDouble("starTemperature");
+        int ventSeconds = tag.getInteger("ventSeconds");
+        if (temperature > 0) {
+            list.add(text("temperature", Math.round(temperature), StellarTier.FUSION.maxTemperature));
+        }
+        if (ventSeconds > 0) list.add(EnumChatFormatting.RED + text("vent", ventSeconds));
+    }
+
+    @Override
     public void onBlockDestroyed() {
         super.onBlockDestroyed();
         if (getBaseMetaTileEntity().isServerSide()) restoreModules();
@@ -526,9 +591,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
         ItemStack tool) {
         animationDisabled = !animationDisabled;
-        GTUtility.sendChatTrans(
-            player,
-            animationDisabled ? "tt.chat.stellar_reactor.animation_off" : "tt.chat.stellar_reactor.animation_on");
+        GTUtility.sendChatTrans(player, "GT5U.machines.animations." + (animationDisabled ? "disabled" : "enabled"));
     }
 
     // endregion
@@ -731,15 +794,17 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.fusion_reactor"))
-            .addInfo(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.0"))
-            .addInfo(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.1"))
-            .addInfo(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.2"))
-            .addInfo(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.3"))
+            .addMarkdown(
+                new ResourceLocation(Mods.ModIDs.GREG_TECH, "stellar-reactor"),
+                ImmutableMap.of(
+                    "max_temperature",
+                    Math.round(StellarTier.FUSION.maxTemperature),
+                    "vent_efficiency",
+                    Math.round(100 * VENT_EFFICIENCY),
+                    "vent_seconds",
+                    VENT_SECONDS))
             .addStaticParallelInfo(MAX_PARALLEL)
-            .addStaticSpeedInfo(SPEED)
-            .addInfo(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.4"))
-            .addInfo(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.5"))
-            .addInfo(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.6"))
+            .addSupportAny()
             .beginStructureBlock(145, 26, 145, false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
         addCasing(tt, "3586-3663", StellarFrameCasing);
@@ -757,6 +822,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addOutputHatch("1+", hatches, 1)
             .addInputBus("0+", hatches, 1)
             .addEnergyHatch("1+", hatches, 1)
+            .addMiscHatch("0+", StatCollector.translateToLocal("GT5U.MBTT.HeatSensorHatch"), hatches, 1)
+            .addMiscHatch(
+                "0-1",
+                ItemList.Hatch_DroneDownLink.get(1)
+                    .getDisplayName(),
+                hatches,
+                1)
             .toolTipFinisher();
         return tt;
     }

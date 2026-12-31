@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.enums.Mods;
 import tectech.Reference;
 
 /** Invisible block in the middle of the reactor. It holds the tile that draws the star and the flying modules. */
@@ -32,6 +33,7 @@ public class BlockStellarReactorRender extends Block {
     public static void run() {
         INSTANCE = new BlockStellarReactorRender();
         GameRegistry.registerBlock(INSTANCE, "StellarReactorRenderBlock");
+        if (Mods.NotEnoughItems.isModLoaded()) codechicken.nei.api.API.hideItem(new ItemStack(INSTANCE));
         GameRegistry.registerTileEntity(TileEntityStellarReactor.class, Reference.MODID + ":StellarReactorRenderBlock");
     }
 

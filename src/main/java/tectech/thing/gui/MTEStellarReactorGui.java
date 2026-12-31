@@ -1,11 +1,10 @@
 package tectech.thing.gui;
 
-import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor.text;
 
 import java.util.function.Supplier;
 
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -48,11 +47,11 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
             () -> color(temperature.getDoubleValue())
                 + text("temperature", Math.round(temperature.getDoubleValue()), StellarTier.FUSION.maxTemperature));
         addLine(terminal, temperature, () -> text("coolant", flow.getIntValue()));
-        addLine(terminal, temperature, () -> text("efficiency", Math.round(100 * efficiency.getDoubleValue())));
-        terminal.child(
-            IKey.dynamic(() -> EnumChatFormatting.RED + text("vent", vent.getIntValue()))
-                .asWidget()
-                .setEnabledIf(ignored -> vent.getIntValue() > 0));
+        addLine(
+            terminal,
+            temperature,
+            () -> vent.getIntValue() > 0 ? EnumChatFormatting.RED + text("vent", vent.getIntValue())
+                : text("efficiency", Math.round(100 * efficiency.getDoubleValue())));
         return terminal;
     }
 
@@ -68,12 +67,6 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
     private static EnumChatFormatting color(double temperature) {
         double heat = temperature / StellarTier.FUSION.maxTemperature;
         return heat > 0.9 ? EnumChatFormatting.RED : heat > 0.75 ? EnumChatFormatting.YELLOW : EnumChatFormatting.WHITE;
-    }
-
-    private static String text(String key, double... values) {
-        Object[] formatted = new Object[values.length];
-        for (int i = 0; i < values.length; i++) formatted[i] = formatNumber(values[i]);
-        return StatCollector.translateToLocalFormatted("tt.gui.stellar_reactor." + key, formatted);
     }
 
     @Override
