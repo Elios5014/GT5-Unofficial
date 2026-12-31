@@ -207,7 +207,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 | Recipe **(P)** | Amount | Needed for the Stargate |
 | --- | --- | --- |
 | Collapse Anchor | 100,000 L each, 400,000 L for four | Yes |
-| Exquisite Amalgatite, last step of the gem chain | 600,000 L shared over the gems one Stargate needs | To check in NewHorizonsCoreMod |
+| Flawless Amalgatite, in the Large Chemical Reactor | 10 L per gem, so 30 L per Exquisite gem and 593,280 L for the 19,776 of one Stargate. The last step cannot take it: the autoclave has a single fluid input | Yes, 309 chevrons of 64 Exquisite gems |
 | Wireless UXV laser target | 25,000 L each | No |
 
 - **Rate (P):** 2 L/t at full load, so a million liters takes 6 h 57 min and gives up about 10^22 EU. At half load the rate is 8 times lower. 1 L of molten Strange Matter gives 10 L.
