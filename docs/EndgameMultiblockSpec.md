@@ -231,7 +231,7 @@ Use GTNH's existing tools instead of custom systems.
 - Core feed amounts, coolant and DTR amounts, and the Strange Matter to condensate ratio.
 - The exact cost of the Condensation Core, and the Perfected component for the Tier II upgrade.
 - The exact Tier I and Tier 1.5 unlocks. Tier I must come before the EoH outputs it is upgraded with.
-- Other uses for Collapse Anchors, besides the Universal Collapser.
+- The exact place of Collapse Anchors in progression. They are a new item that exists only in this spec. The Universal Collapser is the first candidate use, and others are possible.
 - Whether the Universal Collapser is then reached too late. It gives the Exo-Foundry 4x speed, and condensate now comes after mass-produced Astral Array Fabricators.
 - How strongly several stars disturb each other, and the size of each target change.
 - The real Universal Collapser craft.
