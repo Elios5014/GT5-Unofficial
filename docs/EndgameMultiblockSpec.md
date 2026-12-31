@@ -198,7 +198,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 - The Strange Matter core has priority. Only extra feed becomes condensate.
 - Condensate follows the load in the same way as power, so each liter costs a fixed amount of lost EU **(P)**.
 - It needs a Condensation Core in the controller slot. It is never consumed, so it is paid once. This unlock falls **after the player mass-produces Astral Array Fabricators and before they craft the Stargate**.
-- To place it there, the upgrade permanently uses 48 Astral Array Fabricators and 64 UXV Field Generators **(P)**. Field Generators alone come too early. This is a single cost, never repeated per cycle or per liter.
+- To place it there, the upgrade permanently uses 24 Astral Array Fabricators (decided) and 64 UXV Field Generators **(P)**. Field Generators alone come too early. This is a single cost, never repeated per cycle or per liter.
 - Neither the upgrade, the Astral Array Fabricator nor the Collapse Anchor may need a Universal Collapser or a Stargate part. The upgrade must not need Horizon Condensate either. The Stargate recipes are not in this repository, so check the window in the full pack.
 - Without room in the output hatches, nothing is made or lost, and nothing is exported either.
 

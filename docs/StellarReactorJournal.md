@@ -14,7 +14,7 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 - Essayé en jeu : 210 L d'Horizon pour 21 L de Strange Matter, export nul, hatch pleine, une Amalgatite Exquisite fabriquée, recette du Collapse Anchor lancée. Pas essayé : la fabrication du Condensation Core, et le blocage des crafts pendant la production.
 
 **À valider**
-- Condensation Core, au BEC en 1 h (UXV) : 48 Astral Array Fabricators, 64 Field Generators UXV, 32 Strange Matter Vent Casings, 64 Perfected Electrogravitic Valves, 16 Field Manipulators de rang 4 ; 9 216 L de condensat de Strange Matter, de MHDCSM et d'Eternity, 64 000 L de Boundless Cosmic Solder. Il n'est pas consommé.
+- Condensation Core, au BEC en 1 h (UXV) : 24 Astral Array Fabricators (**fixé par R**), 64 Field Generators UXV, 32 Strange Matter Vent Casings, 64 Perfected Electrogravitic Valves, 16 Field Manipulators de rang 4 ; 9 216 L de condensat de Strange Matter, de MHDCSM et d'Eternity, 64 000 L de Boundless Cosmic Solder. Il n'est pas consommé.
 - Débit : 2 L/t à pleine charge, comme l'export. 1 L de Strange Matter donne 10 L d'Horizon.
 - Générateur du BEC : 100 L d'Horizon en 180 s à 4x UXV, comme la Strange Matter.
 - Le Collapse Anchor n'a pas encore d'usage dans GT5 : la recette de l'Universal Collapser est dans NewHorizonsCoreMod.

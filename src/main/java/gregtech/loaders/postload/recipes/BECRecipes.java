@@ -674,7 +674,7 @@ public class BECRecipes implements Runnable {
         // Condensation Core
         addBec(
             CustomItemList.CondensationCore.get(1),
-            new ItemStack[] { CustomItemList.astralArrayFabricator.get(48), ItemList.Field_Generator_UXV.get(64),
+            new ItemStack[] { CustomItemList.astralArrayFabricator.get(24), ItemList.Field_Generator_UXV.get(64),
                 ItemList.StrangeMatterVentCasing.get(32), ItemList.MetaMaterial_ElectrograviticValve3.get(64),
                 ItemList.MetaMaterial_FieldManipulator4.get(16) },
             nanites(9, 8, 6, 7, 7),
