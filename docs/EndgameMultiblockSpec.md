@@ -208,9 +208,12 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 
 | Recipe **(P)** | Amount | Needed for the Stargate |
 | --- | --- | --- |
-| Stargate Chevron, in the BEC Assembler (NewHorizonsCoreMod) | 3,000 L each, 936,000 L for the 312 of one Stargate with its controller (309 without) | Yes. A BEC recipe holds 4 condensates and this one is full, so it replaces the 256,000 L of Boundless Cosmic Solder |
+| Exquisite Amalgatite, in the BEC Mixer (R's idea) | 50 L each, 998,400 L for the 19,968 of one Stargate with its controller | Yes, 312 chevrons of 64 gems |
 
-- **Rate (P):** 2 L/t at full load, so 936,000 L take 6 h 30 min and give up about 9 x 10^21 EU. At half load the rate is 8 times lower. 1 L of molten Strange Matter gives 10 L.
+- **Recipe (P), for 1 gem:** 3 Flawless Amalgatite, 64 each of Chipped Olenite, Salt, Diamond and Vanadio-Oxy-Dravite, a MagMatter nanite that is not consumed, 50 L of Horizon Condensate and 64 ingots of Chromatic Glass condensate. 100 seconds at MAX, as today. The Chromatic Glass condensate replaces the 1,000,000 L of plasma.
+- The mixer runs 256 at a time, so one Stargate takes 78 batches, or 2 h 10 min.
+- The mixer's recipe map needs 6 item inputs instead of 4. The Autoclave recipe is removed, or it would bypass the gate. Amalgatite has no automatic gem recipe. The Stargate Chevron recipe does not change.
+- **Rate (P):** 2 L/t at full load, so 998,400 L take 6 h 56 min and give up about 10^22 EU. At half load the rate is 8 times lower. 1 L of molten Strange Matter gives 10 L.
 - **Never in:** MagMatter nanites, UXV components, Eye of Harmony or Forge of the Gods parts. The Astral Array Fabricator needs a MagMatter nanite in the BEC, so gating that nanite would lock the player out of the condensate.
 
 ## Crafting Modules
