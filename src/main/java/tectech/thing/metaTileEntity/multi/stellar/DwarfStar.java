@@ -1,0 +1,301 @@
+package tectech.thing.metaTileEntity.multi.stellar;
+
+import java.util.Arrays;
+
+import net.minecraft.nbt.NBTTagCompound;
+
+/**
+ * The state of a lit star, updated once per second: a dwarf star of Tier 1.5, or the full star of Tier II. The reactor
+ * moves the fluids and the mass.
+ */
+public final class DwarfStar {
+
+    /** In mB of all three molten anchor materials, for one cycle. A full star runs a cycle in 10 seconds. */
+    static final int CYCLE_MB = 48;
+    /** Strange Matter of a cycle of the full star, in mB. It is not a part of the mix. */
+    static final int STRANGE_MB = 16;
+    /** Indexes of the mix. */
+    public static final int WHITE = 0, BLACK = 1, UNIVERSIUM = 2;
+    private static final double MIN_SHARE = 0.2, MAX_SHARE = 0.6;
+    /** Part of the star that each cycle renews. */
+    private static final double RENEWAL = 0.05;
+    private static final int CYCLE_SECONDS = 10;
+    /** Per second. A heavy star reacts slowly, so that switched supplies can hold its smaller window. */
+    private static final double FLOW_SMOOTHING = 0.2, HEAVY_FLOW_SMOOTHING = 0.06;
+    /** Times the target. The star swallows far more than it needs, so that no excess waits in the hatches. */
+    static final double MAX_INTAKE = 20;
+    /** The alarm of the control room starts this long before the loss, at the current pace. */
+    private static final int ALARM_SECONDS = 120;
+    /** Before a lost star can be lit again. */
+    static final int COOLDOWN_SECONDS = 300;
+
+    public enum State {
+        OUT,
+        LIT,
+        /** A core is missing: it stays at its lowest mass and produces nothing. */
+        HOLDING,
+        /** It goes back to its lowest mass, and out once it is stable. */
+        STOPPING
+    }
+
+    public State state = State.OUT;
+    private StellarTier tier = StellarTier.DWARF;
+    public int cooldown;
+    /** A percentage, set by the player. */
+    private int load = 50;
+    /** Shares of the three cores in the star, see {@link #WHITE}. */
+    public final double[] mix = { 1D / 3, 1D / 3, 1D / 3 };
+    /** What the star really has. They follow the mix and jobs slowly, so that automation can react. */
+    public double heat, density, use, fusion, coolant, dtr;
+    public double coolantTarget, dtrTarget, instability;
+    private double cycle;
+
+    /** Of the star that burns, or of the last one. */
+    public StellarTier tier() {
+        return tier;
+    }
+
+    public boolean isLit() {
+        return state != State.OUT;
+    }
+
+    /** False when it is out, or on its way. */
+    public boolean isKeptOn() {
+        return state == State.LIT || state == State.HOLDING;
+    }
+
+    boolean produces() {
+        return state == State.LIT;
+    }
+
+    /** It starts on its targets, which leaves a few seconds for the flows to arrive. */
+    void ignite(StellarTier tier) {
+        this.tier = tier;
+        state = State.LIT;
+        heat = density = use = fusion = instability = cycle = 0;
+        Arrays.fill(mix, 1D / 3);
+        coolant = coolantTarget = tier.coolantTarget(1, 0, 0, 0, 0, 0);
+        dtr = dtrTarget = tier.dtrTarget(1, 0, 0, 0, 0);
+    }
+
+    public int getLoad() {
+        return load;
+    }
+
+    public void setLoad(int percent) {
+        load = clamp(percent);
+    }
+
+    private static int clamp(int percent) {
+        return Math.max(0, Math.min(100, percent));
+    }
+
+    /** 0 up to {@code from}, 1 from {@code to}, and linear in between. */
+    private static double ramp(double value, double from, double to) {
+        return Math.max(0, Math.min(1, (value - from) / (to - from)));
+    }
+
+    /** The mix that the hatches offer. A steady excess keeps its proportions there. Each core gets 20% to 60%. */
+    static double[] offeredMix(int[] held) {
+        double[] shares = new double[held.length];
+        double total = 0;
+        for (int i = 0; i < held.length; i++) total += shares[i] = held[i];
+        for (int i = 0; i < held.length; i++) shares[i] /= total;
+        // Move all shares by the same amount until the clamped ones add up to 1
+        double low = -1, high = 1;
+        for (int step = 0; step < 50; step++) {
+            double shift = (low + high) / 2, sum = 0;
+            for (double share : shares) sum += Math.max(MIN_SHARE, Math.min(MAX_SHARE, share + shift));
+            if (sum > 1) high = shift;
+            else low = shift;
+        }
+        for (int i = 0; i < held.length; i++) {
+            shares[i] = Math.max(MIN_SHARE, Math.min(MAX_SHARE, shares[i] + low));
+        }
+        return shares;
+    }
+
+    /** What one cycle drains from each core, in mB, or null when the hatches cannot pay it. */
+    static int[] cycleParts(int[] held) {
+        long total = 0;
+        for (int amount : held) total += amount;
+        if (total < CYCLE_MB) return null;
+        double[] shares = offeredMix(held);
+        int white = (int) Math.round(CYCLE_MB * shares[WHITE]);
+        int black = (int) Math.round(CYCLE_MB * (shares[WHITE] + shares[BLACK])) - white;
+        int[] parts = { white, black, CYCLE_MB - white - black };
+        for (int i = 0; i < parts.length; i++) {
+            if (held[i] < parts[i]) return null;
+        }
+        return parts;
+    }
+
+    /** The White Dwarf share that suits a recipe, from 25% at 40 million EU of startup to 55% at 6 billion EU. */
+    public static double idealWhiteShare(long startupEU) {
+        return 0.25 + 0.3 * ramp(Math.log(Math.max(1, startupEU)), Math.log(4e7), Math.log(6e9));
+    }
+
+    /** The best bonus of the tier on the ideal share, down to 1x at 20 points from it. */
+    static double mixBonus(StellarTier tier, double share, double idealShare) {
+        double distance = Math.abs(share - idealShare);
+        return Math.max(1, Math.pow(tier.maxBonus, 1 - distance / 0.2));
+    }
+
+    /** Universium widens the safe window. */
+    static double safeWindow(StellarTier tier, double universiumShare) {
+        return tier.safeWindow(ramp(universiumShare, MIN_SHARE, MAX_SHARE), 0);
+    }
+
+    byte[] mixPercents() {
+        byte[] percents = new byte[mix.length];
+        for (int i = 0; i < mix.length; i++) percents[i] = (byte) Math.round(100 * mix[i]);
+        return percents;
+    }
+
+    void goOut(boolean lost) {
+        state = State.OUT;
+        instability = coolant = coolantTarget = dtr = dtrTarget = 0;
+        if (lost) cooldown = tier == StellarTier.STAR ? 3 * COOLDOWN_SECONDS : COOLDOWN_SECONDS;
+    }
+
+    /** A star that waited for its cores still waits for them when it goes on. */
+    void setStopping(boolean stopping) {
+        state = stopping ? State.STOPPING : cycle >= 1 ? State.HOLDING : State.LIT;
+    }
+
+    double targetMass() {
+        return state == State.LIT ? Math.max(1, tier.maxMass * load / 100) : 1;
+    }
+
+    /** True when the star needs a new core from each anchor. */
+    boolean advanceCycle(double mass) {
+        cycle += mass / tier.maxMass / CYCLE_SECONDS;
+        return cycle >= 1;
+    }
+
+    /** @param burned the mix of the cores that the star just took, or null when it got none */
+    void feed(double[] burned) {
+        if (burned != null) {
+            cycle = 0;
+            for (int i = 0; i < mix.length; i++) mix[i] += RENEWAL * (burned[i] - mix[i]);
+        }
+        if (state != State.STOPPING) state = burned != null ? State.LIT : State.HOLDING;
+    }
+
+    /**
+     * One second.
+     *
+     * @param fusionUse   how much of their maximum the fusion recipes use
+     * @param coolantFlow in mB/t, like {@code dtrFlow}
+     */
+    void update(long seed, long time, double mass, double fusionUse, double coolantFlow, double dtrFlow) {
+        heat = approach(heat, produces() ? ramp(mix[WHITE], MIN_SHARE, MAX_SHARE) : 0, 0.02);
+        density = approach(density, produces() ? ramp(mix[BLACK], MIN_SHARE, MAX_SHARE) : 0, 0.02);
+        use = approach(use, produces() ? 1 : 0, 0.05);
+        fusion = approach(fusion, fusionUse, 0.05);
+        // An average over a few seconds, for supplies that turn on and off
+        double smoothing = tier == StellarTier.STAR ? HEAVY_FLOW_SMOOTHING : FLOW_SMOOTHING;
+        coolant += (Math.min(coolantFlow, 2 * coolantTarget) - coolant) * smoothing;
+        dtr += (Math.min(dtrFlow, 2 * dtrTarget) - dtr) * smoothing;
+        coolantTarget = tier.coolantTarget(mass, use, fusion, heat, density, StellarTier.drift(seed, time, heat));
+        dtrTarget = tier.dtrTarget(mass, use, heat, density, StellarTier.drift(~seed, time, heat));
+        for (int tick = 0; tick < 20; tick++) {
+            instability = StellarTier.nextInstability(instability, coolant, coolantTarget, dtr, dtrTarget, window());
+        }
+    }
+
+    private static double approach(double value, double target, double step) {
+        return value < target ? Math.min(target, value + step) : Math.max(target, value - step);
+    }
+
+    public double window() {
+        return safeWindow(tier, mix[UNIVERSIUM]);
+    }
+
+    private double flowError() {
+        return StellarTier.flowError(coolant, coolantTarget, dtr, dtrTarget);
+    }
+
+    /** From 120% with both flows on their targets to 70% at the edge of the safe window. */
+    private double flowYield() {
+        return 0.7 + 0.5 * Math.max(0, 1 - flowError() / window());
+    }
+
+    /** Black Dwarf lifts the best yield from 70% to 120%. It never goes under 70%. */
+    double efficiency() {
+        double best = 0.7 + 0.5 * ramp(mix[BLACK], MIN_SHARE, 0.5);
+        return Math.max(0.7, flowYield() * best / 1.2);
+    }
+
+    /** EU/t that a star of this mass exports. Black Dwarf raises it from 60% to 100%. */
+    double export(double mass) {
+        double density = 0.6 + 0.4 * ramp(mix[BLACK], MIN_SHARE, 0.5);
+        return Math.min(tier.output(tier.maxMass), tier.output(mass) * Math.min(1, flowYield()) * density);
+    }
+
+    /** An unstable star slows down to a quarter of its speed. */
+    double speedBonus(long startupEU, double mass) {
+        return bonus(mix[WHITE], idealWhiteShare(startupEU), mass);
+    }
+
+    /** Only the heaviest star gives the whole bonus, and the lightest one none. */
+    private double bonus(double share, double idealShare, double mass) {
+        double bonus = flowError() > window() ? 1
+            : Math.pow(mixBonus(tier, share, idealShare), ramp(mass, 1, tier.maxMass));
+        return bonus * (1 - 0.75 * instability);
+    }
+
+    /** Before the star is lost with its current flows, or 0 while its instability does not rise. */
+    int secondsLeft() {
+        int seconds = secondsToLoss();
+        return seconds <= ALARM_SECONDS ? seconds : 0;
+    }
+
+    private int secondsToLoss() {
+        double excess = flowError() - window();
+        if (!isLit() || excess <= 1e-9 || instability == 0) return 0;
+        double ticks = (1 - instability) * StellarTier.COLLAPSE_TICKS / Math.min(1, excess / 0.3);
+        return Math.max(1, (int) Math.ceil(ticks / 20));
+    }
+
+    NBTTagCompound save() {
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setInteger("state", state.ordinal());
+        tag.setBoolean("full", tier == StellarTier.STAR);
+        tag.setInteger("cooldown", cooldown);
+        tag.setInteger("load", load);
+        for (int i = 0; i < mix.length; i++) tag.setDouble("mix" + i, mix[i]);
+        tag.setDouble("heat", heat);
+        tag.setDouble("density", density);
+        tag.setDouble("use", use);
+        tag.setDouble("fusion", fusion);
+        tag.setDouble("coolant", coolant);
+        tag.setDouble("dtr", dtr);
+        tag.setDouble("coolantTarget", coolantTarget);
+        tag.setDouble("dtrTarget", dtrTarget);
+        tag.setDouble("instability", instability);
+        tag.setDouble("cycle", cycle);
+        return tag;
+    }
+
+    void load(NBTTagCompound tag) {
+        if (tag.hasNoTags()) return;
+        state = State.values()[tag.getInteger("state")];
+        tier = tag.getBoolean("full") ? StellarTier.STAR : StellarTier.DWARF;
+        cooldown = tag.getInteger("cooldown");
+        load = tag.getInteger("load");
+        if (tag.hasKey("mix0")) {
+            for (int i = 0; i < mix.length; i++) mix[i] = tag.getDouble("mix" + i);
+        }
+        heat = tag.getDouble("heat");
+        density = tag.getDouble("density");
+        use = tag.getDouble("use");
+        fusion = tag.getDouble("fusion");
+        coolant = tag.getDouble("coolant");
+        dtr = tag.getDouble("dtr");
+        coolantTarget = tag.getDouble("coolantTarget");
+        dtrTarget = tag.getDouble("dtrTarget");
+        instability = tag.getDouble("instability");
+        cycle = tag.getDouble("cycle");
+    }
+}

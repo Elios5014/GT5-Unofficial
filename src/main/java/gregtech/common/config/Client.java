@@ -304,6 +304,11 @@ public class Client {
         @Config.DefaultBoolean(true)
         @Config.Name("Universium Rendering")
         public boolean renderUniversiumFancy;
+
+        @Config.Comment("Enables or disables the bent spacetime grid around the Stellar Confinement Reactor. Accessibility and performance option.")
+        @Config.DefaultBoolean(true)
+        @Config.Name("Stellar Reactor Grid Rendering")
+        public boolean renderStellarReactorGrid;
     }
 
     @Config.LangKey("GT5U.gui.config.client.waila")

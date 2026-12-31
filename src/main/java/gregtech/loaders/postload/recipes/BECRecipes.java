@@ -660,6 +660,20 @@ public class BECRecipes implements Runnable {
             .eut(TierEU.RECIPE_UXV)
             .addTo(TecTechRecipeMaps.condensateMixingRecipes);
 
+        // Stellar Confinement Reactor
+        addBec(
+            CustomItemList.Machine_Multi_StellarReactor.get(1),
+            new ItemStack[] { ItemRefer.Compact_Fusion_MK5.get(4), CustomItemList.Machine_Multi_BECGenerator.get(1),
+                ItemList.StellarFrameCasing.get(64), ItemList.FineStructureConstantManipulator.get(16),
+                ItemList.Field_Generator_UMV.get(4), GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 8),
+                ItemList.MetaMaterial_FieldManipulator1.get(16), ItemList.MetaMaterial_ResonanceChamber1.get(16),
+                ItemList.MetaMaterial_SensorArray1.get(16) },
+            nanites(2, 2, 1, 2, 4, 3, 3, 3, 3),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(1024 * INGOTS),
+                CondensateType.Infinity.getEntangled(256 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(256 * INGOTS) },
+            3600 * SECONDS,
+            TierEU.RECIPE_UMV);
     }
 
     private void addEyeOfHarmonyRecipes() {

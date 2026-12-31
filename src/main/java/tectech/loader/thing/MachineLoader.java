@@ -111,6 +111,7 @@ import static gregtech.api.enums.MetaTileEntityIDs.OpticalSlaveConnector;
 import static gregtech.api.enums.MetaTileEntityIDs.Ownerdetector;
 import static gregtech.api.enums.MetaTileEntityIDs.QuantumComputer;
 import static gregtech.api.enums.MetaTileEntityIDs.Researchstation;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarReactor;
 import static gregtech.api.enums.MetaTileEntityIDs.TeslaTower;
 import static gregtech.api.enums.MetaTileEntityIDs.TestFactoryHatch;
 import static gregtech.api.enums.MetaTileEntityIDs.TestFactoryPipe;
@@ -317,6 +318,7 @@ import static tectech.thing.CustomItemList.Machine_Multi_PlasmaModule;
 import static tectech.thing.CustomItemList.Machine_Multi_QuarkGluonPlasmaModule;
 import static tectech.thing.CustomItemList.Machine_Multi_Research;
 import static tectech.thing.CustomItemList.Machine_Multi_SmeltingModule;
+import static tectech.thing.CustomItemList.Machine_Multi_StellarReactor;
 import static tectech.thing.CustomItemList.Machine_Multi_Switch;
 import static tectech.thing.CustomItemList.Machine_Multi_Switch_Adv;
 import static tectech.thing.CustomItemList.Machine_Multi_TeslaCoil;
@@ -625,6 +627,7 @@ import tectech.thing.metaTileEntity.multi.godforge.MTEForgeOfGods;
 import tectech.thing.metaTileEntity.multi.godforge.MTEMoltenModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTEPlasmaModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTESmeltingModule;
+import tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor;
 import tectech.thing.metaTileEntity.pipe.MTEPipeBEC;
 import tectech.thing.metaTileEntity.pipe.MTEPipeBECBlock;
 import tectech.thing.metaTileEntity.pipe.MTEPipeBlockData;
@@ -1346,6 +1349,10 @@ public class MachineLoader implements Runnable {
             .set(new MTEEnergyInfuser(EnergyInfuser.ID, "multimachine.em.infuser", "Energy Infuser").getStackForm(1));
         Machine_Multi_EyeOfHarmony.set(
             new MTEEyeOfHarmony(EyeofHarmony.ID, "multimachine.em.eye_of_harmony", "Eye of Harmony").getStackForm(1L));
+
+        Machine_Multi_StellarReactor.set(
+            new MTEStellarReactor(StellarReactor.ID, "multimachine.stellar_reactor", "Stellar Confinement Reactor")
+                .getStackForm(1L));
 
         Machine_Multi_ForgeOfGods.set(
             new MTEForgeOfGods(ForgeoftheGods.ID, "multimachine.em.forge_of_gods", "Forge of the Gods")
