@@ -40,6 +40,7 @@ import static tectech.thing.metaTileEntity.multi.stellar.StellarReactorShapes.AN
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -52,6 +53,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
@@ -62,6 +64,7 @@ import net.minecraftforge.fluids.FluidStack;
 import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.io.ByteArrayDataInput;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -80,6 +83,7 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
@@ -102,6 +106,7 @@ import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
+import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
@@ -109,7 +114,9 @@ import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gregtech.common.blocks.BlockCasingsStellar;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.render.IMTERenderer;
 import gregtech.common.tileentities.machines.MTEHeatSensor;
+import io.netty.buffer.ByteBuf;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.CustomItemList;
@@ -120,7 +127,7 @@ import tectech.thing.gui.MTEStellarReactorGui;
  * them while the reactor works: their blocks are removed, and {@link TileEntityStellarReactor} draws them instead.
  */
 public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellarReactor>
-    implements ISurvivalConstructable, ICasingTextureProvider, IHeatProducer {
+    implements ISurvivalConstructable, ICasingTextureProvider, IHeatProducer, IMTERenderer {
 
     private static final int MAX_PARALLEL = 4096;
     private static final float SPEED = 4F;
@@ -190,6 +197,14 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private final DwarfStar star = new DwarfStar();
 
+    /** The control room, from the controller: the hologram floats above the heads, halfway to the front wall. */
+    private static final int HOLOGRAM_B = -3, HOLOGRAM_C = -3;
+    private final List<MTEStellarScreen> screens = new ArrayList<>();
+    /** Last sent by the server. Empty while the structure is not formed. */
+    private byte[] hologramData = StellarReadout.NOTHING;
+    /** On the client. */
+    private StellarReadout.Hologram hologram;
+
     private double massFrom, massTarget;
     private long massTick;
 
@@ -252,7 +267,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addElement(
                 'I',
                 buildHatchAdder(MTEStellarReactor.class)
-                    .atLeast(InputHatch, InputBus, OutputHatch, Energy, ExoticEnergy, HeatSensor, Maintenance)
+                    .atLeast(
+                        InputHatch,
+                        InputBus,
+                        OutputHatch,
+                        Energy,
+                        ExoticEnergy,
+                        HeatSensor,
+                        ScreenElement.Screen,
+                        Maintenance)
                     .casingIndex(StellarFrameCasing.getTextureId())
                     .hint(1)
                     .buildAndChain(StellarFrameCasing.asElement()))
@@ -568,6 +591,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 updateMass(working);
                 updateTemperature(working);
             }
+            updateDisplays();
         }
 
         if (!flying) {
@@ -803,6 +827,142 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
     }
 
+    // region displays
+
+    /** The control room shows the star, and never controls it. */
+    private void updateDisplays() {
+        byte[] data = StellarReadout.NOTHING;
+        if (mMachine) {
+            boolean dwarf = star.isLit();
+            StellarReadout.Gauge[] gauges = readGauges();
+            for (MTEStellarScreen screen : screens) {
+                if (screen.isValid()) screen.show(dwarf, gauges);
+            }
+            data = new StellarReadout.Hologram(
+                dwarf,
+                dwarf ? star.secondsLeft() : getCollapseSeconds(),
+                Math.round(10 * getStarMass()) / 10F,
+                Math.round(temperature),
+                gauges).encode();
+        }
+        if (!Arrays.equals(data, hologramData)) {
+            hologramData = data;
+            StellarReadout.send(this, getBaseMetaTileEntity());
+        }
+    }
+
+    /** One for each {@link StellarReadout.Constant}, rounded so that they are only sent when they change. */
+    private StellarReadout.Gauge[] readGauges() {
+        boolean dwarf = star.isLit();
+        float max = (float) getMaxTemperature();
+        float none = Float.NaN;
+        StellarReadout.Gauge[] gauges = new StellarReadout.Gauge[StellarReadout.Constant.VALUES.length];
+        Arrays.fill(gauges, StellarReadout.Gauge.NONE);
+        gauges[StellarReadout.Constant.TEMPERATURE.ordinal()] = new StellarReadout.Gauge(
+            Math.round(temperature),
+            none,
+            none,
+            dwarf ? none : (float) (StellarTier.OVERHEATING * max),
+            max);
+        gauges[StellarReadout.Constant.COOLANT.ordinal()] = dwarf ? flowGauge(star.coolant, star.coolantTarget)
+            : new StellarReadout.Gauge(Math.round(coolantFlow), none, none, none, MAX_COOLANT_FLOW);
+        if (dwarf) {
+            gauges[StellarReadout.Constant.DTR.ordinal()] = flowGauge(star.dtr, star.dtrTarget);
+            gauges[StellarReadout.Constant.INSTABILITY.ordinal()] = new StellarReadout.Gauge(
+                Math.round(100 * star.instability),
+                0,
+                0,
+                Math.round(100 * StellarTier.CRITICAL_INSTABILITY),
+                100);
+        } else {
+            // A dwarf star is always full
+            gauges[StellarReadout.Constant.ENERGY.ordinal()] = new StellarReadout.Gauge(
+                (float) (Math.round(storedEnergy / 1e9) * 1e9),
+                none,
+                none,
+                none,
+                (float) StellarTier.ENERGY_CAPACITY);
+        }
+        gauges[StellarReadout.Constant.YIELD
+            .ordinal()] = new StellarReadout.Gauge(Math.round(100 * getEfficiency()), none, none, none, 120);
+        return gauges;
+    }
+
+    private StellarReadout.Gauge flowGauge(double flow, double target) {
+        double window = star.window() * target;
+        return new StellarReadout.Gauge(
+            Math.round(flow),
+            Math.round(target),
+            Math.round(target - window),
+            Math.round(target + window),
+            Math.round(2 * target));
+    }
+
+    private boolean addScreen(IGregTechTileEntity tileEntity, int casingIndex) {
+        if (tileEntity == null || !(tileEntity.getMetaTileEntity() instanceof MTEStellarScreen screen)) return false;
+        screen.updateTexture(casingIndex);
+        return screens.add(screen);
+    }
+
+    private enum ScreenElement implements IHatchElement<MTEStellarReactor> {
+
+        Screen;
+
+        @Override
+        public List<? extends Class<? extends IMetaTileEntity>> mteClasses() {
+            return Collections.singletonList(MTEStellarScreen.class);
+        }
+
+        @Override
+        public IGTHatchAdder<? super MTEStellarReactor> adder() {
+            return MTEStellarReactor::addScreen;
+        }
+
+        @Override
+        public long count(MTEStellarReactor reactor) {
+            return reactor.screens.size();
+        }
+    }
+
+    @Override
+    public void writeToStream(ByteBuf buffer) {
+        super.writeToStream(buffer);
+        StellarReadout.write(buffer, hologramData);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void readFromStream(ByteBuf buffer) {
+        super.readFromStream(buffer);
+        hologram = StellarReadout.Hologram.decode(StellarReadout.read(buffer));
+    }
+
+    @Override
+    public void encodeRenderData(ByteBuf buffer) {
+        StellarReadout.write(buffer, hologramData);
+    }
+
+    @Override
+    public void decodeRenderData(ByteArrayDataInput buffer) {
+        hologram = StellarReadout.Hologram.decode(StellarReadout.read(buffer));
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void renderTESR(double x, double y, double z, float timeSinceLastTick) {
+        if (hologram == null) return;
+        Vec3Impl offset = getExtendedFacing().getWorldOffset(new Vec3Impl(0, HOLOGRAM_B, HOLOGRAM_C));
+        RenderStellarDisplays
+            .hologram(hologram, x + 0.5 + offset.get0(), y + 0.5 + offset.get1(), z + 0.5 + offset.get2());
+    }
+
+    @Override
+    public AxisAlignedBB getRenderBoundingBox(int x, int y, int z) {
+        return IMTERenderer.super.getRenderBoundingBox(x, y, z).expand(6, 7, 6);
+    }
+
+    // endregion
+
     public double getCoolantFlow() {
         return star.isLit() ? star.coolant : coolantFlow;
     }
@@ -853,6 +1013,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public void clearHatches() {
         super.clearHatches();
         heatSensors.clear();
+        screens.clear();
         coolantHatches.clear();
         dtrHatches.clear();
         coreHatches.forEach(List::clear);
@@ -1239,6 +1400,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addMiscHatch(
                 "0+",
                 CustomItemList.StellarSensor.get(1)
+                    .getDisplayName(),
+                hatches,
+                1)
+            .addMiscHatch(
+                "0+",
+                CustomItemList.StellarScreen.get(1)
                     .getDisplayName(),
                 hatches,
                 1)

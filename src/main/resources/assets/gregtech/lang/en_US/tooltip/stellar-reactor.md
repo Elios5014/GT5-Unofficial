@@ -34,4 +34,6 @@ Molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR
 Otherwise it gets {red:unstable}, slows down, starts no recipe above {red:70%} instability, and goes out at {red:100%}: its cores and the recipe are lost, and it cools down for {red:5 minutes}
 A {white:Stellar Sensor Hatch} tells which flow is wrong
 {gold:{hr}}
+A hologram in the control room shows the star and its gauges, and {white:Stellar Screens} on the walls show one constant each
+{gold:{hr}}
 Never overclocks

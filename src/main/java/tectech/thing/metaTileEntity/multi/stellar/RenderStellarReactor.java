@@ -263,7 +263,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
 
         renderModules(reactor, cx, cy, cz, lift, power, orbit, time);
         if (power > 0) {
-            renderStar(cx, cy, cz, starRadius, time);
+            renderStar(cx, cy, cz, starRadius, HOT, time);
 
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
@@ -339,7 +339,28 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         lights.render();
     }
 
-    private void renderStar(float cx, float cy, float cz, float starRadius, float time) {
+    private static final Vector3f ALARM = new Vector3f(1F, 0.05F, 0.02F);
+    private static final RenderStellarReactor HOLOGRAM = new RenderStellarReactor();
+
+    /**
+     * The star alone, for the hologram of the control room. The caller restores the GL state.
+     *
+     * @param radius in blocks
+     * @param alarm  how red it is, from 0 to 1
+     * @return false without shaders
+     */
+    static boolean drawStar(float x, float y, float z, float radius, boolean dwarf, float temperature, float alarm,
+        float time) {
+        if (!ready) return false;
+        if (dwarf) HOLOGRAM.edge.set(DWARF_EDGE);
+        else HOLOGRAM.setEdgeColor(temperature);
+        HOLOGRAM.edge.lerp(ALARM, alarm);
+        HOLOGRAM.renderStar(x, y, z, radius / SCALE, HOT.lerp(ALARM, alarm, new Vector3f()), time);
+        ShaderProgram.clear();
+        return true;
+    }
+
+    private void renderStar(float cx, float cy, float cz, float starRadius, Vector3f hot, float time) {
         model.translation(cx, cy, cz)
             .scale(starRadius * SCALE);
         starShader.use();
@@ -348,7 +369,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         inverse.transformPosition(0, 0, 0, vector);
         GL20.glUniform3f(starShader.loc(STAR_CAMERA), vector.x, vector.y, vector.z);
         GL20.glUniform1f(starShader.loc(STAR_TIME), time);
-        GL20.glUniform3f(starShader.loc(STAR_HOT), HOT.x, HOT.y, HOT.z);
+        GL20.glUniform3f(starShader.loc(STAR_HOT), hot.x, hot.y, hot.z);
         GL20.glUniform3f(starShader.loc(STAR_EDGE), edge.x, edge.y, edge.z);
         sphere.render();
     }
