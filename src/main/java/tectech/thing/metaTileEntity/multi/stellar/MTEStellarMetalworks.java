@@ -234,7 +234,11 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     /** The star took everything with it. */
     void collapse() {
-        if (mMaxProgresstime > 0) stopMachine(MTEStellarReactor.COLLAPSED);
+        if (mMaxProgresstime == 0) return;
+        boolean allowed = getBaseMetaTileEntity().isAllowedToWork();
+        stopMachine(MTEStellarReactor.COLLAPSED);
+        // It waits for the next star
+        if (allowed) getBaseMetaTileEntity().enableWorking();
     }
 
     // endregion
