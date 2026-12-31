@@ -1,5 +1,7 @@
 # Stellar Reactor: DevEnv Implementation Proposal
 
+> The [spec](EndgameMultiblockSpec.md) was rewritten on 2026-12-31. Where this older plan differs from it, for example on the 30-second collapse or energy-costed modules, the spec wins.
+
 This is the prototype route for the [Stellar Confinement Reactor](EndgameMultiblockSpec.md), not a change to the progression spec. Start with one playable failure-and-recovery loop. Do not start by implementing every processing module, final recipes, or destructive world edits.
 
 The [Tidal Fault DevEnv slice](EndgameMultiblockSpec.md#first-devenv-slice-tidal-fault) is implemented as a local Creative demo. The steps below also describe the broader implementation route, which is not yet complete.
