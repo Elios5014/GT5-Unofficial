@@ -15,8 +15,8 @@ Last updated: 2026-12-31
 | Strange Matter source | Made in the BEC from condensate and a solid reactant. A plain BEC Assembler recipe is acceptable at first; the preferred source is a condensate mixer. |
 | Star operation | The star always keeps running, and its stabilizer needs change over time. Hatches must show whether it is stable and which stabilizer is wrong. |
 | What changes the star | Crafts in the modules, a pseudo-random pattern and the power drawn. See the table below. |
-| Several reactors | Allowed, but hard to run together, so they are not spammed. Distance cannot be the limit, because endgame power is wireless. |
-| Final look | The Tidal Fault concept (`AsterionTidalFault.svg`, author's design): four staggered anchors around the star, asymmetric decks at offset levels, no continuous ring, and a control deck outside the fault. About 49 x 35 blocks on the ground and 26 tall. The exact block layout is still to be made. |
+| Several reactors | Allowed, but hard to run together, so they are not spammed. Every active star feeding the same team's wireless network destabilizes the others, at any distance and in any dimension. |
+| Final look | A ring distorted by the star, in the style of the author's Tidal Fault concept (`AsterionTidalFault.svg`). This replaces that concept's rule against a continuous ring. |
 | Collapse | The singularity pulls in the whole base, not only the reactor. It grows slowly to about 128 blocks, and what it absorbs is lost for good. A server config sets the radius and can turn it off. |
 
 ### Star Effects
@@ -37,10 +37,10 @@ An idle star therefore heats up and needs more coolant. This replaces the spec's
 | Topic | Proposal |
 | --- | --- |
 | Power target | About 2 x 10^16 EU/t net for one reactor at full load. |
-| Limit on several reactors | Every active star feeding the same wireless network destabilizes the others, at any distance and in any dimension. |
 | Condensate mixer | New BEC module: two condensates and a solid reactant in, continuous molten Strange Matter out. It replaces the BEC Assembler recipe before the upstream pull request. |
 | Mixer ingredients | Quark Gluon Plasma condensate and a solid neutronium item. The second condensate is open: Universium is unlikely, and a new resource from an Eye of Harmony rework is possible. |
-| Tier I shape | The central chamber and control deck of Tidal Fault. Tier II adds the four anchors and their bridges around them, so nothing is torn down and no ring is needed. |
+| Ring layout | Tier I is a flat ring with four plain anchor bases around a small fusion core. The Tier II upgrade turns the bases into the four anchors, in place, and replaces only the spans between them with warped ones. First block model: 43 x 43 blocks, 5 tall in Tier I and 16 tall in Tier II. |
+| Live distortion | The blocks never move. The renderer adds extra sag as star mass grows and breaks the spans at collapse. |
 | Random pattern | Each star saves its own pattern, so reloading or copying another star's timings gives no advantage. |
 | Critical alarm | 70% instability, as in the spec. |
 | Holding state | Kept, for when a core material or output space is missing. |
