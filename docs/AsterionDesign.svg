@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1040" viewBox="0 0 1400 1040" role="img" aria-labelledby="title desc">
+  <title id="title">ASTERION / Stellar Confinement Reactor</title>
+  <desc id="desc">Industrial design study showing an oblique view, an upgrade plan and a cross section of a modular GTNH stellar reactor. An open octagonal chamber surrounds a star, with four radial core modules, separate coolant and DTR circuits, and an external control deck.</desc>
+  <defs>
+    <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#101821"/><stop offset="1" stop-color="#0a1018"/></linearGradient>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#55646a"/><stop offset="1" stop-color="#222f36"/></linearGradient>
+    <linearGradient id="ceramic" x2="0" y2="1"><stop stop-color="#e1e2d4"/><stop offset="1" stop-color="#858e8b"/></linearGradient>
+    <linearGradient id="pit" x2="0" y2="1"><stop stop-color="#0a1019"/><stop offset="1" stop-color="#1b3643"/></linearGradient>
+    <radialGradient id="star" cx="43%" cy="37%" r="64%"><stop stop-color="#fffef4"/><stop offset=".40" stop-color="#fff3c1"/><stop offset=".76" stop-color="#edaa65"/><stop offset="1" stop-color="#e26036"/></radialGradient>
+    <radialGradient id="aura"><stop offset=".18" stop-color="#fff2bd" stop-opacity=".87"/><stop offset=".50" stop-color="#f7b371" stop-opacity=".26"/><stop offset="1" stop-color="#f7b371" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#364957" stroke-width="1" opacity=".45"/></pattern>
+    <pattern id="tiles" width="28" height="14" patternUnits="userSpaceOnUse"><path d="M28 0H0V14" fill="none" stroke="#afbdba" opacity=".18"/></pattern>
+    <path id="outer" d="M374 210H716L950 288V388L716 466H374L140 388V288Z"/>
+    <path id="well" d="M446 263H644L780 307V365L644 409H446L310 365V307Z"/>
+    <path id="ring" d="M374 210H716L950 288V388L716 466H374L140 388V288Z M446 263H644L780 307V365L644 409H446L310 365V307Z" fill-rule="evenodd"/>
+    <clipPath id="well-clip"><use href="#well"/></clipPath>
+    <g id="pod">
+      <path d="M0 25L54 0H143L176 14V47L124 74H25L0 60Z" fill="#18252e" stroke="#73828a" stroke-width="2"/>
+      <path d="M0 25L54 0H143L176 14L124 42H25Z" fill="url(#ceramic)" stroke="#bfc6bb"/>
+      <path d="M25 42H124V74H25Z" fill="#283943"/><path d="M124 42L176 14V47L124 74Z" fill="#1e2b34"/>
+      <path d="M48 22L74 10H132L149 16L123 30H65Z" fill="#152a36"/>
+      <path d="M72 21H123M41 54H113M41 62H86" fill="none" stroke="#79dbe1" stroke-width="2"/>
+      <path d="M132 50L164 32M132 58L164 40" stroke="#7d8b8b" stroke-width="2" opacity=".7"/>
+    </g>
+    <style>
+      text{font-family:Segoe UI,Arial,sans-serif;fill:#edf1e9} .mono{font-family:Consolas,monospace;letter-spacing:1.55px}
+      .fine{font-size:12px;fill:#8fa4af} .small{font-size:14px;fill:#c4cfd0} .tag{font-size:13px;font-weight:700;letter-spacing:1.5px;fill:#79dbe1}
+      .section{font-size:23px;font-weight:650} .leader{fill:none;stroke:#8ba3ad;stroke-width:1.2} .panel{fill:#101b25;stroke:#2c414e}
+      .cool{stroke:#71e5ea;fill:none} .dtr{stroke:#b192f4;fill:none} .dim{stroke:#68808b;fill:none;stroke-width:1}
+    </style>
+  </defs>
+
+  <rect width="1400" height="1040" fill="url(#paper)"/>
+  <path d="M54 46H1346M54 126H1346" stroke="#344b58"/>
+  <text x="56" y="33" class="mono tag">GTNH / UXV INDUSTRIAL DESIGN STUDY</text>
+  <text x="1345" y="33" class="mono fine" text-anchor="end">CONCEPT 02 / NOT A BUILD BLUEPRINT</text>
+  <text x="54" y="107" font-size="61" font-weight="700" letter-spacing="10">ASTERION</text>
+  <text x="550" y="84" class="section">Stellar Confinement Reactor</text>
+  <text x="551" y="108" class="small">Open double ring / radial stabilizers / recessed star</text>
+
+  <rect x="54" y="152" width="1292" height="448" class="panel"/>
+  <rect x="55" y="153" width="1290" height="446" fill="url(#grid)" opacity=".44"/>
+  <text x="77" y="184" class="mono tag">01 / OBLIQUE VIEW</text>
+
+  <ellipse cx="547" cy="493" rx="432" ry="59" fill="#080e15" opacity=".62"/>
+  <use href="#outer" transform="translate(0 59)" fill="#141e26" stroke="#4b636d" stroke-width="2"/>
+  <path d="M140 388L374 466H716L950 388V447L716 525H374L140 447Z" fill="url(#steel)" stroke="#627178" stroke-width="2"/>
+  <path d="M152 409L380 485H710L938 410M152 420L380 496H710L938 421" fill="none" stroke="#8ea1a0" opacity=".55"/>
+  <path d="M248 428V469M374 466V525M458 466V525M632 466V525M716 466V525M844 424V482" stroke="#14222b" stroke-width="4"/>
+  <use href="#well" fill="url(#pit)"/>
+  <use href="#ring" fill="url(#steel)" stroke="#8a9b9d" stroke-width="2"/>
+  <use href="#ring" fill="url(#tiles)"/>
+  <path d="M380 222H710L925 294V379L710 451H380L165 379V294Z" fill="none" stroke="#b0beb5" stroke-width="12" opacity=".8"/>
+  <path d="M415 246H675L837 301V375L675 430H415L253 375V301Z" fill="none" stroke="#172831" stroke-width="15"/>
+  <path d="M415 246H675L837 301V375L675 430H415L253 375V301Z" fill="none" stroke="#71e5ea" stroke-width="2" stroke-dasharray="30 8" opacity=".75"/>
+
+  <use href="#pod" transform="translate(474 179) scale(.80)"/>
+  <use href="#pod" transform="translate(120 302) scale(.94)"/>
+  <use href="#pod" transform="translate(814 302) scale(.94)"/>
+  <use href="#pod" transform="translate(481 436) scale(.75)"/>
+
+  <g clip-path="url(#well-clip)">
+    <path d="M310 359Q422 325 468 347T545 385T623 347T780 359 M310 372Q422 338 468 359T545 398T623 359T780 372 M310 385Q422 351 468 373T545 412T623 373T780 385 M310 345Q422 312 468 335T545 372T623 335T780 345" fill="none" stroke="#5bd0db" opacity=".57"/>
+    <path d="M391 323Q427 341 454 368T507 425 M457 310Q478 344 485 372T529 429 M699 323Q663 341 636 368T583 425 M633 310Q612 344 605 372T561 429" fill="none" stroke="#5bd0db" opacity=".42"/>
+  </g>
+  <path d="M545 237Q547 275 545 314M281 336Q434 378 535 329M814 336Q655 377 555 329M545 439Q572 374 549 336" fill="none" stroke="#72edf1" stroke-width="3" opacity=".78"/>
+  <path d="M296 347Q443 382 537 333M794 346Q650 382 552 334" fill="none" stroke="#bb9afe" stroke-width="2" opacity=".83"/>
+  <circle cx="545" cy="321" r="94" fill="url(#aura)"/>
+  <circle cx="545" cy="321" r="39" fill="url(#star)" stroke="#ffe0a2" stroke-width="1.5"/>
+  <path d="M509 316Q533 299 558 315T581 314M513 334Q535 317 565 331L577 327M520 343Q551 331 570 339" fill="none" stroke="#fff8c7" opacity=".75" stroke-width="2"/>
+  <path d="M468 522H622L651 534V557H440V534Z" fill="#25373f" stroke="#849594"/>
+  <path d="M499 529H592V547H499Z" fill="#102a39" stroke="#70dce3"/><path d="M508 535H566M508 541H546" stroke="#70dce3" opacity=".8"/>
+  <text x="545" y="580" class="mono fine" text-anchor="middle">OPERATOR DECK / OUTSIDE THE CONTAINMENT RING</text>
+
+  <path d="M610 317H984L1006 297H1035M889 350H1007L1024 366H1035M681 386L730 418H988L1018 447H1035" class="leader"/>
+  <circle cx="610" cy="317" r="3" fill="#edf1e9"/><circle cx="889" cy="350" r="3" fill="#edf1e9"/><circle cx="681" cy="386" r="3" fill="#edf1e9"/>
+  <text x="1050" y="295" class="mono tag">01 / OPEN SIGHTLINE</text>
+  <text x="1050" y="316" class="small">The recessed star stays visible</text><text x="1050" y="335" class="small">from the operator deck.</text>
+  <text x="1050" y="366" class="mono tag">02 / SERVICE PODS</text>
+  <text x="1050" y="387" class="small">Hatches face out; short, visible</text><text x="1050" y="406" class="small">feed paths point toward the core.</text>
+  <text x="1050" y="448" class="mono tag">03 / SPACETIME GRID</text>
+  <text x="1050" y="469" class="small">Depth reads as mass. Asymmetry</text><text x="1050" y="488" class="small">and wavering signal instability.</text>
+  <path d="M1051 529H1080" class="cool" stroke-width="3"/><text x="1090" y="533" class="mono fine">COOLANT</text>
+  <path d="M1181 529H1210" class="dtr" stroke-width="3"/><text x="1220" y="533" class="mono fine">DTR</text>
+  <path d="M1051 553H1080" stroke="#f4af69" stroke-width="3"/><text x="1090" y="557" class="mono fine">AMBER RESERVED FOR WARNINGS</text>
+
+  <rect x="54" y="622" width="641" height="356" class="panel"/>
+  <text x="77" y="651" class="mono tag">02 / TOP PLAN</text>
+  <text x="77" y="679" class="section">Upgrade around the same ring</text>
+  <g transform="translate(275 810)">
+    <path d="M-59 -106H59L106 -59V59L59 106H-59L-106 59V-59Z" fill="#162833" stroke="#4a6873" stroke-width="2"/>
+    <path d="M-36 -68H36L68 -36V36L36 68H-36L-68 36V-36Z" fill="#111c26" stroke="#d5d9c7" stroke-width="6"/>
+    <path d="M-90 -88L-73 -105L-49 -81L-66 -64Z M90 -88L73 -105L49 -81L66 -64Z M-90 88L-73 105L-49 81L-66 64Z M90 88L73 105L49 81L66 64Z" fill="#294750" stroke="#67828c"/>
+    <path d="M-16 -104H16V-72H-16Z M-16 72H16V104H-16Z M-104 -16H-72V16H-104Z M72 -16H104V16H72Z" fill="#17838b" stroke="#86e1e4" stroke-width="2"/>
+    <circle r="15" fill="url(#star)"/>
+    <path d="M-17 108H17V124H-17Z" fill="#e6e5d7"/>
+    <text x="0" y="-82" font-size="11" text-anchor="middle">WD</text><text x="0" y="93" font-size="11" text-anchor="middle">04</text>
+    <text x="-89" y="4" font-size="11" text-anchor="middle">BD</text><text x="89" y="4" font-size="11" text-anchor="middle">U</text>
+    <path d="M-106 129V146M106 129V146M-106 140H106M-106 140L-99 136M-106 140L-99 144M106 140L99 136M106 140L99 144" class="dim"/>
+    <rect x="-42" y="133" width="84" height="16" fill="#101b25"/><text x="0" y="145" class="mono fine" text-anchor="middle">27 BLOCKS</text>
+  </g>
+  <path d="M414 733H444" stroke="#d5d9c7" stroke-width="5"/><text x="456" y="738" class="small">Tier I ring / 17 blocks across</text>
+  <path d="M414 774H444" class="cool" stroke-width="4"/><text x="456" y="779" class="small">Tier II radial stabilizers</text>
+  <text x="456" y="798" class="fine">WD / BD / Universium / 4th material</text>
+  <path d="M414 829H444" stroke="#67828c" stroke-width="5"/><text x="456" y="834" class="small">Optional diagonal craft bays</text>
+  <text x="456" y="853" class="fine">Fusion / bending / wire / cutting</text>
+  <path d="M414 884H444" stroke="#e6e5d7" stroke-width="5"/><text x="456" y="889" class="small">South service access</text>
+  <text x="456" y="908" class="fine">Controller faces the chamber</text>
+  <text x="414" y="953" class="mono fine">EXACT BLOCK PATTERN TBD</text>
+
+  <rect x="715" y="622" width="631" height="356" class="panel"/>
+  <text x="738" y="651" class="mono tag">03 / SECTION A-A</text>
+  <text x="738" y="679" class="section">Keep the star below the sightline</text>
+  <path d="M745 765H1319" class="dim" stroke-dasharray="5 5"/>
+  <text x="745" y="756" class="mono fine">DECK DATUM</text>
+  <path d="M745 787H886V847H1172V787H1318V854H1206V880H854V854H745Z" fill="url(#steel)" stroke="#788c91" stroke-width="2"/>
+  <path d="M745 787H886M1172 787H1318" stroke="#d4d8cb" stroke-width="7"/>
+  <path d="M760 821H878V855H1179V821H1303" class="cool" stroke-width="3"/>
+  <path d="M760 831H870V864H1187V831H1303" class="dtr" stroke-width="3"/>
+  <path d="M858 786V750H887V786M1171 786V750H1200V786" stroke="#859eac" stroke-width="2" fill="#273743"/>
+  <circle cx="1030" cy="798" r="59" fill="url(#aura)"/><circle cx="1030" cy="798" r="21" fill="url(#star)"/>
+  <path d="M906 822Q953 821 980 837T1030 851T1080 837T1153 822" class="cool" stroke-width="1.5" opacity=".7"/>
+  <path d="M928 803H914M922 766V797M922 774H952" class="dim"/>
+  <text x="957" y="778" class="mono fine">STAR ~2 BLOCKS BELOW DECK</text>
+  <g transform="translate(746 908)">
+    <circle cx="12" cy="13" r="8" fill="url(#star)"/><text x="29" y="17" class="small">Stable: even grid</text>
+    <path d="M179 14Q187 3 195 14T211 14" fill="none" stroke="#f4af69" stroke-width="2"/><text x="221" y="17" class="small">Drift: local warning</text>
+    <ellipse cx="424" cy="13" rx="15" ry="5" transform="rotate(-20 424 13)" fill="none" stroke="#f4af69" stroke-width="2"/><circle cx="424" cy="13" r="8" fill="#03070c"/><text x="449" y="17" class="small">Collapse: dark core</text>
+  </g>
+  <text x="738" y="959" class="mono fine">NO OPAQUE ROOF / SERVICE LINES BELOW THE WALKWAY</text>
+
+  <path d="M54 998H1346" stroke="#344b58"/>
+  <text x="54" y="1020" class="mono fine">PALETTE / GRAPHITE + IVORY + SMOKED GLASS</text>
+  <text x="1346" y="1020" class="mono fine" text-anchor="end">ASTERION / VISUAL PROTOTYPE / 01</text>
+</svg>

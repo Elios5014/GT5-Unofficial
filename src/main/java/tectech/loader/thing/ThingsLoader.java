@@ -8,6 +8,7 @@ import tectech.TecTech;
 import tectech.thing.block.BlockGodforgeGlass;
 import tectech.thing.block.BlockQuantumGlass;
 import tectech.thing.block.BlockReactorSim;
+import tectech.thing.block.BlockStellarPrototype;
 import tectech.thing.block.TileEntityEyeOfHarmony;
 import tectech.thing.block.TileEntityForgeOfGods;
 import tectech.thing.casing.BlockGTCasingsBA0;
@@ -38,6 +39,7 @@ public class ThingsLoader implements Runnable {
 
         GameRegistry.registerTileEntity(TileEntityEyeOfHarmony.class, Reference.MODID + ":EyeOfHarmonyRenderBlock");
         GameRegistry.registerTileEntity(TileEntityForgeOfGods.class, Reference.MODID + ":ForgeOfGodsRenderBlock");
+        if (BlockStellarPrototype.ENABLED) BlockStellarPrototype.register();
 
         if (Textures.BlockIcons.casingTexturePages[TecTech.tectechTexturePage1] == null) {
             Textures.BlockIcons.casingTexturePages[TecTech.tectechTexturePage1] = new ITexture[128];
