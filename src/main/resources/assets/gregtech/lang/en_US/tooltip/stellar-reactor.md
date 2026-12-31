@@ -28,7 +28,7 @@ Its safe window is half as wide, and a lost star cools down for {red:15 minutes}
 With a {white:Condensation Core} in the controller slot, it can stop any export and craft
 to make up to {green:40 L/s} of {gold:Metastable Horizon Matter}. This takes {white:1 L} of extra {green:Metastable Strange Matter} for {white:10 L}, and room in the output hatches
 {gold:{hr}}
-{white:Heat Sensor Hatches} read the core. {white:Stellar Sensor Hatches} tell what is wrong with the star
+{white:Heat Sensor Hatches} read the core. {white:Stellar Sensor Hatches} read the star, and {white:Stellar Control Hatches} set it by redstone
 To build an anchor, take the plain module of its dock apart
 Then project the structure with {white:2 to 5} hologram projectors in hand
 Never overclocks

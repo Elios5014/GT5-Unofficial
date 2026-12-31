@@ -28,9 +28,25 @@ public class MTEStellarSensor extends MTEHeatSensor {
         COOLANT_HIGH,
         DTR_LOW,
         DTR_HIGH,
-        CORE_MISSING;
+        CORE_MISSING,
+        READY,
+        COOLANT,
+        DTR,
+        MASS,
+        WHITE,
+        BLACK,
+        UNIVERSIUM,
+        YIELD;
 
         private static final Reading[] VALUES = values();
+
+        /** Either 0 or 100, unlike the others. */
+        public boolean isSwitch() {
+            return switch (this) {
+                case COOLANT_LOW, COOLANT_HIGH, DTR_LOW, DTR_HIGH, CORE_MISSING, READY -> true;
+                default -> false;
+            };
+        }
 
         public String key() {
             return "tt.stellar_sensor." + name().toLowerCase();
@@ -38,6 +54,7 @@ public class MTEStellarSensor extends MTEHeatSensor {
     }
 
     private Reading reading = Reading.INSTABILITY;
+    private boolean analog;
 
     public MTEStellarSensor(int id, String name, String nameRegional, int tier) {
         super(id, name, nameRegional, tier);
@@ -58,9 +75,25 @@ public class MTEStellarSensor extends MTEHeatSensor {
 
     public void setReading(Reading reading) {
         this.reading = reading;
-        // The others are either on or off, and the GUI has no threshold for them
-        if (reading != Reading.INSTABILITY) setThreshold(0);
+        // The GUI has no threshold for them
+        if (reading.isSwitch()) setThreshold(0);
         markDirty();
+    }
+
+    public boolean isAnalog() {
+        return analog;
+    }
+
+    public void setAnalog(boolean analog) {
+        this.analog = analog;
+        markDirty();
+    }
+
+    @Override
+    protected int getSignal() {
+        if (!analog) return super.getSignal();
+        int signal = Math.round(15 * heat / 100);
+        return inverted ? 15 - signal : signal;
     }
 
     @Override
@@ -89,11 +122,13 @@ public class MTEStellarSensor extends MTEHeatSensor {
     public void saveNBTData(NBTTagCompound tag) {
         super.saveNBTData(tag);
         tag.setInteger("reading", reading.ordinal());
+        tag.setBoolean("analog", analog);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound tag) {
         super.loadNBTData(tag);
         reading = Reading.VALUES[tag.getInteger("reading")];
+        analog = tag.getBoolean("analog");
     }
 }

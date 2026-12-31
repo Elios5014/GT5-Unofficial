@@ -726,6 +726,18 @@ public class BECRecipes implements Runnable {
             60 * SECONDS,
             TierEU.RECIPE_UMV);
 
+        // Stellar Control Hatch
+        addBec(
+            CustomItemList.StellarController.get(1),
+            new ItemStack[] { CustomItemList.StellarSensor.get(1), ItemList.Emitter_UMV.get(1),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 1) },
+            nanites(3, 3, 3),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(16 * INGOTS),
+                CondensateType.Infinity.getEntangled(4 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(4 * INGOTS) },
+            60 * SECONDS,
+            TierEU.RECIPE_UMV);
+
         // Stellar Confinement Reactor
         addBec(
             CustomItemList.Machine_Multi_StellarReactor.get(1),

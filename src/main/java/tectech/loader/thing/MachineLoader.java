@@ -111,6 +111,7 @@ import static gregtech.api.enums.MetaTileEntityIDs.OpticalSlaveConnector;
 import static gregtech.api.enums.MetaTileEntityIDs.Ownerdetector;
 import static gregtech.api.enums.MetaTileEntityIDs.QuantumComputer;
 import static gregtech.api.enums.MetaTileEntityIDs.Researchstation;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarController;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarMetalworks;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarReactor;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarSensor;
@@ -629,6 +630,7 @@ import tectech.thing.metaTileEntity.multi.godforge.MTEForgeOfGods;
 import tectech.thing.metaTileEntity.multi.godforge.MTEMoltenModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTEPlasmaModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTESmeltingModule;
+import tectech.thing.metaTileEntity.multi.stellar.MTEStellarController;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarMetalworks;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor;
@@ -1362,6 +1364,8 @@ public class MachineLoader implements Runnable {
                 StellarMetalworks.ID,
                 "multimachine.stellar_metalworks",
                 "Stellar Metalworking Module").getStackForm(1L));
+        tectech.thing.CustomItemList.StellarController
+            .set(new MTEStellarController(StellarController.ID, "hatch.stellarcontroller").getStackForm(1L));
         tectech.thing.CustomItemList.StellarSensor.set(
             new MTEStellarSensor(StellarSensor.ID, "hatch.stellarsensor", "Stellar Sensor Hatch", 11).getStackForm(1L));
 

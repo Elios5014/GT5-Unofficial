@@ -2,6 +2,20 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 9 : automatisation
+
+**Fait** (demande de R : lire et modifier les grandeurs de l'étoile de l'extérieur, sur le modèle du BEC)
+- Nouvelle Stellar Control Hatch, calquée sur la hatch de contrôle des I/O Nodes du BEC. Un signal de redstone pilote un réglage au choix : la charge (proportionnelle au signal), l'allumage ou la condensation. Une data stick copie ses réglages.
+- Le signal l'emporte sur l'interface. Quand il s'arrête, l'étoile s'éteint proprement ou la condensation cesse, et la charge garde sa dernière valeur. Une hatch qui n'a jamais eu de signal ne touche à rien.
+- Tant que le signal d'allumage est là, l'étoile se rallume seule dès qu'elle est prête, même après une perte.
+- La Stellar Sensor Hatch lit huit choses de plus : prête à allumer, coolant, DTR, masse, les trois parts du mélange, rendement. Elle peut sortir un signal analogique de 0 à 15.
+- Essayé en jeu : charge, allumage, extinction, condensation, sortie analogique. Pas essayé : le rallumage après une perte, la data stick et la fabrication de la hatch.
+
+**À valider**
+- Recette de la Stellar Control Hatch, au BEC en 60 s (UMV) : 1 Stellar Sensor Hatch, 1 Emitter UMV, 1 circuit UMV.
+- Le mélange et les débits se pilotent toujours par les fluides envoyés, pas par la hatch (**décidé par R** pour les débits).
+- OpenComputers : un pilote dédié à l'étoile serait dans un autre dépôt. Sa redstone peut déjà piloter ces hatches.
+
 ## 2026-12-31, version 8 : ergonomie
 
 **Fait** (demande de R : harmoniser avec le reste du pack)

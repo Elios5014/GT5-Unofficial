@@ -36,6 +36,7 @@ import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.validMTEList;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.tileentities.machines.MTEHeatSensor.HeatSensorHatchElement.HeatSensor;
+import static tectech.thing.metaTileEntity.multi.stellar.MTEStellarController.HatchElement.StellarController;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.DURATION;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.NOT_LANDING;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarReactorShapes.ANCHORS;
@@ -198,6 +199,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** Ticks of craft since the last update of a lit star. */
     private int craftingTicks;
     private final List<MTEHeatSensor> heatSensors = new ArrayList<>();
+    private final List<MTEStellarController> controllers = new ArrayList<>();
     // One place for each fluid, so that each one can have its own automation
     private final List<MTEHatchInput> coolantHatches = new ArrayList<>(), dtrHatches = new ArrayList<>();
     /** On the dock of each anchor. */
@@ -293,7 +295,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addElement(
                 'I',
                 buildHatchAdder(MTEStellarReactor.class)
-                    .atLeast(InputHatch, InputBus, OutputHatch, Energy, ExoticEnergy, HeatSensor, Maintenance)
+                    .atLeast(
+                        InputHatch,
+                        InputBus,
+                        OutputHatch,
+                        Energy,
+                        ExoticEnergy,
+                        HeatSensor,
+                        StellarController,
+                        Maintenance)
                     .casingIndex(StellarFrameCasing.getTextureId())
                     .hint(1)
                     .buildAndChain(StellarFrameCasing.asElement()))
@@ -656,6 +666,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         // The hatches are unknown until the first structure check after a restart
         if (tick % 20 == 0 && mStartUpCheck < 0) {
             findMetalworks();
+            if (mMachine) followControllers();
             if (star.isLit()) updateStar();
             else if (mMachine) {
                 if (star.cooldown > 0) star.cooldown--;
@@ -675,6 +686,27 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             if (time >= landingTick + DURATION) restoreModules();
         } else if ((idleTicks == IDLE_TICKS || animationDisabled) && time >= launchTick + 2 * DURATION) {
             startLanding();
+        }
+    }
+
+    /** Once per second, what the control hatches ask for. They win over the GUI. */
+    private void followControllers() {
+        for (MTEStellarController controller : controllers) {
+            if (!controller.isValid() || !controller.isSettled()) continue;
+            boolean on = controller.getSignal() > 0;
+            // Without a signal the player keeps control, and several hatches never fight
+            boolean stopped = controller.updatePowered(on);
+            switch (controller.getControl()) {
+                case LOAD -> {
+                    if (on) star.setLoad(controller.getLoad());
+                }
+                case STAR -> {
+                    if (on && !star.isKeptOn() || stopped && star.isKeptOn()) setStarOn(on);
+                }
+                case CONDENSE -> {
+                    if (on && !condensing || stopped) setCondensing(on);
+                }
+            }
         }
     }
 
@@ -1028,9 +1060,18 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private void updateSensors() {
         for (MTEHeatSensor sensor : heatSensors) {
             if (!sensor.isValid()) continue;
-            if (sensor instanceof MTEStellarSensor stellar) sensor.setHeatValue(star.read(stellar.getReading()));
+            if (sensor instanceof MTEStellarSensor stellar) sensor.setHeatValue(readStar(stellar.getReading()));
             else sensor.setHeatValue((float) (100 * temperature / getMaxTemperature()));
         }
+    }
+
+    /** From 0 to 100. */
+    private float readStar(MTEStellarSensor.Reading reading) {
+        return switch (reading) {
+            case READY -> !star.isLit() && canIgnite() ? 100 : 0;
+            case MASS -> star.isLit() ? (float) (100 * getStarMass() / getTier().maxMass) : 0;
+            default -> star.read(reading);
+        };
     }
 
     // region displays
@@ -1229,10 +1270,22 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return heatSensors.add(sensor);
     }
 
+    List<MTEStellarController> getStellarControllers() {
+        return controllers;
+    }
+
+    boolean addStellarControllerToMachineList(IGregTechTileEntity tileEntity, int baseCasingIndex) {
+        if (tileEntity == null || !(tileEntity.getMetaTileEntity() instanceof MTEStellarController controller))
+            return false;
+        controller.updateTexture(baseCasingIndex);
+        return controllers.add(controller);
+    }
+
     @Override
     public void clearHatches() {
         super.clearHatches();
         heatSensors.clear();
+        controllers.clear();
         coolantHatches.clear();
         dtrHatches.clear();
         coreHatches.forEach(List::clear);
@@ -1625,6 +1678,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addMiscHatch(
                 "0+",
                 CustomItemList.StellarSensor.get(1)
+                    .getDisplayName(),
+                hatches,
+                1)
+            .addMiscHatch(
+                "0+",
+                CustomItemList.StellarController.get(1)
                     .getDisplayName(),
                 hatches,
                 1)

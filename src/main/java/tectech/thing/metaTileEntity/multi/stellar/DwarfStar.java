@@ -61,6 +61,11 @@ public final class DwarfStar {
         return state != State.OUT;
     }
 
+    /** False when it is out, or on its way. */
+    public boolean isKeptOn() {
+        return state == State.LIT || state == State.HOLDING;
+    }
+
     boolean produces() {
         return state == State.LIT;
     }
@@ -271,7 +276,19 @@ public final class DwarfStar {
             case DTR_LOW -> dtr < dtrTarget * (1 - margin) ? 100 : 0;
             case DTR_HIGH -> dtr > dtrTarget * (1 + margin) ? 100 : 0;
             case CORE_MISSING -> state == State.HOLDING ? 100 : 0;
+            case COOLANT -> level(coolant, coolantTarget);
+            case DTR -> level(dtr, dtrTarget);
+            case WHITE -> (float) (100 * mix[WHITE]);
+            case BLACK -> (float) (100 * mix[BLACK]);
+            case UNIVERSIUM -> (float) (100 * mix[UNIVERSIUM]);
+            case YIELD -> (float) (100 * efficiency() / 1.2);
+            case MASS, READY -> throw new IllegalArgumentException("The reactor reads " + reading);
         };
+    }
+
+    /** 50 on the target, and 100 at twice the target. */
+    private static float level(double flow, double target) {
+        return target > 0 ? (float) Math.min(100, 50 * flow / target) : 0;
     }
 
     NBTTagCompound save() {

@@ -173,9 +173,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("mixUniversium", universium);
         syncManager.syncValue("idealWhite", ideal);
         syncManager.syncValue("window", window);
-        BooleanSyncValue on = new BooleanSyncValue(
-            () -> star.state == DwarfStar.State.LIT || star.state == DwarfStar.State.HOLDING,
-            multiblock::setStarOn).allowC2S();
+        BooleanSyncValue on = new BooleanSyncValue(star::isKeptOn, multiblock::setStarOn).allowC2S();
         BooleanSyncValue condense = new BooleanSyncValue(multiblock::wantsCondensing, multiblock::setCondensing)
             .allowC2S();
         BooleanSupplier lit = () -> state.getValue() != DwarfStar.State.OUT;
