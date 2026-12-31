@@ -199,7 +199,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 - Condensate follows the load in the same way as power, so each liter costs a fixed amount of lost EU **(P)**.
 - It needs a one-time Condensation Core upgrade in the fourth anchor. This unlock falls **after the player mass-produces Astral Array Fabricators and before they craft the Stargate**.
 - To place it there, the upgrade permanently uses a number of Astral Array Fabricators, somewhat fewer than 64 and to be fixed later, and a set of UXV Field Generators **(P)**. Field Generators alone come too early. This is a single cost, never repeated per cycle or per liter.
-- The upgrade must not need any Stargate part, Horizon Condensate or the Universal Collapser. The Stargate recipes are not in this repository, so check the window in the full pack.
+- Neither the upgrade, the Astral Array Fabricator nor the Collapse Anchor may need a Universal Collapser or a Stargate part. The upgrade must not need Horizon Condensate either. The Stargate recipes are not in this repository, so check the window in the full pack.
 - Reserve output space for a full lot before the cycle starts. A cycle that leaves the safe windows gives no condensate, even if the star recovers.
 
 ## Crafting Modules
@@ -289,7 +289,7 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 ### Collapse
 
 - It pulls in the whole base, not only the reactor. It grows slowly to a radius of about 128 blocks. Absorbed blocks are visibly pulled in and lost for good, and give no items, fluid or energy.
-- A server config sets the radius and can turn destruction off.
+- A server config sets the radius and can turn destruction off. It is indispensable, because every player who finishes the pack must run this reactor.
 - Absorb blocks in bounded steps. A 128-block sphere holds about 8.8 million positions, so 500 per tick take about 15 minutes **(P)**. Measure the server cost before fixing the rate.
 - Respect block protections, and stop if the permission check is unavailable. Do not load chunks to continue.
 - The collapse belongs to a persistent object at the center of the chamber, because it can destroy the controller.
@@ -302,7 +302,7 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 3. After the Astral Array Fabricator, make Strange Matter, add the fourth anchor, and light the full star.
 4. Once Astral Array Fabricators are mass-produced, build the Condensation Core and produce Horizon Condensate. This comes before the Stargate.
 5. Use the BEC's condensate mixer to bond Horizon Condensate to a Universium support, making a **Collapse Anchor**. To suit the mixer, the recipe also takes Universium condensate **(P)**.
-6. Use Collapse Anchors in place of Graviton Shards in the Universal Collapser craft. Do not replace Graviton Shards anywhere else. Other recipes may use Collapse Anchors in their own right.
+6. **Decided:** the Universal Collapser takes 1 Collapse Anchor in place of its Graviton Shard. The Stargate base needs 4 Collapsers, so it needs 4 Collapse Anchors, and the reactor is required to finish the pack. The recipe is in NewHorizonsCoreMod (`ScriptFoundryRecipes`), so this change is not made in this repository. Do not replace Graviton Shards anywhere else. Other recipes may use Collapse Anchors in their own right.
 
 `FoundryFakeModuleCostLoader` lists only what installing the Universal Collapser module costs. Find the real craft in the target pack before setting amounts. A **Horizon Lens** for a later UXV optics recipe is a second candidate. Keep it out until it has its own use.
 
@@ -327,7 +327,7 @@ Use GTNH's existing tools instead of custom systems.
 - Core feed amounts, coolant and DTR amounts, and the Strange Matter to condensate ratio.
 - The exact cost of the Condensation Core, and the Perfected component for the Tier II upgrade.
 - The exact Tier I and Tier 1.5 unlocks. Tier I must come before the EoH outputs it is upgraded with.
-- The exact place of Collapse Anchors in progression. They are a new item that exists only in this spec. The Universal Collapser is the first candidate use, and others are possible.
+- Other uses of Collapse Anchors, beside the Universal Collapser. They are a new item that exists only in this spec.
 - Whether the Universal Collapser is then reached too late. It gives the Exo-Foundry 4x speed, and condensate now comes after mass-produced Astral Array Fabricators.
 - How strongly several stars disturb each other, and the size of each target change.
 - The real Universal Collapser craft.

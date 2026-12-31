@@ -9,6 +9,7 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 - Le bloc Stellar Screen n'existe plus. Dans un réacteur déjà construit, remettre un Stellar Frame Casing à sa place.
 - L'alarme sonore de la salle ne se déclenchait jamais. Corrigé.
 - Essayé avec Angelica : étoile, hologramme et vitres.
+- Spec : décision de R, le réacteur est obligatoire pour finir le pack. L'Universal Collapser demandera 1 Collapse Anchor au lieu du Graviton Shard, donc 4 pour la Stargate. La recette est dans NewHorizonsCoreMod, rien n'est codé ici.
 
 **À valider**
 - Progression : la lampe d'Universium demande un émetteur UXV, ce qui repousse l'étoile naine après l'EOH. Les blocs de Strange Matter ne demandent rien de l'Astral Array Fabricator, donc le palier II peut arriver trop tôt. À régler avec la recherche sur la progression.
