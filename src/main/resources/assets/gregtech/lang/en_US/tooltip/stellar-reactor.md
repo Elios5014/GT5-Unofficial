@@ -1,48 +1,34 @@
 Four modules hold a small star and feed it with fusion fuel
-They leave their docks while it works, and land after 30 seconds without a recipe
 Use screwdriver to toggle the animation
 {gold:{hr}}
-Lighting the core uses the startup EU of the recipe, taken from the energy hatches
-A hot core only pays the difference when a recipe needs more, and goes cold when the machine stops
-{gold:{hr}}
-Fusion {red:heats} the core, and only molten {blue:SpaceTime} {blue:cools} it
-The core takes {white:everything that reaches its coolant hatches}: set the flow with fluid regulators, about {blue:50 to 100 mB/t} for a full core
+{light_purple:Fusion:} pays the startup EU of a recipe from the energy hatches, then only the difference while the core stays hot
+Fusion {red:heats} the core, and molten {blue:SpaceTime} {blue:cools} it. A full core needs about {blue:50 to 100 L/t}
+The core takes {white:everything that reaches its coolant hatches}: set the flow with fluid regulators
 {white:Speed =} {green:400% * sqrt(Core Temperature / Recipe Temperature)}, from {green:300%} to {green:800%}
-Above {red:{var:overheating}%} of its maximum temperature its speed falls, down to {red:a quarter}
-At its maximum temperature the core {red:overheats}: {red:no recipe starts} until coolant brings it back under {white:{var:overheating}%}
-After {red:{var:collapse_seconds} seconds} of overheating the star {red:collapses}: the {light_purple:energy}, the running recipe and its inputs are lost, but no block is damaged
-{white:Yield =} {green:120% - 50% * (Core Temperature / Maximum Temperature)^2}
-The yield multiplies the {white:outputs} and divides the {white:EU cost}
+{white:Yield =} {green:120% - 50% * (Core Temperature / Maximum Temperature)^2}. It multiplies the outputs and divides the EU cost
+Yields above {white:100%} use the {light_purple:energy} that the star saved from yields under {white:100%}. It is lost when the core goes cold
+The maximum temperature is {red:{var:max_temperature} MK}. Above {red:{var:overheating}%} of it the speed falls
+At {red:100%} no recipe starts, and the star {red:collapses} after {red:{var:collapse_seconds} s} unless it cools back under {white:{var:overheating}%}
+A collapse loses the recipe and its inputs, but damages no block
 {gold:{hr}}
-The star keeps the outputs and EU lost under {white:100%} yield as {light_purple:energy}
-Yields above {white:100%} use this {light_purple:energy}, and get smaller when there is not enough for a full batch
-The {light_purple:energy} is lost when the core goes cold
-A {white:Heat Sensor Hatch} reads the core, to switch a coolant supply on and off
-{gold:{hr}}
-{light_purple:Tier 1.5:} the four docks can hold a {white:White Dwarf}, {gold:Black Dwarf}, {blue:Universium} and {green:Strange Matter} anchor instead of a plain module
-Take the plain module apart first, then project the structure with {white:2 to 5} hologram projectors in hand
-The maximum temperature is {red:{var:max_temperature} MK}. Each of the first three anchors adds {green:100 MK}, {green:400%} to the maximum speed and {red:50%} to the heating
-{gold:{hr}}
-{light_purple:Dwarf star:} the first three anchors together can light a star, from the controller
-It burns {white:48 L} of molten {white:White Dwarf Matter}, {gold:Black Dwarf Matter} and {blue:Universium} every {white:10 seconds} at full load, each from the hatches of {white:its own dock}
-The mix follows the amounts that the three docks hold, with {white:20% to 60%} of each core. Each cycle renews {white:5%} of the star
-{white:White Dwarf} is heat: up to {green:8x} speed at the recipe's ideal share ({green:25%} to {green:55%}, higher for harder recipes), none {red:20 points} away, but more coolant
-{gold:Black Dwarf} is density: the best yield goes from {green:70%} to {green:120%} and export from {green:60%} to {green:100%} between {white:20%} and {white:50%}, but more DTR
-{blue:Universium} is calm: the safe window of both flows goes from {red:10%} to {green:30%} between {white:20%} and {white:60%}
+{light_purple:Dwarf Star:} needs a {white:White Dwarf}, a {gold:Black Dwarf} and a {blue:Universium} anchor instead of the plain modules
+Each anchor adds {green:100 MK} to the maximum temperature, {green:400%} to the maximum speed and {red:50%} to the heating
+With all three, light the star from {white:Star Controls} in the GUI
 It exports up to {green:10^15 EU/t} to the wireless network, or powers the fusion for free
-Molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR)}, a by-product of the Dimensionally Transcendent Plasma Forge, must stay in the safe window of targets that move with the mass, the mix and the crafts
-Otherwise it gets {red:unstable}, slows down, starts no recipe above {red:70%} instability, and goes out at {red:100%}: its cores and the recipe are lost, and it cools down for {red:5 minutes}
-A {white:Stellar Sensor Hatch} tells which flow is wrong
+It burns {white:48 L} of their molten materials every {white:10 s} at full load, each from the hatches of its own dock
+The mix follows what the docks hold: {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
+Keep molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR)} near their moving targets, shown in the GUI
+Out of the safe window the star gets {red:unstable}: no recipe starts above {red:70%}
+At {red:100%} it is lost and cools down for {red:5 minutes}
 {gold:{hr}}
-{light_purple:Tier II:} with the {green:Strange Matter} anchor too, the star is a {green:full star} and grows to {white:27 solar masses}
-It follows the same rules, and also burns {white:16 L} of {green:Metastable Strange Matter} in each cycle, from the fourth dock
-It exports up to {green:2 x 10^16 EU/t}, or powers the fusion with up to {green:64x} more speed
-Its safe window is half as wide, from {red:5%} to {green:15%}, and a lost star cools down for {red:15 minutes}
+{light_purple:Full Star:} needs a {green:Strange Matter} anchor on the fourth dock
+Also burns {white:16 L} of {green:Metastable Strange Matter} every {white:10 s} at full load
+Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster and the {white:Stellar Metalworking Modules}
+Its safe window is half as wide, and a lost star cools down for {red:15 minutes}
+With a {white:Condensation Core} in the controller slot, it can stop any export and craft
+to make up to {green:2 L/t} of {gold:Metastable Horizon Matter}. This takes {white:1 L} of extra {green:Metastable Strange Matter} for {white:10 L}, and room in the output hatches
 {gold:{hr}}
-{light_purple:Horizon Matter:} with a {white:Condensation Core} in the controller slot, the full star can condense {gold:Metastable Horizon Matter} instead of any export or craft
-It makes up to {green:2 L/t}, which follow the export that is lost, from {white:1 L} of extra {green:Metastable Strange Matter} for {white:10 L}
-It goes to the {white:output hatches}. Nothing is made without room for it
-{gold:{hr}}
-A hologram in the control room shows the star and its gauges, between two panes that show its constants over the last five minutes
-{gold:{hr}}
+{white:Heat Sensor Hatches} read the core. {white:Stellar Sensor Hatches} tell what is wrong with the star
+To build an anchor, take the plain module of its dock apart
+Then project the structure with {white:2 to 5} hologram projectors in hand
 Never overclocks

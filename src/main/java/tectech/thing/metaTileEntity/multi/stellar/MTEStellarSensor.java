@@ -7,10 +7,16 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.cleanroommc.modularui.factory.PosGuiData;
+import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.screen.UISettings;
+import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.common.tileentities.machines.MTEHeatSensor;
+import tectech.thing.gui.MTEStellarSensorGui;
 
 /** Tells automation what is wrong with a star. It works like a heat sensor, for one reading at a time. */
 public class MTEStellarSensor extends MTEHeatSensor {
@@ -26,7 +32,7 @@ public class MTEStellarSensor extends MTEHeatSensor {
 
         private static final Reading[] VALUES = values();
 
-        String key() {
+        public String key() {
             return "tt.stellar_sensor." + name().toLowerCase();
         }
     }
@@ -50,10 +56,22 @@ public class MTEStellarSensor extends MTEHeatSensor {
         return reading;
     }
 
+    public void setReading(Reading reading) {
+        this.reading = reading;
+        // The others are either on or off, and the GUI has no threshold for them
+        if (reading != Reading.INSTABILITY) setThreshold(0);
+        markDirty();
+    }
+
+    @Override
+    public ModularPanel buildUI(PosGuiData data, PanelSyncManager syncManager, UISettings uiSettings) {
+        return new MTEStellarSensorGui(this).build(data, syncManager, uiSettings);
+    }
+
     @Override
     public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
         ItemStack tool) {
-        reading = Reading.VALUES[(reading.ordinal() + 1) % Reading.VALUES.length];
+        setReading(Reading.VALUES[(reading.ordinal() + 1) % Reading.VALUES.length]);
         player.addChatMessage(
             new ChatComponentTranslation("tt.stellar_sensor.reads", new ChatComponentTranslation(reading.key())));
     }

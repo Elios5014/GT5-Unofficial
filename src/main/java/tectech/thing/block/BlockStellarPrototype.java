@@ -1,12 +1,15 @@
 package tectech.thing.block;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
+import codechicken.nei.api.API;
 import cpw.mods.fml.common.registry.GameRegistry;
 import tectech.Reference;
 import tectech.thing.gui.StellarPrototypeUI;
@@ -29,6 +32,11 @@ public final class BlockStellarPrototype extends BlockContainer {
         BlockStellarCasing.register();
         BlockStellarDiagnostics.register();
         GameRegistry.registerTileEntity(TileEntityStellarPrototype.class, Reference.MODID + ":stellar_prototype");
+        // They look like parts of the real reactor
+        for (Object block : blockRegistry) {
+            if (block instanceof BlockStellarPrototype || block instanceof BlockStellarCasing
+                || block instanceof BlockStellarDiagnostics) API.hideItem(new ItemStack((Block) block));
+        }
     }
 
     @Override

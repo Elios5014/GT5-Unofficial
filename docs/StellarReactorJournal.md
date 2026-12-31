@@ -2,6 +2,20 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 8 : ergonomie
+
+**Fait** (demande de R : harmoniser avec le reste du pack)
+- « Star Controls » s'ouvre par un engrenage à côté du panneau d'énergie, comme sur les autres multiblocs. Les réglages sont en haut, les mesures en dessous, et rien ne s'affiche sans étoile.
+- Une infobulle explique chaque réglage et chaque mesure. Celles des deux débits donnent la zone sûre en L/t.
+- Le terminal du contrôleur montre d'abord la sortie et l'instabilité.
+- Unités en L/t au lieu de mB/t, comme GregTech.
+- Stellar Sensor Hatch : la mesure se choisit dans son interface. Le tournevis marche toujours. Le seuil n'apparaît que pour l'instabilité.
+- L'infobulle du contrôleur tient sur une page.
+- Les blocs de l'ancien prototype sont cachés de NEI. Ils existent toujours.
+
+**À valider**
+- Supprimer pour de bon l'ancien prototype.
+
 ## 2026-12-31, version 7 : Horizon et formes métastables
 
 **Fait**

@@ -19,8 +19,8 @@ public final class StellarReadout {
     public enum Constant {
 
         TEMPERATURE("MK"),
-        COOLANT("mB/t"),
-        DTR("mB/t"),
+        COOLANT("L/t"),
+        DTR("L/t"),
         INSTABILITY("%"),
         ENERGY("EU"),
         YIELD("%"),
