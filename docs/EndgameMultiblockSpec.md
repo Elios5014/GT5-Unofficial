@@ -65,7 +65,8 @@ The upgrade needs a Perfected BEC component as permanent hardware. The candidate
 - A new exotic material: the dense quark matter thought to exist in strange stars. It is not made by Tier II fusion and must be available before the first ignition.
 - **Source:** the BEC, from condensate and a solid reactant. A plain BEC Assembler recipe is enough during development.
 - **Condensate mixer:** the preferred final source. This new BEC module mixes condensates with a solid reactant and continuously outputs molten Strange Matter. It replaces the Assembler recipe before the upstream pull request, so there is only one route.
-- **Ingredients (P):** Quark Gluon Plasma condensate and a solid neutronium item. The second condensate is open. An EoH rework could add a resource for it.
+- **Second use:** the mixer also makes Collapse Anchors, so it needs both a fluid and an item output. Horizon Condensate must be added to the BEC's condensate types.
+- **Strange Matter ingredients (P):** Quark Gluon Plasma condensate and a solid neutronium item. The second condensate is open. An EoH rework could add a resource for it.
 
 ## The Star's Three Jobs
 
@@ -203,7 +204,7 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 2. During EoH progression, use its White Dwarf Matter, Black Dwarf Matter and Universium to build three anchors and light the Dwarf Star.
 3. After the Astral Array Fabricator, make Strange Matter, add the fourth anchor, rebuild the spans and light the full star.
 4. Once Astral Array Fabricators are mass-produced, build the Condensation Core and produce Horizon Condensate. This comes before the Stargate.
-5. Use the Assembly Line to bond condensate to a Universium support, making a **Collapse Anchor**.
+5. Use the BEC's condensate mixer to bond Horizon Condensate to a Universium support, making a **Collapse Anchor**. To suit the mixer, the recipe also takes Universium condensate **(P)**.
 6. Use Collapse Anchors in place of Graviton Shards in the Universal Collapser craft. Do not replace Graviton Shards anywhere else.
 
 `FoundryFakeModuleCostLoader` lists only what installing the Universal Collapser module costs. Find the real craft in the target pack before setting amounts. A **Horizon Lens** for a later UXV optics recipe is a second candidate. Keep it out until it has its own use.
