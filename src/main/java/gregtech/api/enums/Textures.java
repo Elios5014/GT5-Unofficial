@@ -1486,6 +1486,12 @@ public class Textures {
             BEC_SECONDARYCOIL = create("BEC_SECONDARYCOIL"),
             BEC_GLASS = create("BEC_GLASS"),
 
+            STELLAR_HULL = create("STELLAR_HULL"),
+            STELLAR_FRAME = create("STELLAR_FRAME"),
+            STELLAR_KEEL = create("STELLAR_KEEL"),
+            STELLAR_LIGHT = create("STELLAR_LIGHT"),
+            STELLAR_VENT = create("STELLAR_VENT"),
+
             BEC_CONTROLLER_BACKGROUND = createOptional("BEC_CONTROLLER_BACKGROUND"),
             BEC_GENERATOR_ACTIVE = createOptional("BEC_GENERATOR_ACTIVE"),
             BEC_STORAGE_ACTIVE = createOptional("BEC_STORAGE_ACTIVE"),

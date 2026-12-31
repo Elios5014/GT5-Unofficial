@@ -9580,6 +9580,11 @@ gt.blockcasings.bec.3.name=Conflict Inducement Casing
 gt.blockcasings.bec.4.name=Peace Enforcement Casing
 gt.blockcasings.bec.5.name=Condensate Transformative Coil
 gt.blockcasings.bec.6.name=Condensate Guidance Coil
+gt.blockcasings.stellar.0.name=Stellar Hull Plating
+gt.blockcasings.stellar.1.name=Stellar Frame Casing
+gt.blockcasings.stellar.2.name=Stellar Keel Plating
+gt.blockcasings.stellar.3.name=Stellar Light Panel
+gt.blockcasings.stellar.4.name=Stellar Vent Casing
 gt.blockglass1.em-glass-bec.tooltip=BEC Glass
 
 gt.blockglass1.0.name=Chemical Grade Glass

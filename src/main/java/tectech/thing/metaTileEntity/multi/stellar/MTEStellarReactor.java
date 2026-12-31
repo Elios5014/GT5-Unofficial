@@ -1,0 +1,589 @@
+package tectech.thing.metaTileEntity.multi.stellar;
+
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.isAir;
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.lazy;
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static gregtech.api.casing.Casings.CondensateGuidanceCoil;
+import static gregtech.api.casing.Casings.ElectromagneticallyIsolatedCasing;
+import static gregtech.api.casing.Casings.NanochipComplexGlass;
+import static gregtech.api.casing.Casings.SpaceTimeBendingCore;
+import static gregtech.api.casing.Casings.StellarFrameCasing;
+import static gregtech.api.casing.Casings.StellarHullPlating;
+import static gregtech.api.casing.Casings.StellarKeelPlating;
+import static gregtech.api.casing.Casings.StellarLightPanel;
+import static gregtech.api.casing.Casings.StellarVentCasing;
+import static gregtech.api.enums.HatchElement.Energy;
+import static gregtech.api.enums.HatchElement.ExoticEnergy;
+import static gregtech.api.enums.HatchElement.InputBus;
+import static gregtech.api.enums.HatchElement.InputHatch;
+import static gregtech.api.enums.HatchElement.OutputHatch;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF_GLOW;
+import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
+import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.DURATION;
+import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.NOT_LANDING;
+
+import java.math.BigInteger;
+import java.util.List;
+
+import net.minecraft.block.Block;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.util.StatCollector;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
+
+import org.jetbrains.annotations.NotNull;
+
+import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
+import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
+import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
+import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizon.structurelib.util.Vec3Impl;
+
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
+import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.structure.error.StructureError;
+import gregtech.api.threads.RunnableMachineUpdate;
+import gregtech.api.util.GTRecipe;
+import gregtech.api.util.GTRecipeConstants;
+import gregtech.api.util.GTUtility;
+import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.shutdown.ShutDownReason;
+
+/**
+ * Stellar Confinement Reactor, Tier I: a very large fusion reactor. Its four modules are built in docks. They leave
+ * them while the reactor works: their blocks are removed, and {@link TileEntityStellarReactor} draws them instead.
+ */
+public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellarReactor>
+    implements ISurvivalConstructable, ICasingTextureProvider {
+
+    private static final int MAX_PARALLEL = 4096;
+    private static final float SPEED = 4F;
+    /** Ticks without a recipe before the modules land and the core goes cold. */
+    private static final int IDLE_TICKS = 600;
+
+    private static final String PIECE_DECK = "deck";
+    private static final String PIECE_DOCK = "dock";
+    private static final String PIECE_MODULE = "module";
+    private static final String PIECE_FLIGHT = "flight";
+
+    // Structure offsets (a, b, c) from the controller
+    private static final int STAR_A = 39, STAR_B = -15, STAR_C = 39;
+    private static final int DOCK_DISTANCE = 54, DOCK_B = STAR_B + 5;
+    // The dock around the star, one per quarter turn
+    private static final int[] DOCK_A = { 0, 1, 0, -1 };
+    private static final int[] DOCK_C = { -1, 0, 1, 0 };
+    private static final int CHUNK_CHECK_RADIUS = DOCK_DISTANCE + 18;
+
+    private static final IStructureDefinition<MTEStellarReactor> STRUCTURE_DEFINITION = createDefinition();
+
+    private boolean flying;
+    private long launchTick;
+    private long landingTick = NOT_LANDING;
+    private boolean animationDisabled;
+    private int idleTicks;
+    /** Highest startup cost paid since the core was last cold. */
+    private long paidStartup;
+
+    public MTEStellarReactor(int id, String name, String nameRegional) {
+        super(id, name, nameRegional);
+    }
+
+    public MTEStellarReactor(String name) {
+        super(name);
+    }
+
+    @Override
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity tileEntity) {
+        return new MTEStellarReactor(mName);
+    }
+
+    // region structure
+
+    private static IStructureDefinition<MTEStellarReactor> createDefinition() {
+        StructureDefinition.Builder<MTEStellarReactor> builder = StructureDefinition.builder();
+        builder.addShape(PIECE_DECK, StellarReactorShapes.CONTROL_DECK);
+        String[][] dock = StellarReactorShapes.DOCK;
+        String[][] module = StellarReactorShapes.PLAIN_MODULE;
+        for (int i = 0; i < DOCK_A.length; i++) {
+            builder.addShape(PIECE_DOCK + i, dock);
+            builder.addShape(PIECE_MODULE + i, module);
+            builder.addShape(PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(module, '-'));
+            dock = StellarReactorShapes.rotate(dock);
+            module = StellarReactorShapes.rotate(module);
+        }
+        return builder.addElement('H', StellarHullPlating.asElement())
+            .addElement('T', StellarFrameCasing.asElement())
+            .addElement('K', StellarKeelPlating.asElement())
+            .addElement('L', StellarLightPanel.asElement())
+            .addElement('V', StellarVentCasing.asElement())
+            .addElement('B', ElectromagneticallyIsolatedCasing.asElement())
+            .addElement('C', CondensateGuidanceCoil.asElement())
+            .addElement('S', SpaceTimeBendingCore.asElement())
+            .addElement('G', NanochipComplexGlass.asElement())
+            .addElement('D', lazy(() -> ofBlock(GregTechAPI.sBlockCasingsSE, 1)))
+            .addElement(
+                'I',
+                buildHatchAdder(MTEStellarReactor.class)
+                    .atLeast(InputHatch, InputBus, OutputHatch, Energy, ExoticEnergy)
+                    .casingIndex(StellarFrameCasing.getTextureId())
+                    .hint(1)
+                    .buildAndChain(StellarFrameCasing.asElement()))
+            .addElement('-', isAir())
+            .build();
+    }
+
+    @Override
+    public IStructureDefinition<MTEStellarReactor> getStructureDefinition() {
+        return STRUCTURE_DEFINITION;
+    }
+
+    @Override
+    protected IAlignmentLimits getInitialAlignmentLimits() {
+        return (d, r, f) -> d.offsetY == 0 && r.isNotRotated() && !f.isVerticallyFliped();
+    }
+
+    @Override
+    public boolean isRotationChangeAllowed() {
+        return !flying && super.isRotationChangeAllowed();
+    }
+
+    @Override
+    public boolean isFlipChangeAllowed() {
+        return !flying && super.isFlipChangeAllowed();
+    }
+
+    /** Some wrench actions do not ask whether the facing may change, so the modules go back to the old docks first. */
+    @Override
+    public void setExtendedFacing(ExtendedFacing newExtendedFacing) {
+        if (newExtendedFacing != getExtendedFacing()) restoreModules();
+        super.setExtendedFacing(newExtendedFacing);
+    }
+
+    /** Offsets that put the middle of a dock or module in its place next to the star. */
+    private static int[] offsets(String piece, int dock) {
+        boolean isDock = piece.equals(PIECE_DOCK);
+        int middleA = isDock ? 11 : 5;
+        int middleB = isDock ? 8 : 5;
+        int middleC = isDock ? 18 : 12;
+        int depth = isDock ? StellarReactorShapes.DOCK.length : StellarReactorShapes.PLAIN_MODULE.length;
+        int width = 2 * middleA + 1;
+        // Same quarter turns as StellarReactorShapes.rotate
+        for (int i = 0; i < dock; i++) {
+            int previousA = middleA;
+            middleA = depth - 1 - middleC;
+            middleC = previousA;
+            int previousDepth = depth;
+            depth = width;
+            width = previousDepth;
+        }
+        return new int[] { middleA - STAR_A - DOCK_A[dock] * DOCK_DISTANCE, middleB - DOCK_B,
+            middleC - STAR_C - DOCK_C[dock] * DOCK_DISTANCE };
+    }
+
+    private boolean checkPieces(String piece, List<StructureError> errors) {
+        for (int i = 0; i < DOCK_A.length; i++) {
+            int[] offset = offsets(piece, i);
+            if (!checkPiece(piece + i, offset[0], offset[1], offset[2], errors)) return false;
+        }
+        return true;
+    }
+
+    private void buildPieces(String piece, ItemStack trigger, boolean hintsOnly) {
+        for (int i = 0; i < DOCK_A.length; i++) {
+            int[] offset = offsets(piece, i);
+            buildPiece(piece + i, trigger, hintsOnly, offset[0], offset[1], offset[2]);
+        }
+    }
+
+    @Override
+    public void construct(ItemStack stackSize, boolean hintsOnly) {
+        buildPiece(PIECE_DECK, stackSize, hintsOnly, 13, 7, 13);
+        buildPieces(PIECE_DOCK, stackSize, hintsOnly);
+        if (!flying) buildPieces(PIECE_MODULE, stackSize, hintsOnly);
+    }
+
+    @Override
+    public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
+        if (mMachine) return -1;
+        int budget = elementBudget >= 1000 ? elementBudget : Math.min(1000, elementBudget * 5);
+        int built = survivalBuildPiece(PIECE_DECK, stackSize, 13, 7, 13, budget, env, false, true);
+        for (int i = 0; built < 0 && i < DOCK_A.length; i++) {
+            built = survivalBuildDockPiece(PIECE_DOCK, i, stackSize, budget, env);
+            if (built < 0 && !flying) built = survivalBuildDockPiece(PIECE_MODULE, i, stackSize, budget, env);
+        }
+        return built;
+    }
+
+    private int survivalBuildDockPiece(String piece, int dock, ItemStack stackSize, int budget,
+        ISurvivalBuildEnvironment env) {
+        int[] offset = offsets(piece, dock);
+        return survivalBuildPiece(piece + dock, stackSize, offset[0], offset[1], offset[2], budget, env, false, true);
+    }
+
+    @Override
+    public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack stack, List<StructureError> errors) {
+        // Something was placed where a module belongs: bring the modules back rather than lose them
+        if (flying && areDocksLoaded() && !checkPieces(PIECE_FLIGHT, null)) restoreModules();
+
+        if (checkPiece(PIECE_DECK, 13, 7, 13, errors) && checkPieces(PIECE_DOCK, errors)
+            && (flying || checkPieces(PIECE_MODULE, errors))) {
+            checkHasInputHatch(errors);
+            checkHasOutputHatch(errors);
+            checkHasAnyEnergy(errors);
+        }
+        if (flying && !errors.isEmpty() && areDocksLoaded()) restoreModules();
+    }
+
+    // endregion
+
+    // region flight
+
+    private Vec3Impl starPosition() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        return getExtendedFacing().getWorldOffset(new Vec3Impl(STAR_A, STAR_B, STAR_C))
+            .add(base.getXCoord(), base.getYCoord(), base.getZCoord());
+    }
+
+    private boolean areDocksLoaded() {
+        Vec3Impl star = starPosition();
+        return getBaseMetaTileEntity().getWorld()
+            .doChunksNearChunkExist(star.get0(), star.get1(), star.get2(), CHUNK_CHECK_RADIUS);
+    }
+
+    private void launchModules() {
+        World world = getBaseMetaTileEntity().getWorld();
+        Vec3Impl star = starPosition();
+        if (!world.isAirBlock(star.get0(), star.get1(), star.get2()) || !areDocksLoaded()
+            || !checkPieces(PIECE_MODULE, null)) return;
+
+        flying = true;
+        launchTick = world.getTotalWorldTime();
+        landingTick = NOT_LANDING;
+        world.setBlock(star.get0(), star.get1(), star.get2(), BlockStellarReactorRender.INSTANCE);
+        syncFlight();
+        withoutMachineUpdates(() -> buildPieces(PIECE_FLIGHT, null, false));
+        markDirty();
+    }
+
+    private void startLanding() {
+        landingTick = getBaseMetaTileEntity().getWorld()
+            .getTotalWorldTime();
+        syncFlight();
+        markDirty();
+    }
+
+    private void syncFlight() {
+        Vec3Impl star = starPosition();
+        if (getBaseMetaTileEntity().getWorld()
+            .getTileEntity(star.get0(), star.get1(), star.get2()) instanceof TileEntityStellarReactor tile) {
+            tile.setFlight(launchTick, landingTick);
+        }
+    }
+
+    /** Puts the module blocks back in the docks and removes the star. */
+    private void restoreModules() {
+        if (!flying) return;
+        flying = false;
+        landingTick = NOT_LANDING;
+
+        World world = getBaseMetaTileEntity().getWorld();
+        Vec3Impl star = starPosition();
+        // Pieces stop at the first unloaded chunk, which would lose the rest of the module
+        for (int x = star.get0() - CHUNK_CHECK_RADIUS >> 4; x <= star.get0() + CHUNK_CHECK_RADIUS >> 4; x++) {
+            for (int z = star.get2() - CHUNK_CHECK_RADIUS >> 4; z <= star.get2() + CHUNK_CHECK_RADIUS >> 4; z++) {
+                world.getChunkFromChunkCoords(x, z);
+            }
+        }
+        if (world.getBlock(star.get0(), star.get1(), star.get2()) == BlockStellarReactorRender.INSTANCE) {
+            world.setBlockToAir(star.get0(), star.get1(), star.get2());
+        }
+        withoutMachineUpdates(() -> {
+            clearDocks();
+            buildPieces(PIECE_MODULE, null, false);
+        });
+        markDirty();
+    }
+
+    /** Drops whatever was placed where the modules land, instead of overwriting it. */
+    private void clearDocks() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        for (int i = 0; i < DOCK_A.length; i++) {
+            int[] offset = offsets(PIECE_MODULE, i);
+            STRUCTURE_DEFINITION.iterate(
+                PIECE_MODULE + i,
+                base.getWorld(),
+                getExtendedFacing(),
+                base.getXCoord(),
+                base.getYCoord(),
+                base.getZCoord(),
+                offset[0],
+                offset[1],
+                offset[2],
+                (element, world, x, y, z, a, b, c) -> {
+                    Block block = world.getBlock(x, y, z);
+                    if (block != Blocks.air && !element.check(this, world, x, y, z)) world.func_147480_a(x, y, z, true);
+                    return true;
+                });
+        }
+    }
+
+    private static void withoutMachineUpdates(Runnable action) {
+        boolean wasEnabled = RunnableMachineUpdate.isEnabled();
+        RunnableMachineUpdate.setEnabled(false);
+        try {
+            action.run();
+        } finally {
+            RunnableMachineUpdate.setEnabled(wasEnabled);
+        }
+    }
+
+    @Override
+    public void onPostTick(IGregTechTileEntity baseMetaTileEntity, long tick) {
+        super.onPostTick(baseMetaTileEntity, tick);
+        if (!baseMetaTileEntity.isServerSide()) return;
+
+        boolean working = mMaxProgresstime > 0;
+        idleTicks = working ? 0 : Math.min(idleTicks + 1, IDLE_TICKS);
+        if (idleTicks == IDLE_TICKS) paidStartup = 0;
+
+        if (!flying) {
+            if (working && !animationDisabled && mMachine && tick % 20 == 0) launchModules();
+            return;
+        }
+        long time = baseMetaTileEntity.getWorld()
+            .getTotalWorldTime();
+        if (landingTick != NOT_LANDING) {
+            if (time >= landingTick + DURATION) restoreModules();
+        } else if ((idleTicks == IDLE_TICKS || animationDisabled) && time >= launchTick + 2 * DURATION) {
+            startLanding();
+        }
+    }
+
+    @Override
+    public void onBlockDestroyed() {
+        super.onBlockDestroyed();
+        if (getBaseMetaTileEntity().isServerSide()) restoreModules();
+    }
+
+    @Override
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
+        ItemStack tool) {
+        animationDisabled = !animationDisabled;
+        GTUtility.sendChatTrans(
+            player,
+            animationDisabled ? "tt.chat.stellar_reactor.animation_off" : "tt.chat.stellar_reactor.animation_on");
+    }
+
+    // endregion
+
+    // region processing
+
+    @Override
+    public RecipeMap<?> getRecipeMap() {
+        return RecipeMaps.fusionRecipes;
+    }
+
+    @Override
+    public int getMaxParallelRecipes() {
+        return MAX_PARALLEL;
+    }
+
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic() {
+
+            @NotNull
+            @Override
+            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
+                return super.createOverclockCalculator(recipe).setNoOverclock(true);
+            }
+
+            @NotNull
+            @Override
+            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
+                long cost = startupCost(recipe);
+                // Keep a tick of power, or the machine would shut down right after paying
+                long needed = GTUtility.addSafe(cost, getMaxInputEu());
+                if (cost > 0 && needed > getStoredHatchEU()) {
+                    return CheckRecipeResultRegistry.insufficientStartupPower(BigInteger.valueOf(needed));
+                }
+                return CheckRecipeResultRegistry.SUCCESSFUL;
+            }
+
+            @NotNull
+            @Override
+            protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
+                long cost = startupCost(recipe);
+                if (cost > 0) {
+                    drainEnergyInput(cost);
+                    paidStartup += cost;
+                }
+                return CheckRecipeResultRegistry.SUCCESSFUL;
+            }
+        }.setSpeedBonus(1F / SPEED)
+            // Same EU for each operation, in less time
+            .setEuModifier(SPEED)
+            .setMaxParallelSupplier(this::getTrueParallel);
+    }
+
+    /** What is still to pay before this recipe can run. A hot core only pays the difference with its last payments. */
+    private long startupCost(GTRecipe recipe) {
+        return Math.max(0, recipe.getMetadataOrDefault(GTRecipeConstants.FUSION_THRESHOLD, 0L) - paidStartup);
+    }
+
+    private long getStoredHatchEU() {
+        long stored = 0;
+        for (MTEHatch hatch : getExoticAndNormalEnergyHatchList()) {
+            if (hatch.isValid()) stored = GTUtility.addSafe(
+                stored,
+                hatch.getBaseMetaTileEntity()
+                    .getStoredEU());
+        }
+        return stored;
+    }
+
+    @Override
+    protected void setProcessingLogicPower(ProcessingLogic logic) {
+        logic.setAvailableVoltage(getMaxInputEu());
+        logic.setAvailableAmperage(1);
+        logic.setUnlimitedTierSkips();
+    }
+
+    @Override
+    public void stopMachine(@NotNull ShutDownReason reason) {
+        paidStartup = 0;
+        super.stopMachine(reason);
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsBatchMode() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsInputSeparation() {
+        return true;
+    }
+
+    @Override
+    public boolean supportsSingleRecipeLocking() {
+        return true;
+    }
+
+    @Override
+    public boolean getDefaultHasMaintenanceChecks() {
+        return false;
+    }
+
+    // endregion
+
+    @Override
+    public void saveNBTData(NBTTagCompound tag) {
+        super.saveNBTData(tag);
+        tag.setBoolean("flying", flying);
+        tag.setLong("launchTick", launchTick);
+        tag.setLong("landingTick", landingTick);
+        tag.setBoolean("animationDisabled", animationDisabled);
+        tag.setLong("paidStartup", paidStartup);
+    }
+
+    @Override
+    public void loadNBTData(NBTTagCompound tag) {
+        super.loadNBTData(tag);
+        flying = tag.getBoolean("flying");
+        launchTick = tag.getLong("launchTick");
+        landingTick = tag.hasKey("landingTick") ? tag.getLong("landingTick") : NOT_LANDING;
+        animationDisabled = tag.getBoolean("animationDisabled");
+        paidStartup = tag.getLong("paidStartup");
+    }
+
+    @Override
+    public ITexture getCasingTexture() {
+        return StellarFrameCasing.getCasingTexture();
+    }
+
+    @Override
+    public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
+        int colorIndex, boolean active, boolean redstoneLevel) {
+        return Textures.BlockIcons.createTextureWithCasing(
+            this,
+            side,
+            facing,
+            active,
+            OVERLAY_DTPF_OFF,
+            OVERLAY_DTPF_OFF_GLOW,
+            OVERLAY_DTPF_ON,
+            OVERLAY_DTPF_ON);
+    }
+
+    @SideOnly(Side.CLIENT)
+    @Override
+    protected SoundResource getActivitySoundLoop() {
+        return SoundResource.GT_MACHINES_FUSION_LOOP;
+    }
+
+    @Override
+    protected MultiblockTooltipBuilder createTooltip() {
+        MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        tt.addMachineType(StatCollector.translateToLocal("gt.mbtt.machine_type.fusion_reactor"))
+            .addInfo(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.0"))
+            .addInfo(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.1"))
+            .addInfo(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.2"))
+            .addInfo(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.3"))
+            .addStaticParallelInfo(MAX_PARALLEL)
+            .addStaticSpeedInfo(SPEED)
+            .addInfo(EnumChatFormatting.GRAY + StatCollector.translateToLocal("tt.tooltip.stellar_reactor.info.4"))
+            .beginStructureBlock(145, 26, 145, false)
+            .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
+        addCasing(tt, "3586-3663", StellarFrameCasing);
+        addCasing(tt, "2722", StellarKeelPlating);
+        addCasing(tt, "2127", StellarHullPlating);
+        addCasing(tt, "1655", StellarLightPanel);
+        addCasing(tt, "817", ElectromagneticallyIsolatedCasing);
+        addCasing(tt, "369", SpaceTimeBendingCore);
+        addCasing(tt, "276", CondensateGuidanceCoil);
+        addCasing(tt, "126", NanochipComplexGlass);
+        addCasing(tt, "80", StellarVentCasing);
+        tt.addCasing("1349", new ItemStack(GregTechAPI.sBlockCasingsSE, 1, 1).getDisplayName(), false);
+        String hatches = StatCollector.translateToLocal("tt.tooltip.stellar_reactor.hatches");
+        tt.addInputHatch("1+", hatches, 1)
+            .addOutputHatch("1+", hatches, 1)
+            .addInputBus("0+", hatches, 1)
+            .addEnergyHatch("1+", hatches, 1)
+            .toolTipFinisher();
+        return tt;
+    }
+
+    private static void addCasing(MultiblockTooltipBuilder tt, String count, Casings casing) {
+        tt.addCasing(count, casing.getLocalizedName(), false);
+    }
+}

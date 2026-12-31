@@ -22,6 +22,7 @@ gt.spacetime_compression_field_generator.name=Spacetime Compression Field Genera
 gt.time_acceleration_field_generator.name=Time Dilation Field Generator
 
 tile.Forge of the Gods Renderer.name=Forge of the Gods Renderer
+tile.stellarReactorRender.name=Stellar Confinement Reactor Renderer
 
 #Items
 item.em.programmer.name=AVR programmer
@@ -1937,6 +1938,16 @@ gt.godforgecasing.8.name=Harmonic Phonon Transmission Conduit
 gt.blockmachines.multimachine.em.exotic_module.name=Heliofusion Exoticizer
 gt.blockmachines.multimachine.em.eye_of_harmony.name=Eye of Harmony
 gt.blockmachines.multimachine.em.forge_of_gods.name=Forge of the Gods
+gt.blockmachines.multimachine.stellar_reactor.name=Stellar Confinement Reactor
+tt.tooltip.stellar_reactor.info.0=Four modules hold a small star and feed it with fusion fuel
+tt.tooltip.stellar_reactor.info.1=The modules leave their docks while it works, and land after 30 seconds without a recipe
+tt.tooltip.stellar_reactor.info.2=Lighting the core uses the startup EU of the recipe, taken from the energy hatches
+tt.tooltip.stellar_reactor.info.3=A hot core only pays the difference when a recipe needs more, and cools down when the machine stops
+tt.tooltip.stellar_reactor.info.4=Never overclocks, and uses the same EU per operation as the recipe. Screwdriver turns the animation off
+tt.tooltip.stellar_reactor.controller=Middle of the control deck
+tt.tooltip.stellar_reactor.hatches=Any Stellar Frame Casing in the two lower rows of the control deck wall
+tt.chat.stellar_reactor.animation_on=Modules will take off when the reactor works
+tt.chat.stellar_reactor.animation_off=Modules will stay in their docks
 gt.blockmachines.multimachine.em.molten_module.name=Helioflux Melting Core
 gt.blockmachines.multimachine.em.plasma_module.name=Heliothermal Plasma Fabricator
 gt.blockmachines.multimachine.em.research.name=Research Station

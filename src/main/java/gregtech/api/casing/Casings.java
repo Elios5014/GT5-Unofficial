@@ -623,6 +623,18 @@ public enum Casings implements ICasing {
     CondensateGuidanceCoil
         (() -> GregTechAPI.sBlockCasingsBEC, 6, gt(17, 0, 6)),
 
+    // Stellar Confinement Reactor Casings
+    StellarHullPlating
+        (() -> GregTechAPI.sBlockCasingsStellar, 0, gt(17, 1, 0)),
+    StellarFrameCasing
+        (() -> GregTechAPI.sBlockCasingsStellar, 1, gt(17, 1, 1)),
+    StellarKeelPlating
+        (() -> GregTechAPI.sBlockCasingsStellar, 2, gt(17, 1, 2)),
+    StellarLightPanel
+        (() -> GregTechAPI.sBlockCasingsStellar, 3, gt(17, 1, 3)),
+    StellarVentCasing
+        (() -> GregTechAPI.sBlockCasingsStellar, 4, gt(17, 1, 4)),
+
     // Block Glass 1
     ChemicalGradeGlass
         (() -> GregTechAPI.sBlockGlass1, 0, gt(16, 0, 0)),

@@ -35,6 +35,8 @@ import tectech.thing.block.TileEntityEyeOfHarmony;
 import tectech.thing.block.TileEntityForgeOfGods;
 import tectech.thing.block.TileEntityStellarPrototype;
 import tectech.thing.item.ItemRenderForgeOfGods;
+import tectech.thing.metaTileEntity.multi.stellar.RenderStellarReactor;
+import tectech.thing.metaTileEntity.multi.stellar.TileEntityStellarReactor;
 
 public class ClientProxy extends CommonProxy {
 
@@ -53,7 +55,10 @@ public class ClientProxy extends CommonProxy {
             .registerItemRenderer(Item.getItemFromBlock(forgeOfGodsRenderBlock), new ItemRenderForgeOfGods());
         ClientRegistry.bindTileEntitySpecialRenderer(TileEntityForgeOfGods.class, new RenderForgeOfGods());
 
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityStellarReactor.class, new RenderStellarReactor());
+
         RenderInit.onAtlasStitched(RenderForgeOfGods::reload);
+        RenderInit.onAtlasStitched(RenderStellarReactor::reload);
         RenderInit.onResourceReload(EOHRenderingUtils::reloadShaders);
         if (BlockStellarPrototype.ENABLED) {
             ClientRegistry.bindTileEntitySpecialRenderer(TileEntityStellarPrototype.class, new RenderStellarPrototype());

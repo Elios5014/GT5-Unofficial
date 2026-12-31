@@ -28,6 +28,7 @@ import tectech.thing.item.ItemTeslaCoilCapacitor;
 import tectech.thing.item.ItemTeslaCoilComponent;
 import tectech.thing.item.ItemTeslaCoilCover;
 import tectech.thing.item.ItemTeslaStaff;
+import tectech.thing.metaTileEntity.multi.stellar.BlockStellarReactorRender;
 
 /**
  * Created by danie_000 on 16.11.2016.
@@ -39,6 +40,7 @@ public class ThingsLoader implements Runnable {
 
         GameRegistry.registerTileEntity(TileEntityEyeOfHarmony.class, Reference.MODID + ":EyeOfHarmonyRenderBlock");
         GameRegistry.registerTileEntity(TileEntityForgeOfGods.class, Reference.MODID + ":ForgeOfGodsRenderBlock");
+        BlockStellarReactorRender.run();
         if (BlockStellarPrototype.ENABLED) BlockStellarPrototype.register();
 
         if (Textures.BlockIcons.casingTexturePages[TecTech.tectechTexturePage1] == null) {

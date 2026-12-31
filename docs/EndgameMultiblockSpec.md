@@ -1,6 +1,6 @@
 # Stellar Confinement Reactor
 
-**Status:** design agreed in outline, production version not implemented. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
+**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). It has no crafting recipes yet, and Tier 1.5 and II are not implemented. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
 **Destination:** GTNH upstream.
 **Progression:** UXV. The first tier processes fusion recipes, an intermediate tier follows during Eye of Harmony (EoH) progression, and the full stellar tier comes after the EoH and the Astral Array Fabricator, and before the Universal Collapser.
 
