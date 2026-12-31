@@ -1,5 +1,7 @@
 package tectech.thing.metaTileEntity.multi.stellar;
 
+import java.util.function.ToDoubleFunction;
+
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -38,7 +40,7 @@ public class MTEStellarSensor extends MTEHeatSensor {
         UNIVERSIUM,
         YIELD;
 
-        private static final Reading[] VALUES = values();
+        public static final Reading[] VALUES = values();
 
         /** Either 0 or 100, unlike the others. */
         public boolean isSwitch() {
@@ -55,6 +57,9 @@ public class MTEStellarSensor extends MTEHeatSensor {
 
     private Reading reading = Reading.INSTABILITY;
     private boolean analog;
+    /** Every reading of the last second, for the GUI. */
+    private final int[] values = new int[Reading.VALUES.length];
+    private long lastUpdate = Long.MIN_VALUE / 2;
 
     public MTEStellarSensor(int id, String name, String nameRegional, int tier) {
         super(id, name, nameRegional, tier);
@@ -78,6 +83,20 @@ public class MTEStellarSensor extends MTEHeatSensor {
         // The GUI has no threshold for them
         if (reading.isSwitch()) setThreshold(0);
         markDirty();
+    }
+
+    /** From 0 to 100, or -1 when no star tells it anything. */
+    public int getValue(Reading reading) {
+        long age = getBaseMetaTileEntity().getWorld()
+            .getTotalWorldTime() - lastUpdate;
+        return age > 40 ? -1 : values[reading.ordinal()];
+    }
+
+    void update(ToDoubleFunction<Reading> star) {
+        for (Reading each : Reading.VALUES) values[each.ordinal()] = (int) Math.round(star.applyAsDouble(each));
+        setHeatValue((float) star.applyAsDouble(reading));
+        lastUpdate = getBaseMetaTileEntity().getWorld()
+            .getTotalWorldTime();
     }
 
     public boolean isAnalog() {

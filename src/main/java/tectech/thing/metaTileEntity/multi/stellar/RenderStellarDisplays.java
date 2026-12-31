@@ -15,6 +15,7 @@ import org.lwjgl.opengl.GL11;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
+import tectech.thing.metaTileEntity.multi.stellar.StellarReadout.Bay;
 import tectech.thing.metaTileEntity.multi.stellar.StellarReadout.Constant;
 import tectech.thing.metaTileEntity.multi.stellar.StellarReadout.Gauge;
 
@@ -33,6 +34,8 @@ final class RenderStellarDisplays {
 
     /** From the hologram to the middle of a pane, in blocks, and how far a pane turns towards the viewer. */
     private static final float PANE_DISTANCE = 3.95F, PANE_ANGLE = 25;
+    /** Blocks for each pixel of a sign above the hatches. */
+    private static final float SIGN_SCALE = 0.02F;
     /** What the panes show, for Tier I and for the stars after it. */
     private static final Constant[] LEFT = { Constant.TEMPERATURE, Constant.COOLANT },
         RIGHT = { Constant.ENERGY, Constant.YIELD },
@@ -143,6 +146,58 @@ final class RenderStellarDisplays {
             GL11.glPopMatrix();
         }
         end();
+    }
+
+    /**
+     * The name of a group of hatches, and what is wrong with them.
+     *
+     * @param bay or null for the hatches of the front wall
+     * @param yaw degrees from south to where the viewer stands
+     */
+    static void sign(Bay bay, StellarReadout.Hologram hologram, float yaw, double x, double y, double z) {
+        begin();
+        flat();
+        GL11.glTranslated(x, y, z);
+        GL11.glRotatef(yaw, 0, 1, 0);
+        // On the face of the wall
+        GL11.glTranslatef(0, 0, 0.52F);
+        GL11.glScalef(SIGN_SCALE, -SIGN_SCALE, SIGN_SCALE);
+        float half = (bay == null ? 5 : bay.width) / 2F / SIGN_SCALE - 2;
+        glass(-half, -21, half, 21, 235);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        quad(-half, 18, half, 21, 0.1F, bay == null ? GREY : bay.color, 255);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glTranslatef(0, 0, 0.2F);
+        if (bay == null) {
+            fitted(StatCollector.translateToLocal("tt.stellar_bay.other"), -15, 1.6F, 2 * half - 8, 0xE8EEF2);
+            fitted(StatCollector.translateToLocal("tt.stellar_bay.other.detail"), 3, 1.2F, 2 * half - 8, GREY);
+        } else {
+            Bay.State state = Bay.State.VALUES[hologram.bays()[bay.ordinal()]];
+            fitted(StatCollector.translateToLocal(bay.key()), -15, 1.6F, 2 * half - 8, 0xE8EEF2);
+            int color = switch (state) {
+                case FED -> GREEN;
+                case UNUSED -> GREY;
+                // A lit star is about to suffer from it
+                default -> hologram.dwarf() ? RED : ORANGE;
+            };
+            fitted(bayText(bay, state, hologram), 3, 1.2F, 2 * half - 8, color);
+        }
+        end();
+    }
+
+    private static String bayText(Bay bay, Bay.State state, StellarReadout.Hologram hologram) {
+        if (state == Bay.State.FED && bay == Bay.COOLANT) return flow(Constant.COOLANT, hologram);
+        if (state == Bay.State.FED && hologram.dwarf()) {
+            if (bay == Bay.DTR) return flow(Constant.DTR, hologram);
+            if (bay.core() < hologram.mix().length) return hologram.mix()[bay.core()] + " %";
+        }
+        return StatCollector.translateToLocal(state.key());
+    }
+
+    private static String flow(Constant constant, StellarReadout.Hologram hologram) {
+        Gauge gauge = hologram.gauges()[constant.ordinal()];
+        String target = Float.isNaN(gauge.target()) ? "" : " / " + value(gauge.target());
+        return value(gauge.value()) + target + " " + constant.unit;
     }
 
     /** The name and the value on the left, the last five minutes on the right. */
