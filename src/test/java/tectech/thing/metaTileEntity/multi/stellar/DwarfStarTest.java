@@ -1,7 +1,9 @@
 package tectech.thing.metaTileEntity.multi.stellar;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -18,10 +20,13 @@ class DwarfStarTest {
         return star;
     }
 
+    /** Half way on a log scale between the easiest and the hardest recipes, so 40% White Dwarf is ideal. */
+    private static final long STARTUP = Math.round(Math.sqrt(4e7 * 6e9));
+
     @Test
     void flowsOnTheirTargetsKeepItStable() {
         DwarfStar star = lit();
-        star.setHeatSetting(100);
+        System.arraycopy(new double[] { 0.4, 0.4, 0.2 }, 0, star.mix, 0, 3);
         double coolant = star.coolantTarget, dtr = star.dtrTarget;
         for (int second = 0; second < 1200; second++) {
             double mass = StellarTier.DWARF.mass(1, 10, second * 20);
@@ -31,15 +36,14 @@ class DwarfStarTest {
             dtr = star.dtrTarget;
         }
         assertEquals(0, star.instability);
-        assertEquals(8, star.speedBonus(), 1e-6);
-        assertTrue(star.efficiency() > 1);
+        assertEquals(8, star.speedBonus(STARTUP), 1e-6);
+        assertTrue(star.efficiency() > 0.9);
     }
 
     /** One regulator and one sensor for each fluid, set for a full star. */
     @Test
     void sensorsAndRegulatorsAreEnough() {
         DwarfStar star = lit();
-        star.setHeatSetting(100);
         double[] hatch = new double[2];
         double worst = 0;
         for (int second = 0; second < 3600; second++) {
@@ -73,14 +77,46 @@ class DwarfStarTest {
         int cores = 0;
         for (int second = 0; second < 100; second++) {
             if (star.advanceCycle(10)) {
-                star.feed(true);
+                star.feed(new double[] { 0.6, 0.2, 0.2 });
                 cores++;
             }
         }
         assertTrue(cores >= 9 && cores <= 10, cores + " cores");
-        star.feed(false);
+        star.feed(null);
         assertFalse(star.produces());
         assertEquals(1, star.targetMass());
+    }
+
+    @Test
+    void theMixIsClampedAndCostsOneCycle() {
+        int[][] hatches = { { 48, 0, 0 }, { 1000, 1000, 1000 }, { 48, 48, 2 }, { 1, 30, 47 } };
+        for (int[] held : hatches) {
+            double sum = 0;
+            for (double share : DwarfStar.offeredMix(held)) {
+                assertTrue(share >= 0.2 && share <= 0.6);
+                sum += share;
+            }
+            assertEquals(1, sum, 1e-9);
+        }
+        assertArrayEquals(new int[] { 16, 16, 16 }, DwarfStar.cycleParts(new int[] { 1000, 1000, 1000 }));
+        int[] parts = DwarfStar.cycleParts(new int[] { 48, 10, 10 });
+        assertEquals(DwarfStar.CYCLE_MB, parts[0] + parts[1] + parts[2]);
+    }
+
+    @Test
+    void aMissingCoreDrainsNothing() {
+        assertNull(DwarfStar.cycleParts(new int[] { 48, 48, 0 }));
+        assertNull(DwarfStar.cycleParts(new int[] { 15, 15, 15 }), "total too short");
+    }
+
+    @Test
+    void theMixSetsSpeedAndWindow() {
+        assertEquals(0.25, DwarfStar.idealWhiteShare(40_000_000L), 1e-9);
+        assertEquals(0.55, DwarfStar.idealWhiteShare(6_000_000_000L), 1e-9);
+        assertEquals(8, DwarfStar.mixBonus(0.25, 40_000_000L), 1e-9);
+        assertEquals(1, DwarfStar.mixBonus(0.6, 40_000_000L), 1e-9);
+        assertEquals(0.1, DwarfStar.safeWindow(0.2), 1e-9);
+        assertEquals(0.3, DwarfStar.safeWindow(0.6), 1e-9);
     }
 
     @Test

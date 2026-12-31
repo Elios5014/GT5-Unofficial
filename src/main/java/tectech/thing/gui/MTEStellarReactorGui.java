@@ -149,6 +149,16 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("coolantTarget", coolantTarget);
         syncManager.syncValue("dtr", dtr);
         syncManager.syncValue("dtrTarget", dtrTarget);
+        DoubleSyncValue white = new DoubleSyncValue(() -> star.mix[DwarfStar.WHITE]);
+        DoubleSyncValue black = new DoubleSyncValue(() -> star.mix[DwarfStar.BLACK]);
+        DoubleSyncValue universium = new DoubleSyncValue(() -> star.mix[DwarfStar.UNIVERSIUM]);
+        DoubleSyncValue ideal = new DoubleSyncValue(multiblock::getIdealWhiteShare);
+        DoubleSyncValue window = new DoubleSyncValue(star::window);
+        syncManager.syncValue("mixWhite", white);
+        syncManager.syncValue("mixBlack", black);
+        syncManager.syncValue("mixUniversium", universium);
+        syncManager.syncValue("idealWhite", ideal);
+        syncManager.syncValue("window", window);
         BooleanSyncValue on = new BooleanSyncValue(
             () -> star.state == DwarfStar.State.LIT || star.state == DwarfStar.State.HOLDING,
             multiblock::setStarOn).allowC2S();
@@ -156,7 +166,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         return new ModularPanel("starPanel").relative(parent)
             .leftRel(1)
             .topRel(0)
-            .size(150, 144)
+            .size(150, 182)
             .child(
                 Flow.column()
                     .full()
@@ -168,9 +178,12 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                             .asWidget()
                             .size(140, 28))
                     .child(createRow("load", createField(star::getLoad, star::setLoad)))
-                    .child(createRow("heat", createField(star::getHeatSetting, star::setHeatSetting)))
-                    .child(flowLine("coolant_target", coolant, coolantTarget))
-                    .child(flowLine("dtr_target", dtr, dtrTarget))
+                    .child(mixLine("mix.white", white, state, 10))
+                    .child(mixLine("mix.black", black, state, 10))
+                    .child(mixLine("mix.universium", universium, state, 10))
+                    .child(mixLine("mix.ideal", ideal, state, 18))
+                    .child(flowLine("coolant_target", coolant, coolantTarget, window))
+                    .child(flowLine("dtr_target", dtr, dtrTarget, window))
                     .child(
                         createRow(
                             "ignite",
@@ -187,11 +200,20 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         return cooldown > 0 ? text("state.cooldown", cooldown) : text(ready ? "state.ready" : "state.out");
     }
 
+    /** A share of the mix, hidden without a star, or without a recipe for the ideal one. */
+    private static IWidget mixLine(String key, DoubleSyncValue share, EnumSyncValue<DwarfStar.State, ?> state,
+        int height) {
+        return IKey.dynamic(() -> EnumChatFormatting.WHITE + text(key, Math.round(100 * share.getDoubleValue())))
+            .asWidget()
+            .size(140, height)
+            .setEnabledIf(ignored -> state.getValue() != DwarfStar.State.OUT && share.getDoubleValue() > 0);
+    }
+
     /** Green when the flow is in the safe window. */
-    private static IWidget flowLine(String key, LongSyncValue flow, LongSyncValue target) {
+    private static IWidget flowLine(String key, LongSyncValue flow, LongSyncValue target, DoubleSyncValue window) {
         return IKey.dynamic(() -> {
             double error = Math.abs(flow.getLongValue() - target.getLongValue());
-            boolean safe = error <= StellarTier.DWARF.safeWindow(0, 0) * target.getLongValue();
+            boolean safe = error <= window.getDoubleValue() * target.getLongValue();
             return (safe ? EnumChatFormatting.DARK_GREEN : EnumChatFormatting.DARK_RED)
                 + text(key, flow.getLongValue(), target.getLongValue());
         })

@@ -8,8 +8,8 @@ public enum StellarTier {
 
     /** Lit with external EU: it exports nothing, and is never lost. The player only runs its temperature. */
     FUSION(1, 200, 25, 1, 1_200, 1, 1),
-    /** Too light to become a singularity. */
-    DWARF(10, 600, 25, 8, 2_400, 0.2, 0.2),
+    /** Too light to become a singularity. Its safe window widens with its Universium, see {@link DwarfStar}. */
+    DWARF(10, 600, 25, 8, 2_400, 0.1, 0.3),
     /** Heavy enough to leave a black hole behind. */
     STAR(27, 3_500, 2_500, 64, 6_000, 0.1, 0.03);
 

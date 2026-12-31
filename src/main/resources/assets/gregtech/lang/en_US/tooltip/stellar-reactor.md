@@ -24,9 +24,13 @@ Take the plain module apart first, then project the structure with {white:2 to 4
 The maximum temperature is {red:{var:max_temperature} MK}. Each anchor adds {green:100 MK}, {green:400%} to the maximum speed and {red:50%} to the heating
 {gold:{hr}}
 {light_purple:Dwarf star:} the three anchors together can light a star, from the controller
-It takes {white:16 L} of molten {white:White Dwarf Matter}, {gold:Black Dwarf Matter} and {blue:Universium} every {white:10 seconds} at full load, each from the hatches of {white:its own dock}
-It exports up to {green:10^15 EU/t} to the wireless network, or powers the fusion for free with up to {green:8x} more speed
-Molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR)}, a by-product of the Dimensionally Transcendent Plasma Forge, must stay within {red:20%} of targets that move with the mass, the heat and the crafts
+It burns {white:48 L} of molten {white:White Dwarf Matter}, {gold:Black Dwarf Matter} and {blue:Universium} every {white:10 seconds} at full load, each from the hatches of {white:its own dock}
+The mix follows the amounts that the three docks hold, with {white:20% to 60%} of each core. Each cycle renews {white:5%} of the star
+{white:White Dwarf} is heat: up to {green:8x} speed at the recipe's ideal share ({green:25%} to {green:55%}, higher for harder recipes), none {red:20 points} away, but more coolant
+{gold:Black Dwarf} is density: the best yield goes from {green:70%} to {green:120%} and export from {green:60%} to {green:100%} between {white:20%} and {white:50%}, but more DTR
+{blue:Universium} is calm: the safe window of both flows goes from {red:10%} to {green:30%} between {white:20%} and {white:60%}
+It exports up to {green:10^15 EU/t} to the wireless network, or powers the fusion for free
+Molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR)}, a by-product of the Dimensionally Transcendent Plasma Forge, must stay in the safe window of targets that move with the mass, the mix and the crafts
 Otherwise it gets {red:unstable}, slows down, starts no recipe above {red:70%} instability, and goes out at {red:100%}: its cores and the recipe are lost, and it cools down for {red:5 minutes}
 A {white:Stellar Sensor Hatch} tells which flow is wrong
 {gold:{hr}}

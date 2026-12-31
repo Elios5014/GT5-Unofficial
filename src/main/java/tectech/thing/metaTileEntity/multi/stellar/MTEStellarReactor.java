@@ -157,6 +157,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private long landingTick = NOT_LANDING;
     private boolean animationDisabled;
     private int idleTicks;
+    /** Startup EU of the running recipe, 0 without one. */
+    private long recipeStartup;
     /** Highest startup cost paid since the core was last cold. */
     private long paidStartup;
     /** The most coolant a fusion core takes, and what the hatches really gave, in mB/t. */
@@ -585,7 +587,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public void setStarOn(boolean on) {
         if (star.isLit()) {
             star.state = on ? DwarfStar.State.LIT : DwarfStar.State.STOPPING;
-        } else if (on && canIgnite() && takeCores()) {
+        } else if (on && canIgnite() && takeCores() != null) {
             star.ignite();
             overheating = false;
             overheatSeconds = 0;
@@ -595,7 +597,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     public boolean canIgnite() {
-        return mMachine && hasAllAnchors() && star.cooldown == 0 && mMaxProgresstime == 0 && hasCores();
+        return mMachine && hasAllAnchors() && star.cooldown == 0 && mMaxProgresstime == 0
+            && DwarfStar.cycleParts(heldCores()) != null;
     }
 
     /**
@@ -625,24 +628,33 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     private static FluidStack[] cores() {
-        return new FluidStack[] { Materials.WhiteDwarfMatter.getMolten(DwarfStar.CORE),
-            Materials.BlackDwarfMatter.getMolten(DwarfStar.CORE), Materials.Universium.getMolten(DwarfStar.CORE) };
+        return new FluidStack[] { Materials.WhiteDwarfMatter.getMolten(DwarfStar.CYCLE_MB),
+            Materials.BlackDwarfMatter.getMolten(DwarfStar.CYCLE_MB),
+            Materials.Universium.getMolten(DwarfStar.CYCLE_MB) };
     }
 
-    private boolean hasCores() {
+    /** What the core hatches hold. Their proportions make the mix. */
+    private int[] heldCores() {
+        FluidStack[] cores = cores();
+        int[] held = new int[cores.length];
+        for (int i = 0; i < cores.length; i++) {
+            cores[i].amount = Integer.MAX_VALUE;
+            held[i] = drain(coreHatches.get(i), cores[i], true);
+        }
+        return held;
+    }
+
+    /** One part from each anchor, or none at all. Returns the burned mix, or null. */
+    private double[] takeCores() {
+        int[] held = heldCores();
+        int[] parts = DwarfStar.cycleParts(held);
+        if (parts == null) return null;
         FluidStack[] cores = cores();
         for (int i = 0; i < cores.length; i++) {
-            if (drain(coreHatches.get(i), cores[i], true) < cores[i].amount) return false;
+            cores[i].amount = parts[i];
+            drain(coreHatches.get(i), cores[i], false);
         }
-        return true;
-    }
-
-    /** One from each anchor, or none at all. */
-    private boolean takeCores() {
-        if (!hasCores()) return false;
-        FluidStack[] cores = cores();
-        for (int i = 0; i < cores.length; i++) drain(coreHatches.get(i), cores[i], false);
-        return true;
+        return DwarfStar.offeredMix(held);
     }
 
     /** One second of a lit star. A broken structure gives it nothing, so it gets unstable. */
@@ -658,7 +670,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         // The parallels are unknown until the first recipe after a restart
         double fusion = !crafting ? 0 : parallels == 0 ? star.fusion : Math.min(1, (double) parallels / MAX_PARALLEL);
         star.update(getSeed(), getWorldTime(), mass, fusion, coolantFlow, dtrFlow);
-        if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass)) star.feed(complete && takeCores());
+        if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass)) star.feed(complete ? takeCores() : null);
 
         if (star.instability >= 1) {
             star.goOut(true);
@@ -695,7 +707,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     /** EU/t that goes to the wireless network while nothing is crafted. */
     public long getExport() {
-        return star.produces() ? (long) (DwarfStar.TIER.output(getStarMass()) * Math.min(1, star.efficiency())) : 0;
+        return star.produces() ? (long) star.export(getStarMass()) : 0;
     }
 
     private UUID getOwner() {
@@ -734,6 +746,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     public DwarfStar getStar() {
         return star;
+    }
+
+    /** Ideal White Dwarf share for the running recipe, 0 without one. */
+    public double getIdealWhiteShare() {
+        return mMaxProgresstime > 0 && recipeStartup > 0 ? DwarfStar.idealWhiteShare(recipeStartup) : 0;
     }
 
     public boolean hasAllAnchors() {
@@ -976,6 +993,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 double energy = energy(recipe) * calculatedParallels * StellarTier.storedEnergy(efficiency(recipe));
                 pendingEnergy = Math.max(0, energy);
                 storedEnergy = Math.max(0, storedEnergy + Math.min(0, energy));
+                recipeStartup = startupThreshold(recipe);
                 long cost = startupCost(recipe);
                 if (cost > 0) {
                     temperature = temperatureFor(recipe);
@@ -988,7 +1006,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     private double speed(GTRecipe recipe) {
-        if (star.isLit()) return SPEED * star.speedBonus();
+        if (star.isLit()) return SPEED * star.speedBonus(startupThreshold(recipe));
         return SPEED
             * StellarTier.fusionSpeed(temperatureFor(recipe), recipeTemperature(recipe), Integer.bitCount(anchors));
     }
@@ -1009,8 +1027,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return (double) recipe.mEUt * recipe.mDuration;
     }
 
+    private static long startupThreshold(GTRecipe recipe) {
+        return recipe.getMetadataOrDefault(GTRecipeConstants.FUSION_THRESHOLD, 0L);
+    }
+
     private static double recipeTemperature(GTRecipe recipe) {
-        return StellarTier.fusionTemperature(recipe.getMetadataOrDefault(GTRecipeConstants.FUSION_THRESHOLD, 0L));
+        return StellarTier.fusionTemperature(startupThreshold(recipe));
     }
 
     /** Paying the startup cost heats the core to what the recipe needs. */
@@ -1027,7 +1049,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** What is still to pay before this recipe can run. A hot core only pays the difference with its last payments. */
     private long startupCost(GTRecipe recipe) {
         if (star.isLit()) return 0;
-        return Math.max(0, recipe.getMetadataOrDefault(GTRecipeConstants.FUSION_THRESHOLD, 0L) - paidStartup);
+        return Math.max(0, startupThreshold(recipe) - paidStartup);
     }
 
     private long getStoredHatchEU() {
@@ -1061,12 +1083,14 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         super.outputAfterRecipe();
         storedEnergy = Math.min(StellarTier.ENERGY_CAPACITY, storedEnergy + pendingEnergy);
         pendingEnergy = 0;
+        recipeStartup = 0;
     }
 
     @Override
     public void stopMachine(@NotNull ShutDownReason reason) {
         paidStartup = 0;
         pendingEnergy = 0;
+        recipeStartup = 0;
         super.stopMachine(reason);
     }
 
@@ -1107,6 +1131,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tag.setLong("landingTick", landingTick);
         tag.setBoolean("animationDisabled", animationDisabled);
         tag.setLong("paidStartup", paidStartup);
+        tag.setLong("recipeStartup", recipeStartup);
         tag.setDouble("temperature", temperature);
         tag.setInteger("overheatSeconds", overheatSeconds);
         tag.setBoolean("overheating", overheating);
@@ -1127,6 +1152,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         landingTick = tag.hasKey("landingTick") ? tag.getLong("landingTick") : NOT_LANDING;
         animationDisabled = tag.getBoolean("animationDisabled");
         paidStartup = tag.getLong("paidStartup");
+        recipeStartup = tag.getLong("recipeStartup");
         temperature = tag.getDouble("temperature");
         overheatSeconds = tag.getInteger("overheatSeconds");
         overheating = tag.getBoolean("overheating");

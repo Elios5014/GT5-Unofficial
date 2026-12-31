@@ -62,15 +62,15 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 
 ### Composition of the Star
 
-**Decided:** the mix of the three cores sets the properties of the star, each recipe has an ideal mix, and the heat setting of the controller goes away. **The rest is proposed (P). Not built yet.**
+**Decided:** the mix of the three cores sets the properties of the star, each recipe has an ideal mix, and the heat setting of the controller goes away. **The rest is proposed (P). Built in game.**
 
 | Core | Property | More of it | Its price |
 | --- | --- | --- | --- |
 | White Dwarf | Heat | Reaches the ideal heat of harder fusion recipes | More coolant |
 | Black Dwarf | Density | Better yield, and more export | More DTR |
-| Universium | Calm | Wider safe window and weaker drift | None, but it takes the place of the two others |
+| Universium | Calm | Wider safe window | None, but it takes the place of the two others |
 
-- **Mix:** a cycle burns 48 L in all at full load, instead of 16 L of each. The mix is what reaches the three core hatches, as for the coolant. Each core must be between 20% and 60% of the mix. With an unlimited supply of all three, the mix is one third of each.
+- **Mix:** a cycle burns 48 L in all at full load, instead of 16 L of each. The mix follows the amounts held by the three core hatches, as they were delivered. Each core must be between 20% and 60% of the mix. Hatches that are all full give one third of each, so the supplies must be regulated.
 - **Inertia:** each cycle renews 5% of the star, so half of a change takes a little over two minutes at full load. The player prepares the star for the next recipe instead of flipping a switch.
 - **Ideal heat:** from 25% White Dwarf for a fusion recipe with 40 million EU of startup to 55% for one with 6 billion EU, on a logarithmic scale. The speed bonus is 8x on the ideal, 1x at 20 points from it, and in between 8^(1 - distance / 20). Too hot is as bad as too cold.
 - **Density:** the yield goes from 70% at 20% Black Dwarf to 120% at 50%. Export goes from 60% to 100% of its value, and never above 10^15 EU/t.
