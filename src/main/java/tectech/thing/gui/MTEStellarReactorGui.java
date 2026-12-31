@@ -4,6 +4,7 @@ import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor.perSecond;
 import static tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor.text;
 
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -35,6 +36,7 @@ import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import tectech.thing.metaTileEntity.multi.stellar.DwarfStar;
+import tectech.thing.metaTileEntity.multi.stellar.MTEStellarMetalworks;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarReactor;
 import tectech.thing.metaTileEntity.multi.stellar.StellarTier;
 
@@ -95,7 +97,29 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         // The panel of a lit star shows its flows, and it never lacks energy
         addLine(terminal, small, () -> text("coolant", flow.getLongValue()));
         addLine(terminal, small, () -> text("energy", energy.getDoubleValue(), StellarTier.ENERGY_CAPACITY));
+        BooleanSyncValue full = new BooleanSyncValue(() -> multiblock.nextTier() == StellarTier.STAR);
+        syncManager.syncValue("starFull", full);
+        for (int i = 0; i < 4; i++) {
+            int dock = i;
+            IntSyncValue berth = new IntSyncValue(() -> multiblock.readBerth(dock));
+            syncManager.syncValue("starBerth" + i, berth);
+            addLine(terminal, full::getBoolValue, () -> berthText(dock, berth.getIntValue()));
+        }
         return terminal;
+    }
+
+    /** @param berth see {@link MTEStellarReactor#readBerth} */
+    private String berthText(int dock, int berth) {
+        String key = LANG + "berth.";
+        String module = berth == 0 ? EnumChatFormatting.GRAY + StatCollector.translateToLocal(key + "free")
+            : StatCollector.translateToLocal(MTEStellarMetalworks.Process.VALUES[berth / 2 - 1].key());
+        if (berth > 0 && berth % 2 == 0) module = StatCollector.translateToLocalFormatted(key + "waiting", module);
+        if (berth % 2 == 1) module = EnumChatFormatting.GREEN + module;
+        return StatCollector.translateToLocalFormatted(
+            key + multiblock.getBerthSide(dock)
+                .name()
+                .toLowerCase(Locale.ROOT),
+            module);
     }
 
     private static void addLine(ListWidget<IWidget, ?> terminal, BooleanSupplier visible, Supplier<String> line) {

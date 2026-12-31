@@ -111,10 +111,15 @@ import static gregtech.api.enums.MetaTileEntityIDs.OpticalSlaveConnector;
 import static gregtech.api.enums.MetaTileEntityIDs.Ownerdetector;
 import static gregtech.api.enums.MetaTileEntityIDs.QuantumComputer;
 import static gregtech.api.enums.MetaTileEntityIDs.Researchstation;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarBendingModule;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarController;
-import static gregtech.api.enums.MetaTileEntityIDs.StellarMetalworks;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarCuttingModule;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarExtruderModule;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarForgeModule;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarLatheModule;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarReactor;
 import static gregtech.api.enums.MetaTileEntityIDs.StellarSensor;
+import static gregtech.api.enums.MetaTileEntityIDs.StellarWiremillModule;
 import static gregtech.api.enums.MetaTileEntityIDs.TeslaTower;
 import static gregtech.api.enums.MetaTileEntityIDs.TestFactoryHatch;
 import static gregtech.api.enums.MetaTileEntityIDs.TestFactoryPipe;
@@ -1359,11 +1364,42 @@ public class MachineLoader implements Runnable {
         Machine_Multi_StellarReactor.set(
             new MTEStellarReactor(StellarReactor.ID, "multimachine.stellar_reactor", "Stellar Confinement Reactor")
                 .getStackForm(1L));
-        tectech.thing.CustomItemList.Machine_Multi_StellarMetalworks.set(
+        tectech.thing.CustomItemList.Machine_Multi_StellarBendingModule.set(
             new MTEStellarMetalworks(
-                StellarMetalworks.ID,
-                "multimachine.stellar_metalworks",
-                "Stellar Metalworking Module").getStackForm(1L));
+                StellarBendingModule.ID,
+                "multimachine.stellar_bending_module",
+                "Stellar Bending Module",
+                MTEStellarMetalworks.Process.BENDING).getStackForm(1L));
+        tectech.thing.CustomItemList.Machine_Multi_StellarWiremillModule.set(
+            new MTEStellarMetalworks(
+                StellarWiremillModule.ID,
+                "multimachine.stellar_wiremill_module",
+                "Stellar Wiremill Module",
+                MTEStellarMetalworks.Process.WIREMILL).getStackForm(1L));
+        tectech.thing.CustomItemList.Machine_Multi_StellarCuttingModule.set(
+            new MTEStellarMetalworks(
+                StellarCuttingModule.ID,
+                "multimachine.stellar_cutting_module",
+                "Stellar Cutting Module",
+                MTEStellarMetalworks.Process.CUTTING).getStackForm(1L));
+        tectech.thing.CustomItemList.Machine_Multi_StellarLatheModule.set(
+            new MTEStellarMetalworks(
+                StellarLatheModule.ID,
+                "multimachine.stellar_lathe_module",
+                "Stellar Lathe Module",
+                MTEStellarMetalworks.Process.LATHE).getStackForm(1L));
+        tectech.thing.CustomItemList.Machine_Multi_StellarExtruderModule.set(
+            new MTEStellarMetalworks(
+                StellarExtruderModule.ID,
+                "multimachine.stellar_extruder_module",
+                "Stellar Extruder Module",
+                MTEStellarMetalworks.Process.EXTRUDING).getStackForm(1L));
+        tectech.thing.CustomItemList.Machine_Multi_StellarForgeModule.set(
+            new MTEStellarMetalworks(
+                StellarForgeModule.ID,
+                "multimachine.stellar_forge_module",
+                "Stellar Forge Module",
+                MTEStellarMetalworks.Process.FORGING).getStackForm(1L));
         tectech.thing.CustomItemList.StellarController
             .set(new MTEStellarController(StellarController.ID, "hatch.stellarcontroller").getStackForm(1L));
         tectech.thing.CustomItemList.StellarSensor.set(

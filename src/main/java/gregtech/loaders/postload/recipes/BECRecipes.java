@@ -660,20 +660,13 @@ public class BECRecipes implements Runnable {
             .eut(TierEU.RECIPE_UXV)
             .addTo(TecTechRecipeMaps.condensateMixingRecipes);
 
-        // Stellar Metalworking Module
-        addBec(
-            CustomItemList.Machine_Multi_StellarMetalworks.get(1),
-            new ItemStack[] { ItemList.StellarFrameCasing.get(64), ItemList.BlackDwarfVentCasing.get(16),
-                ItemList.Robot_Arm_UXV.get(4), ItemList.Electric_Piston_UXV.get(4),
-                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 4),
-                ItemList.MetaMaterial_ResonanceChamber2.get(16) },
-            nanites(2, 4, 3, 3, 4, 4),
-            new FluidStack[] { CondensateType.StrangeMatter.getEntangled(64 * INGOTS),
-                CondensateType.ChromaticGlass.getEntangled(512 * INGOTS),
-                CondensateType.Infinity.getEntangled(128 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(128 * INGOTS) },
-            1800 * SECONDS,
-            4 * TierEU.RECIPE_UXV);
+        // Stellar craft modules, each around its own tool
+        addStellarModule(CustomItemList.Machine_Multi_StellarBendingModule, ItemList.Electric_Piston_UXV.get(8));
+        addStellarModule(CustomItemList.Machine_Multi_StellarWiremillModule, ItemList.Electric_Motor_UXV.get(8));
+        addStellarModule(CustomItemList.Machine_Multi_StellarCuttingModule, ItemList.Emitter_UXV.get(8));
+        addStellarModule(CustomItemList.Machine_Multi_StellarLatheModule, ItemList.Robot_Arm_UXV.get(8));
+        addStellarModule(CustomItemList.Machine_Multi_StellarExtruderModule, ItemList.Electric_Pump_UXV.get(8));
+        addStellarModule(CustomItemList.Machine_Multi_StellarForgeModule, ItemList.Field_Generator_UXV.get(2));
 
         // Stellar Sensor Hatch
         addBec(
@@ -956,6 +949,21 @@ public class BECRecipes implements Runnable {
             .duration(duration)
             .eut(eut)
             .addTo(TecTechRecipeMaps.condensateAssemblingRecipes);
+    }
+
+    private void addStellarModule(CustomItemList module, ItemStack tool) {
+        addBec(
+            module.get(1),
+            new ItemStack[] { ItemList.StellarFrameCasing.get(32), ItemList.BlackDwarfVentCasing.get(8), tool,
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 2),
+                ItemList.MetaMaterial_ResonanceChamber2.get(8) },
+            nanites(2, 4, 3, 4, 4),
+            new FluidStack[] { CondensateType.StrangeMatter.getEntangled(32 * INGOTS),
+                CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            900 * SECONDS,
+            4 * TierEU.RECIPE_UXV);
     }
 
     /// Cosmic solder condensate: transcendent metal at tier 0, boundless cosmic solder thereafter.
