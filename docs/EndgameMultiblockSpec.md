@@ -202,14 +202,15 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 - Neither the upgrade, the Astral Array Fabricator nor the Collapse Anchor may need a Universal Collapser or a Stargate part. The upgrade must not need Horizon Condensate either. The Stargate recipes are not in this repository, so check the window in the full pack.
 - Reserve output space for a full lot before the cycle starts. A cycle that leaves the safe windows gives no condensate, even if the star recovers.
 
-**Uses (decided):** Horizon Condensate gates endgame recipes, in a contained quantity of about a million liters. Not coded: the recipes below are to be discussed first. The Collapse Anchor no longer takes any **(P)**: R wants it cheaper and reachable at the end of Tier 1.5.
+**Rule (decided):** a condensate is never solidified and exists only in the BEC's storage. The star sends Horizon Condensate straight into the BEC network through a BEC connector hatch, as the BEC Generator does, and never into an output hatch. It has no molten form, no generator recipe and no cell the player can fill. If the network has no room, the star holds.
+
+**Uses (decided):** Horizon Condensate gates endgame recipes, in a contained quantity of about a million liters. Because of the rule, they can only be BEC recipes. The Collapse Anchor takes none (decided): it must be cheaper and reachable at the end of Tier 1.5. Not coded: the recipe below is to be discussed first.
 
 | Recipe **(P)** | Amount | Needed for the Stargate |
 | --- | --- | --- |
-| Flawless Amalgatite, in the Large Chemical Reactor | 17 L per gem, so 51 L per Exquisite gem and 1,008,576 L for the 19,776 of one Stargate. The last step cannot take it: the autoclave has a single fluid input | Yes, 309 chevrons of 64 Exquisite gems |
-| Wireless UXV laser target | 25,000 L each | No |
+| Stargate Chevron, in the BEC Assembler (NewHorizonsCoreMod) | 3,000 L each, 936,000 L for the 312 of one Stargate with its controller (309 without) | Yes. A BEC recipe holds 4 condensates and this one is full, so it replaces the 256,000 L of Boundless Cosmic Solder |
 
-- **Rate (P):** 2 L/t at full load, so a million liters takes 6 h 57 min and gives up about 10^22 EU. At half load the rate is 8 times lower. 1 L of molten Strange Matter gives 10 L.
+- **Rate (P):** 2 L/t at full load, so 936,000 L take 6 h 30 min and give up about 9 x 10^21 EU. At half load the rate is 8 times lower. 1 L of molten Strange Matter gives 10 L.
 - **Never in:** MagMatter nanites, UXV components, Eye of Harmony or Forge of the Gods parts. The Astral Array Fabricator needs a MagMatter nanite in the BEC, so gating that nanite would lock the player out of the condensate.
 
 ## Crafting Modules
@@ -313,7 +314,7 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 3. After the Astral Array Fabricator, make Strange Matter, add the fourth anchor, and light the full star.
 4. Once Astral Array Fabricators are mass-produced, build the Condensation Core and produce Horizon Condensate. This comes before the Stargate.
 5. **Collapse Anchor, at the end of Tier 1.5 (decided: cheap, made in the BEC's condensate mixer):** 4 Universium Vent Casings + 16 Black Dwarf Matter plates + 64 ingots of Universium condensate + 16 ingots of Eternity condensate, 10 minutes at UXV **(P)**. It must need neither the END upgrade of the Forge of the Gods nor an Astral Array Fabricator, because its purpose is to skip them for the Universal Collapser. MagMatter (EE upgrade) and the EoH remain needed for that module.
-6. **Decided:** the Universal Collapser takes 1 Collapse Anchor in place of its Graviton Shard. The Stargate base needs 4 Collapsers, so it needs 4 Collapse Anchors, and the reactor is required to finish the pack. The recipe is in NewHorizonsCoreMod (`ScriptFoundryRecipes`), so this change is not made in this repository. Do not replace Graviton Shards anywhere else. Other recipes may use Collapse Anchors in their own right.
+6. **Decided:** the Universal Collapser takes 1 Collapse Anchor in place of its Graviton Shard. The Stargate base needs 4 Collapsers and its controller 1, so it needs 5 Collapse Anchors, and the reactor is required to finish the pack. The recipe is in NewHorizonsCoreMod (`ScriptFoundryRecipes`), so this change is not made in this repository. Do not replace Graviton Shards anywhere else. Other recipes may use Collapse Anchors in their own right.
 
 `FoundryFakeModuleCostLoader` lists only what installing the Universal Collapser module costs. Find the real craft in the target pack before setting amounts. A **Horizon Lens** for a later UXV optics recipe is a second candidate. Keep it out until it has its own use.
 
