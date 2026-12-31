@@ -15631,6 +15631,7 @@ public class MaterialsInit {
         Materials.Eternity = loadEternity();
         Materials.PrimordialMatter = loadPrimordialMatter();
         Materials.MagMatter = loadMagMatter();
+        Materials.StrangeMatter = loadStrangeMatter();
         Materials.QuarkGluonPlasma = loadQuarkGluonPlasma();
         Materials.PhononMedium = loadPhononMedium();
         Materials.PhononCrystalSolution = loadPhononCrystalSolution();
@@ -16040,6 +16041,19 @@ public class MaterialsInit {
             .setMeltingPoint(2_000_000_000)
             .setBlastFurnaceTemp(1)
             .addSubTag(SubTag.TRANSPARENT)
+            .constructMaterial();
+    }
+
+    private static Materials loadStrangeMatter() {
+        return new MaterialBuilder().setName("StrangeMatter")
+            .setDefaultLocalName("Metastable Strange Matter")
+            .setChemicalFormula("uds")
+            .setFlavorText("Quarks that no longer need a nucleus")
+            .setIconSet(TextureSet.SET_SHINY)
+            .setColor(Dyes.dyeGreen)
+            .setARGB(0xff3dffa8)
+            .addCell()
+            .addFluid()
             .constructMaterial();
     }
 

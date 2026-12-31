@@ -389,6 +389,7 @@ public class MaterialsIDMap extends Int2ObjectOpenHashMap<Materials> {
         r(568, Materials.Ozone);
         r(569, Materials.StableBaryonicMatter);
         r(570, Materials.OilExtraHeavy);
+        r(571, Materials.StrangeMatter);
         r(576, Materials.TPV);
         r(581, Materials.TranscendentMetal);
         r(582, Materials.EnrichedHolmium);

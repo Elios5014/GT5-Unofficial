@@ -183,11 +183,17 @@ public abstract class MTEBECMultiblockBase<TSelf extends MTEBECMultiblockBase<TS
 
     @Override
     public List<RoutedNode<NotableBECFactoryElement, BECRouteInfo>> getRoutedNeighbours() {
+        return getRoutedNeighbours(getRoutedDiscoverySeeds());
+    }
+
+    /** The closest multiblocks behind some hatches only. */
+    protected List<RoutedNode<NotableBECFactoryElement, BECRouteInfo>> getRoutedNeighbours(
+        List<? extends BECFactoryElement> seeds) {
         List<RoutedNode<NotableBECFactoryElement, BECRouteInfo>> nodes = new ArrayList<>();
 
         HashSet<BECFactoryElement> visited = new HashSet<>();
 
-        for (BECFactoryElement seed : getRoutedDiscoverySeeds()) {
+        for (BECFactoryElement seed : seeds) {
 
             Deque<ObjectIntPair<BECFactoryElement>> queue = new ArrayDeque<>();
 

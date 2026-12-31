@@ -19,6 +19,11 @@ public interface IMTERenderer {
         return AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 1, z + 1);
     }
 
+    /** Pass 0 is before the translucent blocks, and pass 1 after them, for glows seen in front of glass. */
+    default boolean shouldRenderInPass(int pass) {
+        return pass == 0;
+    }
+
     default double getMaxRenderDistanceSquared() {
         return 4096.0D;
     }
