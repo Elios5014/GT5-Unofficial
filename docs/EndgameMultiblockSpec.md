@@ -375,6 +375,8 @@ One SSASS peaks near **5.7 x 10^14 EU/t net**, so 32 make about **1.8 x 10^16 EU
 
 ## First DevEnv Slice: Tidal Fault
 
+**The demo was removed on 2026-12-31 (decided).** It remains on the branch `stellar/local-prototype`, and the rest of this section only applies there.
+
 This section describes the existing demo, which was made before the design above was settled. The demo has no complete ring, uses Power and Condensate priorities instead of the three jobs, and collapses from stable in 30 seconds.
 
 **Goal:** test whether players can read the star from the control deck, anticipate a flow change, and intervene before collapse. The DevEnv prototype reuses the controller, UI, and collapse renderer. See the [demo instructions](StellarReactorImplementationPlan.md#play-the-demo) for what is implemented and verified.

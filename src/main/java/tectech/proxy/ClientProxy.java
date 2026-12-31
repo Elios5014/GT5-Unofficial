@@ -27,13 +27,10 @@ import tectech.rendering.EOH.EOHTileEntitySR;
 import tectech.rendering.EOH.ItemRenderEOH;
 import tectech.thing.block.BlockGodforgeGlass;
 import tectech.thing.block.BlockQuantumGlass;
-import tectech.thing.block.BlockStellarPrototype;
 import tectech.thing.block.RenderDoubleSidedGlass;
 import tectech.thing.block.RenderForgeOfGods;
-import tectech.thing.block.RenderStellarPrototype;
 import tectech.thing.block.TileEntityEyeOfHarmony;
 import tectech.thing.block.TileEntityForgeOfGods;
-import tectech.thing.block.TileEntityStellarPrototype;
 import tectech.thing.item.ItemRenderForgeOfGods;
 import tectech.thing.metaTileEntity.multi.stellar.RenderStellarReactor;
 import tectech.thing.metaTileEntity.multi.stellar.TileEntityStellarReactor;
@@ -60,10 +57,6 @@ public class ClientProxy extends CommonProxy {
         RenderInit.onAtlasStitched(RenderForgeOfGods::reload);
         RenderInit.onAtlasStitched(RenderStellarReactor::reload);
         RenderInit.onResourceReload(EOHRenderingUtils::reloadShaders);
-        if (BlockStellarPrototype.ENABLED) {
-            ClientRegistry.bindTileEntitySpecialRenderer(TileEntityStellarPrototype.class, new RenderStellarPrototype());
-            RenderInit.onAtlasStitched(RenderStellarPrototype::reload);
-        }
     }
 
     @Override

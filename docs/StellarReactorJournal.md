@@ -11,10 +11,7 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 - Débits en L/s au lieu de mB/t (**demandé par R**), comme la plupart des machines du pack. L'énergie reste en EU/t.
 - Stellar Sensor Hatch : la mesure se choisit dans son interface. Le tournevis marche toujours. Le seuil n'apparaît que pour l'instabilité.
 - L'infobulle du contrôleur tient sur une page.
-- Les blocs de l'ancien prototype sont cachés de NEI. Ils existent toujours.
-
-**À valider**
-- Supprimer pour de bon l'ancien prototype.
+- L'ancien prototype est supprimé (**demandé par R**) : blocs, commande `/stellardemo`, shaders et tests. Il reste sur la branche `stellar/local-prototype`. Un monde de test où ces blocs sont posés les perdra.
 
 ## 2026-12-31, version 7 : Horizon et formes métastables
 
