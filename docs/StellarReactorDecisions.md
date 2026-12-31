@@ -46,9 +46,11 @@ An idle star therefore heats up and needs more coolant. This replaces the spec's
 | Critical alarm | 70% instability, as in the spec. |
 | Holding state | Kept, for when a core material or output space is missing. |
 
-## Crafting Modules (Proposed)
+## Crafting Modules
 
-Benchmarks and starting values below still need balancing in game.
+**Decided:** the overall module design, fusion and metalworking only, with no other recipe types. The player tunes the star to speed crafts up a lot. Whether the modules are too weak or too strong is judged in game.
+
+**Proposed:** every number, and the tuning rules.
 
 ### Modules and Slots
 
@@ -71,18 +73,20 @@ Tier factor is 13 at UXV. "Parallel" is the number of recipes run at once.
 - Module speed adds no overclock energy penalty.
 - Many cheap recipes already finish in one tick at this stage, so parallels matter more than speed.
 
-### Effect of the Star on the Modules
+### Tuning the Star for Crafting
 
-| Star state | Bonus |
-| --- | --- |
-| Hotter | Fusion Module gets more parallels, up to 4x at the top of the safe range. |
-| Higher pressure | Metalworking Module gets more parallels, up to 4x at the top of the safe range. |
-
-Crafting pushes the star further the same way, so a module makes itself stronger while making the star harder to hold. The bonus is capped and applies only while the star is stable.
+- The controller has two settings, **target heat** and **target pressure**, each from 0% to 100%. The player reaches them with the coolant and DTR valves.
+- Heat speeds up the Fusion Module, and pressure speeds up the Metalworking Module.
+- The bonus doubles six times over the range: 1x at 0%, 8x at 50% and **64x at 100%**. Going from 90% to 100% is worth much more than going from 0% to 10%.
+- The bonus shortens the batch first. Once a batch reaches one tick, the rest of the bonus becomes extra parallels, so it is never wasted.
+- The price is stability. At 0% the safe window is +/-10% per stabilizer. At 100% it is +/-3%, the drift is stronger and both stabilizers cost more. The critical alarm still leaves at least 200 ticks to react.
+- Both settings can be high together, which is the hardest way to run the star.
+- The bonus applies only while the star is stable. Leaving the safe window returns it to 1x until the star is stable again.
 
 ### Effect of the Modules on the Star
 
-- The push depends on the energy of the batch, not on the number of crafts. Splitting or merging batches gives no advantage.
+- The push depends on how close a module is to its own maximum power, not on the number of crafts. Splitting or merging batches gives no advantage.
+- It is not measured against the star's output. A Fusion or Metalworking Module running UXV recipes at 64x uses about 1.4 x 10^14 EU/t, so four of them use only about 3% of the 2 x 10^16 EU/t target. Stability is the limit on crafting, not power.
 - It builds up over the first seconds of a batch and fades after it, so automation has time to react.
 
 ### Power and Failure
@@ -91,6 +95,21 @@ Crafting pushes the star further the same way, so a module makes itself stronger
 - A batch starts only if the inputs, the output space, the running power and any fusion startup energy are all available. Otherwise it waits and takes nothing.
 - If power drops during a batch, the batch pauses and keeps its progress and inputs.
 - Shutdown finishes or pauses running batches and starts no new ones. In a collapse, everything inside the modules is lost.
+
+## Building It with Existing Tools
+
+**Decided:** use GTNH's existing tools for the multiblock instead of custom systems. The parts below are the ones found in this repository.
+
+| Need | Existing tool |
+| --- | --- |
+| Shape | Build it in Creative, then export it with the Debug Structure Writer (`MTEDebugStructureWriter`). |
+| Structure check, hologram and auto-build | StructureLib through `ISurvivalConstructable`. |
+| Controller base | `MTEExtendedPowerMultiBlockBase`, as used by the antimatter machines. |
+| Hatches | `HatchElementBuilder`. |
+| Linked modules | The Forge of the Gods pattern: `MTEBaseModule` with `connect()` and `disconnect()`. |
+| Recipes in modules | `ProcessingLogic` with the existing recipe maps. |
+| EU export | `WirelessNetworkManager`. |
+| Singularity visuals | `BlackholeRenderer` as a starting point. |
 
 ## Still Open
 
