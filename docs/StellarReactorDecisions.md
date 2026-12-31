@@ -16,7 +16,7 @@ Last updated: 2026-12-31
 | Star operation | The star always keeps running, and its stabilizer needs change over time. Hatches must show whether it is stable and which stabilizer is wrong. |
 | What changes the star | Crafts in the modules, a pseudo-random pattern and the power drawn. See the table below. |
 | Several reactors | Allowed, but hard to run together, so they are not spammed. Every active star feeding the same team's wireless network destabilizes the others, at any distance and in any dimension. |
-| Final look | A ring distorted by the star, in the style of the author's Tidal Fault concept (`AsterionTidalFault.svg`). This replaces that concept's rule against a continuous ring. |
+| Final look | A ring distorted by the star, keeping everything from the author's Tidal Fault concept (`AsterionTidalFault.svg`) except its rule against a continuous ring. Tier I is already distorted, but less than Tier II. |
 | Collapse | The singularity pulls in the whole base, not only the reactor. It grows slowly to about 128 blocks, and what it absorbs is lost for good. A server config sets the radius and can turn it off. |
 
 ### Star Effects
@@ -39,8 +39,8 @@ An idle star therefore heats up and needs more coolant. This replaces the spec's
 | Power target | About 2 x 10^16 EU/t net for one reactor at full load. |
 | Condensate mixer | New BEC module: two condensates and a solid reactant in, continuous molten Strange Matter out. It replaces the BEC Assembler recipe before the upstream pull request. |
 | Mixer ingredients | Quark Gluon Plasma condensate and a solid neutronium item. The second condensate is open: Universium is unlikely, and a new resource from an Eye of Harmony rework is possible. |
-| Ring layout | Tier I is a flat ring with four plain anchor bases around a small fusion core. The Tier II upgrade turns the bases into the four anchors, in place, and replaces only the spans between them with warped ones. First block model: 43 x 43 blocks, 5 tall in Tier I and 16 tall in Tier II. |
-| Live distortion | The blocks never move. The renderer adds extra sag as star mass grows and breaks the spans at collapse. |
+| Ring layout | Both tiers share the four curved arms at offset levels, the coolant and DTR lines and the control deck outside the ring. Tier I uses plain arms around a small fusion core. The upgrade turns the arms into the four anchors, in place, and rebuilds only the spans with a stronger bend. Second block model: 47 x 35 blocks without the deck, 16 tall in Tier I and 20 tall in Tier II. |
+| Live distortion | The placed blocks never move. In Tier II they have the low-mass shape. The renderer adds deeper sag as star mass grows and breaks the spans at collapse. |
 | Random pattern | Each star saves its own pattern, so reloading or copying another star's timings gives no advantage. |
 | Critical alarm | 70% instability, as in the spec. |
 | Holding state | Kept, for when a core material or output space is missing. |
