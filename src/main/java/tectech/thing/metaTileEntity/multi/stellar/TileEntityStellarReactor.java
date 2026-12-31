@@ -20,6 +20,63 @@ public class TileEntityStellarReactor extends TileEntity {
 
     private boolean dwarf;
 
+    /** Percents of the cores of a dwarf star, one per byte from White Dwarf down, or 0. */
+    private int mix;
+    /** How badly the star is doing, from 0 to 1: instability, or overheating of a Tier I core. */
+    private float stress;
+    private boolean muffled;
+    private long collapseTick;
+    private float collapseRadius;
+    /** On the client, to move from one step of the stress to the next. */
+    private float stressFrom;
+    private long stressTick;
+    /** The hum that the client plays. */
+    Object hum;
+
+    /** How long the flash of a lost star lasts. */
+    private static final int COLLAPSE_FLASH_TICKS = 40;
+
+    /** The stress is sent in steps of 5%, so that it rarely changes. */
+    void setState(int mix, double stress, boolean muffled) {
+        float step = Math.round(20 * stress) / 20F;
+        if (mix == this.mix && step == this.stress && muffled == this.muffled) return;
+        this.mix = mix;
+        this.stress = step;
+        this.muffled = muffled;
+        sync();
+    }
+
+    /** @param radius in blocks, of the star that is lost */
+    void collapse(float radius) {
+        collapseTick = worldObj.getTotalWorldTime();
+        collapseRadius = radius;
+        sync();
+    }
+
+    public int mix() {
+        return mix;
+    }
+
+    public float stress(float partialTicks) {
+        float part = (float) Math.max(0, Math.min(1, (time(partialTicks) - stressTick) / 40));
+        return stressFrom + (stress - stressFrom) * part;
+    }
+
+    /** From 0 to 1 while the flash of a lost star runs, and 1 afterwards. */
+    public float collapseProgress(float partialTicks) {
+        if (collapseRadius <= 0) return 1;
+        return (float) Math.max(0, Math.min(1, (time(partialTicks) - collapseTick) / COLLAPSE_FLASH_TICKS));
+    }
+
+    public float collapseRadius() {
+        return collapseRadius;
+    }
+
+    /** While a star burns here, unless the reactor is muffled. */
+    boolean isHumming() {
+        return !muffled && power(0) > 0 && mass(0) > 0;
+    }
+
     void setMass(double from, double target, long tick, boolean dwarf) {
         if (tick == massTick && dwarf == this.dwarf) return;
         this.dwarf = dwarf;
@@ -121,6 +178,11 @@ public class TileEntityStellarReactor extends TileEntity {
         tag.setLong("massTick", massTick);
         tag.setBoolean("dwarf", dwarf);
         tag.setFloat("temperature", temperature);
+        tag.setInteger("mix", mix);
+        tag.setFloat("stress", stress);
+        tag.setBoolean("muffled", muffled);
+        tag.setLong("collapseTick", collapseTick);
+        tag.setFloat("collapseRadius", collapseRadius);
     }
 
     @Override
@@ -134,6 +196,11 @@ public class TileEntityStellarReactor extends TileEntity {
         massTick = tag.getLong("massTick");
         dwarf = tag.getBoolean("dwarf");
         temperature = tag.getFloat("temperature");
+        mix = tag.getInteger("mix");
+        stress = tag.getFloat("stress");
+        muffled = tag.getBoolean("muffled");
+        collapseTick = tag.getLong("collapseTick");
+        collapseRadius = tag.getFloat("collapseRadius");
     }
 
     @Override
@@ -145,6 +212,9 @@ public class TileEntityStellarReactor extends TileEntity {
 
     @Override
     public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity packet) {
+        float shown = stress(0);
         readFromNBT(packet.func_148857_g());
+        stressFrom = shown;
+        stressTick = worldObj.getTotalWorldTime();
     }
 }

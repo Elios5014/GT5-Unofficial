@@ -80,7 +80,22 @@ vec3 corona() {
     vec2 direction = q / max(length(q), 0.0001);
     float rays = fbm(vec3(direction * 2.4, r * 0.7 - u_Time * 0.35));
     float glow = exp(-(r - 1.0) * 1.7) * (0.2 + 1.8 * rays * rays) * step(0.9, r) + 0.1 * exp(-r * 0.95);
-    return mix(u_Edge, u_Color, 0.12) * glow * smoothstep(4.2, 2.4, r);
+    // u_Shape: flares, flash of a lost star
+    vec3 color = mix(u_Edge, u_Color, 0.12) * glow * (1.0 + u_Shape.x * (0.6 + 0.6 * sin(u_Time * 5.0)));
+    if (u_Shape.x > 0.0) {
+        // Arcs of plasma that rise from the surface and fade, each time somewhere else
+        vec2 point = q * 4.2;
+        for (int i = 0; i < 4; i++) {
+            float cycle = u_Time * 0.35 + float(i) * 0.27;
+            float age = fract(cycle);
+            float at = float(i) * 1.7 + floor(cycle) * 2.4;
+            float gap = abs(length(point - vec2(cos(at), sin(at))) - (0.25 + age));
+            float arc = exp(-gap * 14.0) * sin(age * 3.14159265) * smoothstep(0.9, 1.1, r);
+            color += mix(u_Edge, u_Color, 0.35) * arc * u_Shape.x * 1.4;
+        }
+    }
+    color += mix(u_Edge, u_Color, 0.6) * u_Shape.y * exp(-r * 1.2) * 2.0;
+    return color * smoothstep(4.2, 2.4, r);
 }
 
 void main() {

@@ -46,10 +46,13 @@ final class RenderStellarDisplays {
                 0.15,
                 STAR_RADIUS * StellarTier.radius(hologram.mass()) / StellarTier.radius(StellarTier.DWARF.maxMass));
 
+        byte[] shares = hologram.mix();
+        int mix = hologram.dwarf() ? shares[0] << 16 | shares[1] << 8 | shares[2] : 0;
+
         begin();
         // The same colors as the star outside
         boolean drawn = radius <= 0 || RenderStellarReactor
-            .drawStar((float) x, (float) y, (float) z, radius, hologram.dwarf(), hologram.temperature(), pulse, time);
+            .drawStar((float) x, (float) y, (float) z, radius, mix, hologram.temperature(), pulse, time);
 
         GL11.glTranslated(x, y, z);
         GL11.glRotatef(-RenderManager.instance.playerViewY, 0, 1, 0);
@@ -57,7 +60,8 @@ final class RenderStellarDisplays {
         flat();
         // Without shaders, a plain disk
         if (!drawn) {
-            arc(0, radius / HOLOGRAM_SCALE, 0, 360, hologram.dwarf() ? 0xFF8030 : 0x80C0FF, 255);
+            int color = mix == 0 ? 0x80C0FF : RenderStellarReactor.dwarfColor(mix);
+            arc(0, radius / HOLOGRAM_SCALE, 0, 360, color, 255);
         }
 
         // Outer, middle and inner ring

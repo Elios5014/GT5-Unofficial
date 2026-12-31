@@ -4,6 +4,7 @@ in vec3 a_Position;
 
 uniform mat4 u_MVP;
 uniform float u_Time;
+uniform float u_Agitation;
 
 out vec3 v_Position;
 out vec3 v_World;
@@ -38,6 +39,9 @@ float fbm(vec3 p) {
 
 void main() {
     float swell = fbm(a_Position * 3.0 + u_Time * 0.25) - 0.5;
+    if (u_Agitation > 0.0) {
+        swell += (fbm(a_Position * 5.0 - u_Time * 1.3) - 0.5) * u_Agitation * 1.5;
+    }
     v_Position = a_Position;
     v_World = a_Position * (1.0 + swell * 0.05);
     gl_Position = u_MVP * vec4(v_World, 1.0);

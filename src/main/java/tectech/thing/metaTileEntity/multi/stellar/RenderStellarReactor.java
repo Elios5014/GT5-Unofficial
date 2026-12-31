@@ -43,13 +43,15 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final Uniform HULL_GLOW = HULL.uniform("u_Glow");
 
     private static final ShaderRecipe STAR = ShaderRecipe.of(Reference.MODID, "stellarStar")
-        .required("u_Time", "u_Hot", "u_Edge", "u_Camera")
+        .required("u_Time", "u_Hot", "u_Edge", "u_Camera", "u_Agitation", "u_Spots")
         .modelUniform("u_ModelMatrix")
         .attribute("a_Position", VertexAttribute.POSITION);
     private static final Uniform STAR_TIME = STAR.uniform("u_Time");
     private static final Uniform STAR_HOT = STAR.uniform("u_Hot");
     private static final Uniform STAR_EDGE = STAR.uniform("u_Edge");
     private static final Uniform STAR_CAMERA = STAR.uniform("u_Camera");
+    private static final Uniform STAR_AGITATION = STAR.uniform("u_Agitation");
+    private static final Uniform STAR_SPOTS = STAR.uniform("u_Spots");
 
     private static final ShaderRecipe FIELD = ShaderRecipe.of(Reference.MODID, "stellarField")
         .required("u_Mode", "u_Time", "u_State", "u_Color", "u_Edge", "u_Shape")
@@ -77,7 +79,12 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final float RING_BEND = 0.4F;
     private static final Vector3f HOT = new Vector3f(0.95F, 0.99F, 1F);
     private static final Vector3f COLD_EDGE = new Vector3f(1F, 0.32F, 0.06F);
-    private static final Vector3f DWARF_EDGE = new Vector3f(1F, 0.42F, 0.12F);
+    /** Surface and hot spots of a dwarf star made of one core only: White Dwarf, Black Dwarf, then Universium. */
+    private static final Vector3f[] CORE_EDGES = { new Vector3f(0.5F, 0.72F, 1F), new Vector3f(0.85F, 0.38F, 0.02F),
+        new Vector3f(0.36F, 0.18F, 1F) };
+    private static final Vector3f[] CORE_HOTS = { new Vector3f(0.97F, 0.99F, 1F), new Vector3f(1F, 0.68F, 0.18F),
+        new Vector3f(0.72F, 0.62F, 1F) };
+    private static final Vector3f WHITE_HOT_EDGE = new Vector3f(0.82F, 0.9F, 1F);
     private static final Vector3f EDGE = new Vector3f(0.05F, 0.58F, 1F);
     private static final Vector3f HOT_EDGE = new Vector3f(0.72F, 0.22F, 1F);
     /** Temperatures of these colors, in megakelvins. */
@@ -85,6 +92,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final Vector3f[] TETHER_COLORS = { new Vector3f(0.2F, 0.75F, 0.95F), new Vector3f(0.75F, 0.92F, 1F),
         new Vector3f(1F, 0.45F, 0.15F), new Vector3f(0.4F, 0.45F, 1F) };
     private static final int UNIVERSIUM = 3;
+    /** Part of the flash of a lost star during which it still shrinks. */
+    private static final float IMPLOSION = 0.4F;
 
     private static ShaderHandle hullShader, starShader, fieldShader;
     private static IVertexArrayObject sphere, ribbon, sheet, lattice, tether;
@@ -99,6 +108,10 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private final Matrix4f inverse = new Matrix4f();
     private final Vector3f vector = new Vector3f();
     private final Vector3f edge = new Vector3f();
+    /** Of the surface of the star. */
+    private final Vector3f hot = new Vector3f();
+    /** Dark spots of a dwarf star, from 0 to 1. */
+    private float spots;
 
     public static void reload() {
         ready = false;
@@ -233,20 +246,36 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
 
     @Override
     public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partialTicks) {
-        if (!ready || !(tile instanceof TileEntityStellarReactor reactor)) return;
+        if (!(tile instanceof TileEntityStellarReactor reactor)) return;
+        StellarSounds.hum(reactor);
+        if (!ready) return;
 
         float lift = reactor.lift(partialTicks);
         float power = reactor.power(partialTicks);
         float orbit = reactor.orbit(partialTicks);
         double mass = reactor.mass(partialTicks);
-        if (reactor.isDwarf()) edge.set(DWARF_EDGE);
-        else setEdgeColor(reactor.temperature());
+        float stress = reactor.stress(partialTicks);
+        // The surface gets restless from 30%, and flares leap out from 70%
+        float agitation = ramp(stress, 0.25F, 0.8F);
+        float flare = ramp(stress, 0.65F, 0.85F);
+        setColors(reactor.isDwarf() ? reactor.mix() : 0, reactor.temperature());
+        // An overheating Tier I core turns white
+        if (!reactor.isDwarf()) edge.lerp(WHITE_HOT_EDGE, agitation);
         // Twice as strong for the heaviest dwarf star
         float strength = (float) (0.5 + 0.5 * Math.min(1, mass) + Math.log10(Math.max(1, mass)));
         float starRadius = (float) StellarTier.radius(mass) / SCALE * power;
         float time = GTMod.clientProxy()
             .getAnimationRenderTicks() / 20F;
         float cx = (float) x + 0.5F, cy = (float) y + 0.5F, cz = (float) z + 0.5F;
+        // A lost star shrinks onto itself, then bursts
+        float collapse = reactor.collapseProgress(partialTicks);
+        float lostRadius = reactor.collapseRadius() / SCALE * power;
+        if (collapse < IMPLOSION) {
+            float left = 1 - collapse / IMPLOSION;
+            starRadius = lostRadius * left * left;
+            edge.set(WHITE_HOT_EDGE);
+            agitation = flare = 1;
+        }
 
         final boolean blendWas = GL11.glIsEnabled(GL11.GL_BLEND);
         final boolean depthWas = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
@@ -263,12 +292,13 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
 
         renderModules(reactor, cx, cy, cz, lift, power, orbit, time);
         if (power > 0) {
-            renderStar(cx, cy, cz, starRadius, HOT, time);
+            if (starRadius > 0) renderStar(cx, cy, cz, starRadius, hot, time, agitation);
 
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            renderFields(reactor, cx, cy, cz, lift, power, orbit, time, strength, starRadius);
+            renderFields(reactor, cx, cy, cz, lift, power, orbit, time, strength, starRadius, flare);
+            if (collapse >= IMPLOSION && collapse < 1) renderBurst(cx, cy, cz, power, lostRadius, collapse);
         }
         ShaderProgram.clear();
 
@@ -287,6 +317,42 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         } else {
             EDGE.lerp(HOT_EDGE, Math.min(1, (temperature - NORMAL) / (HOTTEST - NORMAL)), edge);
         }
+    }
+
+    private static float ramp(float value, float from, float to) {
+        return Math.max(0, Math.min(1, (value - from) / (to - from)));
+    }
+
+    /**
+     * The colors of the star.
+     *
+     * @param mix of a dwarf star, see {@link TileEntityStellarReactor#mix()}, or 0 for a Tier I core
+     */
+    private void setColors(int mix, float temperature) {
+        if (mix == 0) {
+            setEdgeColor(temperature);
+            hot.set(HOT);
+            spots = 0;
+            return;
+        }
+        edge.zero();
+        hot.zero();
+        float total = 0;
+        for (int i = 0; i < CORE_EDGES.length; i++) {
+            float share = share(mix, i);
+            // Squared, so that the largest share clearly sets the color
+            float weight = (share - 0.15F) * (share - 0.15F);
+            total += weight;
+            edge.add(CORE_EDGES[i].x * weight, CORE_EDGES[i].y * weight, CORE_EDGES[i].z * weight);
+            hot.add(CORE_HOTS[i].x * weight, CORE_HOTS[i].y * weight, CORE_HOTS[i].z * weight);
+        }
+        edge.div(total);
+        hot.div(total);
+        spots = ramp(share(mix, DwarfStar.BLACK), 0.25F, 0.55F);
+    }
+
+    private static float share(int mix, int core) {
+        return (mix >> 8 * (2 - core) & 255) / 100F;
     }
 
     /** Moves the model matrix to a module, with +Z towards the star. */
@@ -342,25 +408,33 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final Vector3f ALARM = new Vector3f(1F, 0.05F, 0.02F);
     private static final RenderStellarReactor HOLOGRAM = new RenderStellarReactor();
 
+    /** The color of a dwarf star as 0xRRGGBB, for the plain disk that replaces it without shaders. */
+    static int dwarfColor(int mix) {
+        HOLOGRAM.setColors(mix, 0);
+        Vector3f color = HOLOGRAM.edge;
+        return (int) (color.x * 255) << 16 | (int) (color.y * 255) << 8 | (int) (color.z * 255);
+    }
+
     /**
      * The star alone, for the hologram of the control room. The caller restores the GL state.
      *
      * @param radius in blocks
+     * @param mix    of a dwarf star, or 0
      * @param alarm  how red it is, from 0 to 1
      * @return false without shaders
      */
-    static boolean drawStar(float x, float y, float z, float radius, boolean dwarf, float temperature, float alarm,
+    static boolean drawStar(float x, float y, float z, float radius, int mix, float temperature, float alarm,
         float time) {
         if (!ready) return false;
-        if (dwarf) HOLOGRAM.edge.set(DWARF_EDGE);
-        else HOLOGRAM.setEdgeColor(temperature);
+        HOLOGRAM.setColors(mix, temperature);
         HOLOGRAM.edge.lerp(ALARM, alarm);
-        HOLOGRAM.renderStar(x, y, z, radius / SCALE, HOT.lerp(ALARM, alarm, new Vector3f()), time);
+        HOLOGRAM.hot.lerp(ALARM, alarm);
+        HOLOGRAM.renderStar(x, y, z, radius / SCALE, HOLOGRAM.hot, time, 0);
         ShaderProgram.clear();
         return true;
     }
 
-    private void renderStar(float cx, float cy, float cz, float starRadius, Vector3f hot, float time) {
+    private void renderStar(float cx, float cy, float cz, float starRadius, Vector3f hot, float time, float agitation) {
         model.translation(cx, cy, cz)
             .scale(starRadius * SCALE);
         starShader.use();
@@ -371,11 +445,13 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         GL20.glUniform1f(starShader.loc(STAR_TIME), time);
         GL20.glUniform3f(starShader.loc(STAR_HOT), hot.x, hot.y, hot.z);
         GL20.glUniform3f(starShader.loc(STAR_EDGE), edge.x, edge.y, edge.z);
+        GL20.glUniform1f(starShader.loc(STAR_AGITATION), agitation);
+        GL20.glUniform1f(starShader.loc(STAR_SPOTS), spots);
         sphere.render();
     }
 
     private void renderFields(TileEntityStellarReactor reactor, float cx, float cy, float cz, float lift, float power,
-        float orbit, float time, float strength, float starRadius) {
+        float orbit, float time, float strength, float starRadius, float flare) {
         fieldShader.use();
         GL20.glUniform1f(fieldShader.loc(FIELD_TIME), time);
         GL20.glUniform4f(
@@ -393,7 +469,9 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             renderField(LATTICE, lattice, HOT, 0, 0, 0);
         }
 
-        model.translation(cx, cy, cz)
+        // Flares make the ring shake
+        float shake = 0.2F * flare;
+        model.translation(cx + shake * (float) Math.sin(time * 37), cy + shake * (float) Math.sin(time * 47), cz)
             .rotateY(-orbit)
             .scale(SCALE);
         renderField(RING, ribbon, vector.set(0.05F, 0.58F, 0.82F), 1.25F, 0, 0.5F);
@@ -407,10 +485,24 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             renderField(TETHER, tether, TETHER_COLORS[reactor.module(i)], NOSE, length, 0.2F);
         }
 
+        faceCamera(cx, cy, cz);
+        renderField(CORONA, tether, HOT, flare, 0, 0);
+    }
+
+    private void faceCamera(float cx, float cy, float cz) {
         model.translation(cx, cy, cz)
             .rotateTowards(-cx, -cy, -cz, 0, 1, 0)
             .scale(SCALE);
-        renderField(CORONA, tether, HOT, 0, 0, 0);
+    }
+
+    /** The flash of a lost star, after its implosion. */
+    private void renderBurst(float cx, float cy, float cz, float power, float radius, float collapse) {
+        float spread = (collapse - IMPLOSION) / (1 - IMPLOSION);
+        float fade = 1 - spread;
+        GL20.glUniform4f(fieldShader.loc(FIELD_STATE), 0, 0, power * fade, radius * (0.3F + 1.2F * spread));
+        GL20.glUniform3f(fieldShader.loc(FIELD_EDGE), WHITE_HOT_EDGE.x, WHITE_HOT_EDGE.y, WHITE_HOT_EDGE.z);
+        faceCamera(cx, cy, cz);
+        renderField(CORONA, tether, HOT, 0, fade, 0);
     }
 
     private void renderField(int mode, IVertexArrayObject mesh, Vector3f color, float shapeX, float shapeY,

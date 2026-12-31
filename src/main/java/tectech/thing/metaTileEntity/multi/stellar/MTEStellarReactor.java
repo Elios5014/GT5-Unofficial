@@ -509,7 +509,25 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             tile.setFlight(launchTick, landingTick);
             tile.setMass(massFrom, massTarget, massTick, star.isLit());
             tile.setTemperature(temperature);
+            tile.setState(packedMix(), getStress(), getBaseMetaTileEntity().isMuffled());
         }
+    }
+
+    private int packedMix() {
+        if (!star.isLit()) return 0;
+        byte[] percents = star.mixPercents();
+        return percents[DwarfStar.WHITE] << 16 | percents[DwarfStar.BLACK] << 8 | percents[DwarfStar.UNIVERSIUM];
+    }
+
+    /**
+     * What the star shows of its trouble, from 0 to 1: the instability of a dwarf star. A Tier I core rises to 0.7
+     * between the overheating temperature and the maximum, then to 1 during the countdown to its collapse.
+     */
+    private double getStress() {
+        if (star.isLit()) return star.instability;
+        if (overheating) return 0.7 + 0.3 * overheatSeconds / COLLAPSE_SECONDS;
+        double heat = temperature / getMaxTemperature();
+        return 0.7 * Math.max(0, (heat - StellarTier.OVERHEATING) / (1 - StellarTier.OVERHEATING));
     }
 
     /**
@@ -587,7 +605,17 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     @Override
     public void onPostTick(IGregTechTileEntity baseMetaTileEntity, long tick) {
         super.onPostTick(baseMetaTileEntity, tick);
-        if (!baseMetaTileEntity.isServerSide()) return;
+        if (!baseMetaTileEntity.isServerSide()) {
+            // The alarm of the control room, as long as its hologram shows one
+            if (hologram != null && hologram.secondsLeft() > 0 && !baseMetaTileEntity.isMuffled()) {
+                StellarSounds.alarm(
+                    baseMetaTileEntity.getXCoord(),
+                    baseMetaTileEntity.getYCoord(),
+                    baseMetaTileEntity.getZCoord(),
+                    tick);
+            }
+            return;
+        }
 
         boolean working = mMaxProgresstime > 0 || star.isLit() || overheating;
         idleTicks = working ? 0 : Math.min(idleTicks + 1, IDLE_TICKS);
@@ -737,12 +765,21 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     /** The star is lost with the running recipe and its energy. The machine itself is never damaged. */
     private void collapse() {
+        if (flying) showCollapse((float) StellarTier.radius(getStarMass()));
         overheating = false;
         overheatSeconds = 0;
         storedEnergy = temperature = 0;
         setMass(0);
         updateSensors();
         stopMachine(COLLAPSED);
+    }
+
+    private void showCollapse(float radius) {
+        Vec3Impl center = starPosition();
+        if (getBaseMetaTileEntity().getWorld()
+            .getTileEntity(center.get0(), center.get1(), center.get2()) instanceof TileEntityStellarReactor tile) {
+            tile.collapse(radius);
+        }
     }
 
     /** EU/t that goes to the wireless network while nothing is crafted. */
