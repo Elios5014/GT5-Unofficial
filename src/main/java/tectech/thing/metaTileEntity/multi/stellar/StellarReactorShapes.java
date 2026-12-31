@@ -1,5 +1,7 @@
 package tectech.thing.metaTileEntity.multi.stellar;
 
+import java.util.Arrays;
+
 /**
  * Block layouts of the Stellar Confinement Reactor, as {@code [c][b][a]}. In the dock and the module, {@code c} grows
  * towards the star.
@@ -211,8 +213,8 @@ public final class StellarReactorShapes {
             "   L                   L   ",
             "   T                   T   ",
             "   H         ~         H   ",
-            "   I         B         I   ",
-            "   I        TTT        I   ",
+            "   c         B         d   ",
+            "   c        TTT        d   ",
             "TLBBBBTDDDDDDDDDDDDDTBBBBLT",
             "KKTT                   TTKK",
             "   KKKKKKKKKKKKKKKKKKKKK   ",
@@ -226,8 +228,8 @@ public final class StellarReactorShapes {
             "   L                   L   ",
             "   T                   T   ",
             "   H                   H   ",
-            "   I                   I   ",
-            "   I        TTT        I   ",
+            "   c                   d   ",
+            "   c        TTT        d   ",
             "TLDDDDTDDDDDDDDDDDDDTDDDDLT",
             "KKTT                   TTKK",
             "   KKKKKKKKKKKKKKKKKKKKK   ",
@@ -241,8 +243,8 @@ public final class StellarReactorShapes {
             "   L                   L   ",
             "   T                   T   ",
             "   H                   H   ",
-            "   I                   I   ",
-            "   I                   I   ",
+            "   c                   d   ",
+            "   c                   d   ",
             "TLDDDDTDDDDDDDDDDDDDTDDDDLT",
             "KKTT                   TTKK",
             "   KKKKKKKKKKKKKKKKKKKKK   ",
@@ -663,7 +665,7 @@ public final class StellarReactorShapes {
             " TLLDDDDDTBBBTDDDDDLLT ",
             " K       T   T       K ",
             "  KK     KKKKK     KK  ",
-            "      LKKKKKKKKKL      ",
+            "      LKKKfffKKKL      ",
             "                       " },
         { "                       ",
             "                       ",
@@ -1113,7 +1115,7 @@ public final class StellarReactorShapes {
             " TLLDDDDDTBBBTDDDDDLLT ",
             " K       T   T       K ",
             "  KK     KKKKK     KK  ",
-            "      LKKKKKKKKKL      ",
+            "      LKKKfffKKKL      ",
             "                       " },
         { "                       ",
             "                       ",
@@ -3755,6 +3757,16 @@ public final class StellarReactorShapes {
             }
         }
         return merged;
+    }
+
+    static String[][] replaceBlock(String[][] shape, char block, char replacement) {
+        String[][] replaced = new String[shape.length][];
+        for (int c = 0; c < shape.length; c++) {
+            replaced[c] = Arrays.stream(shape[c])
+                .map(row -> row.replace(block, replacement))
+                .toArray(String[]::new);
+        }
+        return replaced;
     }
 
     static String[][] replaceBlocks(String[][] shape, char element) {

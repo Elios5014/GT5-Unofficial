@@ -7,7 +7,7 @@ public final class DwarfStar {
 
     static final StellarTier TIER = StellarTier.DWARF;
     /** In mB of each molten anchor material, for one cycle. A full star runs a cycle in 10 seconds. */
-    static final int CORE = 144;
+    static final int CORE = 16;
     private static final int CYCLE_SECONDS = 10;
     private static final double FLOW_SMOOTHING = 0.2;
     /** Times the target. The star swallows far more than it needs, so that no excess waits in the hatches. */

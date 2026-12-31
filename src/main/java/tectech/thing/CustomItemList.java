@@ -37,6 +37,7 @@ public enum CustomItemList implements IItemContainer {
     Pipe_BEC,
     Pipe_BEC_Block,
     Machine_Multi_BECGenerator,
+    Machine_Multi_BECMixer,
     Machine_Multi_BECStorage,
     Machine_Multi_BECAssembler,
     Machine_Multi_BECIONode,

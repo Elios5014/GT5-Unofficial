@@ -2524,6 +2524,7 @@ gt.recipe.beamcrafter=Beam Crafter
 gt.recipe.large_hadron_collider=Large Hadron Collider
 gt.recipe.foundry_modules=Foundry Module Components
 gt.recipe.create-condensate=Condensate Entanglement
+gt.recipe.mix-condensate=Condensate Mixing
 gt.recipe.assemble-condensate=Condensate Assembling
 # TODO: Remove in 2.10
 gt.recipe.macerator.conversion=Macerator Conversion
@@ -3084,6 +3085,8 @@ GT5U.gui.text.rate_large_suffix=§f[§7%s§f]
 GT5U.gui.text.item_amount_display=§b%s§f x §6%s§f
 GT5U.gui.text.fluid_amount_display=§b%s§f x §6%sL§f
 GT5U.gui.text.recipe_result.generating=§aGenerating power
+GT5U.gui.text.recipe_result.star_overheating=§cThe core is overheating
+GT5U.gui.text.recipe_result.star_unstable=§cThe star is too unstable to craft
 GT5U.gui.text.recipe_result.no_star_power=§7The star is too weak to craft
 GT5U.gui.text.recipe_result.no_recipe=§7No valid recipe found
 GT5U.gui.text.recipe_result.item_output_full=§7Not enough item output space
@@ -9972,6 +9975,7 @@ gt.blockmachines.multi.bec.generator.name=Bose-Einstein Condensate Entanglement 
 gt.blockmachines.multi.bec.storage.name=Bose-Einstein Condensate Containment Field
 gt.blockmachines.multi.bec.assembler.name=Bose-Einstein Condensate Observation Array
 gt.blockmachines.multi.bec.io-node.name=Bose-Einstein Condensate Teleportation Node
+gt.blockmachines.multi.bec.mixer.name=Bose-Einstein Condensate Mixer
 gt.blockmachines.multi.bec.diode.name=Bose-Einstein Condensate Maxwell Gate
 
 gt.blockmachines.pipe.bec.name=Bose-Einstein Condensate Conduit
@@ -10034,6 +10038,11 @@ GT5U.tooltip.bec-generator.bec-hatch-pos=Back center casing
 GT5U.tooltip.bec-storage.controller-pos=Front center of central column, 3rd layer
 GT5U.tooltip.bec-storage.hatch-pos=Any electromagnetically-isolated casing
 GT5U.tooltip.bec-storage.bec-hatch-pos=Any center side casing
+
+# BEC Mixer Structure Hints
+GT5U.tooltip.bec-mixer.controller-pos=Front center, 3rd layer
+GT5U.tooltip.bec-mixer.hatch-pos=Any electromagnetically-isolated casing around controller
+GT5U.tooltip.bec-mixer.bec-hatch-pos=Center left and center right casings
 
 # BEC Diode Structure Hints
 GT5U.tooltip.bec-diode.controller-pos=Front center, 6th layer
@@ -10443,6 +10452,7 @@ GT5U.tooltip.switch_metadata.sneak_right_click=Sneak right-click to switch mode
 Material.amalgatite.flavorText=It could have been great!
 Material.antimatter.flavorText=Dirac's mistake
 Material.bedrockium.flavorText=Layer of sediment shielding a painful abyss
+Material.strangematter.flavorText=Quarks that no longer need a nucleus
 Material.blackdwarfmatter.flavorText=Shadow of a dead star
 Material.computation base.flavorText=01000011 01101111 01101101 01110000 01110101 01110100 01100101
 Material.dimensionallyshiftedsuperfluid.flavorText=Hyperbolic elbow grease

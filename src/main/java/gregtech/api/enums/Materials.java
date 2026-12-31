@@ -1103,6 +1103,7 @@ public class Materials implements IColorModulationContainer, IOreMaterial {
     public static Materials InactiveCosmicSolder;
     public static Materials BoundlessCosmicSolder;
     public static Materials ComputationBase;
+    public static Materials StrangeMatter;
     // endregion
 
     // region GTNH Materials

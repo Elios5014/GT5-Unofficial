@@ -18,6 +18,7 @@ import static gregtech.api.enums.MetaTileEntityIDs.BoseEinsteinCondensateDiode;
 import static gregtech.api.enums.MetaTileEntityIDs.BoseEinsteinCondensateGenerator;
 import static gregtech.api.enums.MetaTileEntityIDs.BoseEinsteinCondensateHatch;
 import static gregtech.api.enums.MetaTileEntityIDs.BoseEinsteinCondensateIONode;
+import static gregtech.api.enums.MetaTileEntityIDs.BoseEinsteinCondensateMixer;
 import static gregtech.api.enums.MetaTileEntityIDs.BoseEinsteinCondensatePipe;
 import static gregtech.api.enums.MetaTileEntityIDs.BoseEinsteinCondensatePipeBlock;
 import static gregtech.api.enums.MetaTileEntityIDs.BoseEinsteinCondensateStorage;
@@ -305,6 +306,7 @@ import static tectech.thing.CustomItemList.Machine_Multi_BECAssembler;
 import static tectech.thing.CustomItemList.Machine_Multi_BECDiode;
 import static tectech.thing.CustomItemList.Machine_Multi_BECGenerator;
 import static tectech.thing.CustomItemList.Machine_Multi_BECIONode;
+import static tectech.thing.CustomItemList.Machine_Multi_BECMixer;
 import static tectech.thing.CustomItemList.Machine_Multi_BECStorage;
 import static tectech.thing.CustomItemList.Machine_Multi_Computer;
 import static tectech.thing.CustomItemList.Machine_Multi_DataBank;
@@ -619,6 +621,7 @@ import tectech.thing.metaTileEntity.multi.bec.MTEBECAssembler;
 import tectech.thing.metaTileEntity.multi.bec.MTEBECDiode;
 import tectech.thing.metaTileEntity.multi.bec.MTEBECGenerator;
 import tectech.thing.metaTileEntity.multi.bec.MTEBECIONode;
+import tectech.thing.metaTileEntity.multi.bec.MTEBECMixer;
 import tectech.thing.metaTileEntity.multi.bec.MTEBECStorage;
 import tectech.thing.metaTileEntity.multi.godforge.MTEExoticModule;
 import tectech.thing.metaTileEntity.multi.godforge.MTEForgeOfGods;
@@ -1677,6 +1680,7 @@ public class MachineLoader implements Runnable {
             .set(new MTEBECAssembler(BoseEinsteinCondensateAssembler.ID, "multi.bec.assembler").getStackForm(1L));
         Machine_Multi_BECIONode
             .set(new MTEBECIONode(BoseEinsteinCondensateIONode.ID, "multi.bec.io-node").getStackForm(1L));
+        Machine_Multi_BECMixer.set(new MTEBECMixer(BoseEinsteinCondensateMixer.ID, "multi.bec.mixer").getStackForm(1L));
         Machine_Multi_BECDiode.set(new MTEBECDiode(BoseEinsteinCondensateDiode.ID, "multi.bec.diode").getStackForm(1L));
     }
 }

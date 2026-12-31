@@ -1720,6 +1720,7 @@ public enum MetaTileEntityIDs {
     HeliofusionExoticizer(15415),
     StellarReactor(15416),
     StellarSensor(15417),
+    BoseEinsteinCondensateMixer(15418),
     UncertaintyResolver(15430),
     UncertaintyResolverX(15431),
     OpticalSlaveConnector(15440),

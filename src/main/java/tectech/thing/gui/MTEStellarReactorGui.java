@@ -156,7 +156,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         return new ModularPanel("starPanel").relative(parent)
             .leftRel(1)
             .topRel(0)
-            .size(150, 130)
+            .size(150, 144)
             .child(
                 Flow.column()
                     .full()
@@ -195,7 +195,8 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
             return (safe ? EnumChatFormatting.DARK_GREEN : EnumChatFormatting.DARK_RED)
                 + text(key, flow.getLongValue(), target.getLongValue());
         })
-            .asWidget();
+            .asWidget()
+            .size(140, 18);
     }
 
     private static Flow createRow(String key, IWidget widget) {

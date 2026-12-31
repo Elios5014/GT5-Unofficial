@@ -1,0 +1,220 @@
+package tectech.thing.metaTileEntity.multi.bec;
+
+import static gregtech.api.casing.Casings.CoherencePreservingPlasmaConduit;
+import static gregtech.api.casing.Casings.CondensateGuidanceCoil;
+import static gregtech.api.casing.Casings.CondensateTransformativeCoil;
+import static gregtech.api.casing.Casings.ConflictInducementCasing;
+import static gregtech.api.casing.Casings.ElectromagneticWaveguide;
+import static gregtech.api.casing.Casings.ElectromagneticallyIsolatedCasing;
+import static gregtech.api.casing.Casings.FineStructureConstantManipulator;
+import static gregtech.api.casing.Casings.NanochipComplexGlass;
+import static gregtech.api.casing.Casings.PeaceEnforcementCasing;
+import static gregtech.api.enums.HatchElement.Energy;
+import static gregtech.api.enums.HatchElement.ExoticEnergy;
+import static gregtech.api.enums.HatchElement.InputBus;
+import static gregtech.api.enums.HatchElement.OutputBus;
+import static gregtech.api.enums.HatchElement.OutputHatch;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Optional;
+
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.StatCollector;
+import net.minecraftforge.fluids.FluidStack;
+
+import org.jetbrains.annotations.NotNull;
+
+import com.google.common.collect.ImmutableMap;
+import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+
+import appeng.util.item.AEFluidStack;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.Mods;
+import gregtech.api.enums.SoundResource;
+import gregtech.api.enums.Textures;
+import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.render.TextureFactory;
+import gregtech.api.structure.StructureWrapperTooltipBuilder;
+import gregtech.api.util.GTRecipe;
+import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import tectech.recipe.TecTechRecipeMaps;
+import tectech.thing.gui.bec.MTEBECMixerGui;
+import tectech.thing.metaTileEntity.multi.base.MTEBECMultiblockBase;
+import tectech.thing.metaTileEntity.multi.structures.BECStructureDefinitions;
+
+/** Mixes condensates of its network with a solid. */
+@IMetaTileEntity.SkipGenerateDescription
+public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> {
+
+    private static final int MAX_PARALLEL = 256;
+
+    public MTEBECMixer(int aID, String aName) {
+        super(aID, aName);
+    }
+
+    protected MTEBECMixer(MTEBECMixer prototype) {
+        super(prototype);
+    }
+
+    @Override
+    public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
+        return new MTEBECMixer(this);
+    }
+
+    @Override
+    public String[][] getDefinition() {
+        return BECStructureDefinitions.BEC_MIXER;
+    }
+
+    @Override
+    public IStructureDefinition<MTEBECMixer> compile(String[][] definition) {
+        structure.addCasing('A', CoherencePreservingPlasmaConduit);
+        structure.addCasing('B', ElectromagneticallyIsolatedCasing);
+        structure.addCasing('C', FineStructureConstantManipulator);
+        structure.addCasing('D', ConflictInducementCasing);
+        structure.addCasing('E', PeaceEnforcementCasing);
+        structure.addCasing('F', CondensateTransformativeCoil);
+        structure.addCasing('G', CondensateGuidanceCoil);
+        structure.addCasing('H', ElectromagneticWaveguide);
+        structure.addCasing('K', NanochipComplexGlass);
+        structure.addCasing('1', ElectromagneticallyIsolatedCasing)
+            .withHatches(1, 14, Arrays.asList(InputBus, OutputBus, OutputHatch, Energy, ExoticEnergy));
+        structure.addCasing('2', FineStructureConstantManipulator)
+            .withHatches(2, 2, Arrays.asList(BECHatches.Hatch));
+
+        return structure.buildStructure(definition);
+    }
+
+    @Override
+    protected MultiblockTooltipBuilder createTooltip() {
+        StructureWrapperTooltipBuilder<MTEBECMixer> tt = new StructureWrapperTooltipBuilder<>(structure);
+
+        tt.addMachineType("BEC Mixer")
+            .addMarkdown(
+                new ResourceLocation(Mods.ModIDs.GREG_TECH, "bec-mixer"),
+                ImmutableMap.of("max_parallel", MAX_PARALLEL))
+            .addSupportAny();
+
+        tt.beginStructureBlock(21, 19, 19, true)
+            .addController(StatCollector.translateToLocal("GT5U.tooltip.bec-mixer.controller-pos"));
+        addCasing(tt, "283-294", ElectromagneticallyIsolatedCasing);
+        addCasing(tt, "276", NanochipComplexGlass);
+        addCasing(tt, "208", ConflictInducementCasing);
+        addCasing(tt, "191", PeaceEnforcementCasing);
+        addCasing(tt, "94", CoherencePreservingPlasmaConduit);
+        addCasing(tt, "86", CondensateTransformativeCoil);
+        addCasing(tt, "49", ElectromagneticWaveguide);
+        addCasing(tt, "41-42", FineStructureConstantManipulator);
+        addCasing(tt, "8", CondensateGuidanceCoil);
+        String hatches = StatCollector.translateToLocal("GT5U.tooltip.bec-mixer.hatch-pos");
+        tt.addEnergyHatch("1+", hatches, 1)
+            .addInputBus("1+", hatches, 1)
+            .addOutputHatch("0+", hatches, 1)
+            .addOutputBus("0+", hatches, 1)
+            .addMiscHatch(
+                "1-2",
+                "Bose-Einstein Condensate Hatch",
+                StatCollector.translateToLocal("GT5U.tooltip.bec-mixer.bec-hatch-pos"),
+                2)
+            .toolTipFinisher();
+        return tt;
+    }
+
+    private static void addCasing(MultiblockTooltipBuilder tt, String count, Casings casing) {
+        tt.addCasing(count, casing.getLocalizedName(), false);
+    }
+
+    @Override
+    public ITexture getCasingTexture() {
+        return ElectromagneticallyIsolatedCasing.getCasingTexture();
+    }
+
+    @Override
+    protected ITexture getActiveTexture() {
+        return TextureFactory.builder()
+            .addIcon(Textures.BlockIcons.BEC_GENERATOR_ACTIVE)
+            .extFacing()
+            .glow()
+            .build();
+    }
+
+    @Override
+    public RecipeMap<?> getRecipeMap() {
+        return TecTechRecipeMaps.condensateMixingRecipes;
+    }
+
+    @Override
+    protected SoundResource getActivitySoundLoop() {
+        return SoundResource.GT_MACHINES_BEC_GENERATOR;
+    }
+
+    @Override
+    protected boolean useMui2() {
+        return true;
+    }
+
+    @Override
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new MTEBECMixerGui(this);
+    }
+
+    @Override
+    public int getMaxParallelRecipes() {
+        return MAX_PARALLEL;
+    }
+
+    @Override
+    public boolean supportsVoidProtection() {
+        return true;
+    }
+
+    /** The recipes take their fluids from the network. */
+    @Override
+    public ArrayList<FluidStack> getStoredFluidsForColor(Optional<Byte> color) {
+        return network == null ? new ArrayList<>()
+            : new ArrayList<>(
+                network.getStoredCondensate(this)
+                    .toFluidStacks());
+    }
+
+    @Override
+    protected ProcessingLogic createProcessingLogic() {
+        return new ProcessingLogic() {
+
+            @NotNull
+            @Override
+            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
+                return OverclockCalculator.ofNoOverclock(recipe);
+            }
+
+            @NotNull
+            @Override
+            protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
+                for (FluidStack condensate : recipe.mFluidInputs) {
+                    network.drainCondensate(
+                        MTEBECMixer.this,
+                        AEFluidStack.create(condensate)
+                            .setStackSize((long) condensate.amount * calculatedParallels));
+                }
+                return CheckRecipeResultRegistry.SUCCESSFUL;
+            }
+        }.setMaxParallelSupplier(this::getTrueParallel);
+    }
+
+    @Override
+    protected void setProcessingLogicPower(ProcessingLogic logic) {
+        useLongPower = true;
+        logic.setAvailableVoltage(getMaxInputEu());
+        logic.setAvailableAmperage(1);
+        logic.setUnlimitedTierSkips();
+    }
+}

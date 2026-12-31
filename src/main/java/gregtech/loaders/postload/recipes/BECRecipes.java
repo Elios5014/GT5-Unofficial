@@ -594,6 +594,31 @@ public class BECRecipes implements Runnable {
             600 * SECONDS,
             TierEU.RECIPE_UXV);
 
+        // Condensate mixer
+        addBec(
+            CustomItemList.Machine_Multi_BECMixer.get(1),
+            new ItemStack[] { CustomItemList.Machine_Multi_BECGenerator.get(1),
+                CustomItemList.Machine_Multi_BECStorage.get(1), ItemList.FineStructureConstantManipulator.get(16),
+                ItemList.Field_Generator_UMV.get(8), GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 4),
+                ItemList.MetaMaterial_FieldManipulator2.get(16), ItemList.MetaMaterial_ResonanceChamber2.get(16) },
+            nanites(2, 2, 2, 4, 3, 4, 4),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(512 * INGOTS),
+                CondensateType.Infinity.getEntangled(128 * INGOTS),
+                CondensateType.BoundlessCosmicSolder.getEntangled(16_000) },
+            1800 * SECONDS,
+            TierEU.RECIPE_UXV);
+
+        // Strange Matter
+        GTValues.RA.stdBuilder()
+            .itemInputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.BlackDwarfMatter, 1))
+            .fluidInputs(
+                CondensateType.QuarkGluonPlasma.getEntangled(1_000),
+                CondensateType.CosmicNeutronium.getEntangled(4 * INGOTS))
+            .fluidOutputs(Materials.StrangeMatter.getMolten(1 * INGOTS))
+            .duration(60 * SECONDS)
+            .eut(TierEU.RECIPE_UXV)
+            .addTo(TecTechRecipeMaps.condensateMixingRecipes);
+
         // Stellar Sensor Hatch
         addBec(
             CustomItemList.StellarSensor.get(1),

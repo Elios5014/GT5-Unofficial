@@ -30,6 +30,7 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF_GLOW;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.api.util.GTUtility.validMTEList;
 import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap;
 import static gregtech.common.tileentities.machines.MTEHeatSensor.HeatSensorHatchElement.HeatSensor;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.DURATION;
@@ -42,6 +43,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import java.util.function.Function;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -64,6 +66,7 @@ import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.util.Vec3Impl;
@@ -86,6 +89,7 @@ import gregtech.api.interfaces.tileentity.IHeatProducer;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEExtendedPowerMultiBlockBase;
 import gregtech.api.metatileentity.implementations.MTEHatch;
+import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.modularui2.GTGuiTheme;
 import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.recipe.RecipeMap;
@@ -164,6 +168,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final int COLLAPSE_SECONDS = 60;
     private static final ShutDownReason COLLAPSED = SimpleShutDownReason.ofCritical("stellar_collapse");
     private static final CheckRecipeResult NO_STAR_POWER = SimpleCheckRecipeResult.ofFailure("no_star_power");
+    private static final CheckRecipeResult OVERHEATING = SimpleCheckRecipeResult.ofFailure("star_overheating");
+    private static final CheckRecipeResult UNSTABLE = SimpleCheckRecipeResult.ofFailure("star_unstable");
+    /** From the maximum temperature until the core is safe again. No recipe starts, and only coolant helps. */
+    private boolean overheating;
     private int overheatSeconds;
     /** EU and matter lost by a hot core, in EU. A cold one gives them back. */
     private double storedEnergy;
@@ -172,6 +180,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** Ticks of craft since the last update of a lit star. */
     private int craftingTicks;
     private final List<MTEHeatSensor> heatSensors = new ArrayList<>();
+    // One place for each fluid, so that each one can have its own automation
+    private final List<MTEHatchInput> coolantHatches = new ArrayList<>(), dtrHatches = new ArrayList<>();
+    /** On the dock of each anchor. */
+    private final List<List<MTEHatchInput>> coreHatches = List
+        .of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
 
     private final DwarfStar star = new DwarfStar();
 
@@ -199,7 +212,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         String[][] dock = StellarReactorShapes.DOCK;
         String[][] module = StellarReactorShapes.PLAIN_MODULE;
         for (int i = 0; i < DOCK_A.length; i++) {
-            builder.addShape(PIECE_DOCK + i, dock);
+            if (i < ANCHORS.length) {
+                int anchor = i;
+                builder.addShape(PIECE_DOCK + i, StellarReactorShapes.replaceBlock(dock, 'f', (char) ('0' + i)));
+                builder.addElement((char) ('0' + i), fluidHatch(r -> r.coreHatches.get(anchor), StellarKeelPlating, 4));
+            } else {
+                builder.addShape(PIECE_DOCK + i, StellarReactorShapes.replaceBlock(dock, 'f', 'K'));
+            }
             builder.addShape(PIECE_MODULE + i, module);
             builder.addShape(PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(module, '-'));
             if (i < ANCHORS.length) {
@@ -235,8 +254,27 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                     .casingIndex(StellarFrameCasing.getTextureId())
                     .hint(1)
                     .buildAndChain(StellarFrameCasing.asElement()))
+            .addElement('c', fluidHatch(r -> r.coolantHatches, StellarFrameCasing, 2))
+            .addElement('d', fluidHatch(r -> r.dtrHatches, StellarFrameCasing, 3))
             .addElement('-', isAir())
             .build();
+    }
+
+    /** A casing or an input hatch for one fluid only. */
+    private static IStructureElement<MTEStellarReactor> fluidHatch(
+        Function<MTEStellarReactor, List<MTEHatchInput>> hatches, Casings casing, int hint) {
+        return buildHatchAdder(MTEStellarReactor.class).hatchClass(MTEHatchInput.class)
+            .adder((reactor, tileEntity, texture) -> {
+                if (tileEntity == null || !(tileEntity.getMetaTileEntity() instanceof MTEHatchInput hatch))
+                    return false;
+                hatch.updateTexture(texture);
+                hatch.updateCraftingIcon(reactor.getMachineCraftingIcon());
+                return hatches.apply(reactor)
+                    .add(hatch);
+            })
+            .casingIndex(casing.getTextureId())
+            .hint(hint)
+            .buildAndChain(casing.asElement());
     }
 
     @Override
@@ -514,7 +552,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         super.onPostTick(baseMetaTileEntity, tick);
         if (!baseMetaTileEntity.isServerSide()) return;
 
-        boolean working = mMaxProgresstime > 0 || star.isLit();
+        boolean working = mMaxProgresstime > 0 || star.isLit() || overheating;
         idleTicks = working ? 0 : Math.min(idleTicks + 1, IDLE_TICKS);
         if (idleTicks == IDLE_TICKS) {
             paidStartup = 0;
@@ -549,6 +587,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             star.state = on ? DwarfStar.State.LIT : DwarfStar.State.STOPPING;
         } else if (on && canIgnite() && takeCores()) {
             star.ignite();
+            overheating = false;
             overheatSeconds = 0;
             setMass(1);
         }
@@ -565,9 +604,20 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
      * @param limit in mB/t, so that a full hatch does not empty at once
      * @return the flow of the last second, in mB/t
      */
-    private double takeFlow(FluidStack fluid, double limit) {
+    private static double takeFlow(List<MTEHatchInput> hatches, FluidStack fluid, double limit) {
         fluid.amount = (int) (20 * limit);
-        return depleteInputQuantity(fluid, false) / 20D;
+        return drain(hatches, fluid, false) / 20D;
+    }
+
+    /** Several hatches can share the work, unlike with {@link #depleteInput}. */
+    private static int drain(List<MTEHatchInput> hatches, FluidStack fluid, boolean simulate) {
+        int missing = fluid.amount;
+        for (MTEHatchInput hatch : validMTEList(hatches)) {
+            FluidStack drained = hatch.drain(ForgeDirection.UNKNOWN, GTUtility.copyAmount(missing, fluid), !simulate);
+            if (drained != null && drained.isFluidEqual(fluid)) missing -= drained.amount;
+            if (missing <= 0) break;
+        }
+        return fluid.amount - missing;
     }
 
     private static FluidStack starCoolant() {
@@ -580,14 +630,18 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     private boolean hasCores() {
-        for (FluidStack core : cores()) if (depleteInputQuantity(core, true) < core.amount) return false;
+        FluidStack[] cores = cores();
+        for (int i = 0; i < cores.length; i++) {
+            if (drain(coreHatches.get(i), cores[i], true) < cores[i].amount) return false;
+        }
         return true;
     }
 
     /** One from each anchor, or none at all. */
     private boolean takeCores() {
         if (!hasCores()) return false;
-        for (FluidStack core : cores()) depleteInputQuantity(core, false);
+        FluidStack[] cores = cores();
+        for (int i = 0; i < cores.length; i++) drain(coreHatches.get(i), cores[i], false);
         return true;
     }
 
@@ -595,8 +649,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private void updateStar() {
         double mass = getStarMass();
         boolean complete = mMachine && hasAllAnchors();
-        coolantFlow = complete ? takeFlow(starCoolant(), DwarfStar.MAX_INTAKE * star.coolantTarget) : 0;
-        double dtrFlow = complete ? takeFlow(Materials.DTR.getFluid(1), DwarfStar.MAX_INTAKE * star.dtrTarget) : 0;
+        coolantFlow = complete ? takeFlow(coolantHatches, starCoolant(), DwarfStar.MAX_INTAKE * star.coolantTarget) : 0;
+        double dtrFlow = complete
+            ? takeFlow(dtrHatches, Materials.DTR.getFluid(1), DwarfStar.MAX_INTAKE * star.dtrTarget)
+            : 0;
         boolean crafting = mMaxProgresstime > 0;
         int parallels = processingLogic.getCurrentParallels();
         // The parallels are unknown until the first recipe after a restart
@@ -629,6 +685,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     /** The star is lost with the running recipe and its energy. The machine itself is never damaged. */
     private void collapse() {
+        overheating = false;
         overheatSeconds = 0;
         storedEnergy = temperature = 0;
         setMass(0);
@@ -695,22 +752,26 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     private void updateTemperature(boolean working) {
-        coolantFlow = !working ? 0 : takeFlow(Materials.SpaceTime.getMolten(1), MAX_COOLANT_FLOW);
+        coolantFlow = !working && !overheating ? 0
+            : takeFlow(coolantHatches, Materials.SpaceTime.getMolten(1), MAX_COOLANT_FLOW);
         temperature = StellarTier.nextFusionTemperature(
             temperature,
             Integer.bitCount(anchors),
             getStarMass(),
-            working,
+            working || overheating,
             coolantFlow,
             StellarTier.drift(getSeed(), getWorldTime(), 1));
-        if (temperature < getMaxTemperature()) {
-            overheatSeconds = Math.max(0, overheatSeconds - 1);
-        } else {
-            temperature = getMaxTemperature();
-            if (++overheatSeconds >= COLLAPSE_SECONDS) {
-                collapse();
-                return;
-            }
+        double limit = getMaxTemperature();
+        if (temperature >= limit) {
+            temperature = limit;
+            overheating = true;
+        } else if (temperature < StellarTier.OVERHEATING * limit) {
+            overheating = false;
+            overheatSeconds = 0;
+        }
+        if (overheating && ++overheatSeconds >= COLLAPSE_SECONDS) {
+            collapse();
+            return;
         }
         if (temperature < 1) temperature = 0;
         if (flying) syncFlight();
@@ -775,6 +836,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public void clearHatches() {
         super.clearHatches();
         heatSensors.clear();
+        coolantHatches.clear();
+        dtrHatches.clear();
+        coreHatches.forEach(List::clear);
     }
 
     @Override
@@ -894,7 +958,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
+                if (overheating) return OVERHEATING;
                 if (star.isLit() && !star.produces()) return NO_STAR_POWER;
+                if (star.instability >= StellarTier.CRITICAL_INSTABILITY) return UNSTABLE;
                 long cost = startupCost(recipe);
                 // Keep a tick of power, or the machine would shut down right after paying
                 long needed = GTUtility.addSafe(cost, getMaxInputEu());
@@ -1043,6 +1109,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tag.setLong("paidStartup", paidStartup);
         tag.setDouble("temperature", temperature);
         tag.setInteger("overheatSeconds", overheatSeconds);
+        tag.setBoolean("overheating", overheating);
         tag.setDouble("storedEnergy", storedEnergy);
         tag.setDouble("pendingEnergy", pendingEnergy);
         tag.setDouble("massFrom", massFrom);
@@ -1062,6 +1129,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         paidStartup = tag.getLong("paidStartup");
         temperature = tag.getDouble("temperature");
         overheatSeconds = tag.getInteger("overheatSeconds");
+        overheating = tag.getBoolean("overheating");
         storedEnergy = tag.getDouble("storedEnergy");
         pendingEnergy = tag.getDouble("pendingEnergy");
         massFrom = tag.getDouble("massFrom");
@@ -1112,7 +1180,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .beginStructureBlock(145, 26, 145, false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
         addCasing(tt, "3586-3663", StellarFrameCasing);
-        addCasing(tt, "2722", StellarKeelPlating);
+        addCasing(tt, "2704-2722", StellarKeelPlating);
         addCasing(tt, "2127", StellarHullPlating);
         addCasing(tt, "1655", StellarLightPanel);
         addCasing(tt, "817", ElectromagneticallyIsolatedCasing);
@@ -1123,6 +1191,21 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tt.addCasing("1349", new ItemStack(GregTechAPI.sBlockCasingsSE, 1, 1).getDisplayName(), false);
         String hatches = StatCollector.translateToLocal("tt.tooltip.stellar_reactor.hatches");
         tt.addInputHatch("1+", hatches, 1)
+            .addMiscHatch(
+                "0-6",
+                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.coolant_hatch"),
+                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.coolant_hatch.position"),
+                2)
+            .addMiscHatch(
+                "0-6",
+                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.dtr_hatch"),
+                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.dtr_hatch.position"),
+                3)
+            .addMiscHatch(
+                "0-18",
+                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.core_hatch"),
+                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.core_hatch.position"),
+                4)
             .addOutputHatch("1+", hatches, 1)
             .addInputBus("0+", hatches, 1)
             .addEnergyHatch("1+", hatches, 1)

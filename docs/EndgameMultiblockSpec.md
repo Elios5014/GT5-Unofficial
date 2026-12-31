@@ -51,7 +51,7 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 
 - **Upgrade:** turn three of the four plain modules into the White Dwarf, Black Dwarf and Universium anchors. The fourth module stays plain. The ring bends a little more than in Tier I. The hardware uses the Pristine Electrogravitic Valve, one tier below the Tier II candidate.
 - **One anchor at a time:** the EoH gives White Dwarf Matter at recipe tiers 0 to 2, Black Dwarf Matter at tiers 3 to 5 and Universium at tiers 6 to 9. Each anchor can therefore be added as soon as its material is available. Until the star is lit, all of them work on external EU: each one adds 100 MK to the maximum temperature, 1x to the maximum speed bonus and 50% to the heating. The third one makes it possible to light the star. **Built in game.**
-- **Feeds:** the same three molten feeds as in Tier II, in smaller amounts: 144 L of each per cycle, every 10 seconds at full load. Without them the star shrinks to its lowest mass and produces nothing, but still needs both flows.
+- **Feeds:** the same three molten feeds as in Tier II, in smaller amounts: 16 L of each per cycle, every 10 seconds at full load **(P for the amount; 144 L was too much to maintain)**. **Decided:** every fluid has its own hatches, so each one can be automated alone. Coolant and DTR hatches sit on the left and right walls of the control room, and each core has its hatch on the dock of its anchor. The other input hatches only feed the crafts. Without them the star shrinks to its lowest mass and produces nothing, but still needs both flows.
 - **Reward:** the star does one of two jobs at a time. It either powers the reactor's own fusion, which then needs no external EU and gets up to **8x** speed from heat tuning, or it exports EU. It has no module slots and makes no condensate.
 - **Power:** the player sets the load, as in Tier II. Output is about 1.2 x 10^14 EU/t at 50% load and 1 x 10^15 EU/t at 100%, which is close to two of the best SSASS. The fourth core is what makes 10^16 possible.
 - **Learning step:** coolant (molten Eternity) and DTR, moving targets, sensors and shutdown work as in Tier II, with wider safe windows of +/-20%. **Decided:** both flows are target flows, and the player sets them outside of the reactor, by what reaches the hatches.
@@ -59,6 +59,34 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 - **Shutdown:** the player switches the star off. It shrinks back to one solar mass, and goes out when it is stable and the recipe is done.
 - **Sensor:** a Stellar Sensor Hatch reads one thing at a time, chosen with a screwdriver: instability, a flow that is too low or too high, or a missing core. Flows warn halfway to the edge of the window. One regulator and one sensor for each fluid are enough to hold a star, with a yield of 70% to 100%. The star swallows up to 20 times its need, so that no excess waits in the hatches: an oversized supply is wasted.
 - The three anchors stay in place for Tier II, so nothing built here is wasted.
+
+### Composition of the Star
+
+**Decided:** the mix of the three cores sets the properties of the star, each recipe has an ideal mix, and the heat setting of the controller goes away. **The rest is proposed (P). Not built yet.**
+
+| Core | Property | More of it | Its price |
+| --- | --- | --- | --- |
+| White Dwarf | Heat | Reaches the ideal heat of harder fusion recipes | More coolant |
+| Black Dwarf | Density | Better yield, and more export | More DTR |
+| Universium | Calm | Wider safe window and weaker drift | None, but it takes the place of the two others |
+
+- **Mix:** a cycle burns 48 L in all at full load, instead of 16 L of each. The mix is what reaches the three core hatches, as for the coolant. Each core must be between 20% and 60% of the mix. With an unlimited supply of all three, the mix is one third of each.
+- **Inertia:** each cycle renews 5% of the star, so half of a change takes a little over two minutes at full load. The player prepares the star for the next recipe instead of flipping a switch.
+- **Ideal heat:** from 25% White Dwarf for a fusion recipe with 40 million EU of startup to 55% for one with 6 billion EU, on a logarithmic scale. The speed bonus is 8x on the ideal, 1x at 20 points from it, and in between 8^(1 - distance / 20). Too hot is as bad as too cold.
+- **Density:** the yield goes from 70% at 20% Black Dwarf to 120% at 50%. Export goes from 60% to 100% of its value, and never above 10^15 EU/t.
+- **Calm:** the safe window goes from +/-10% at 20% Universium to +/-30% at 60%.
+- **The choice:** no mix gives everything. A hard recipe at full speed leaves 45% to share between yield and safety. A calm star suits an automation that has just been built, and a dense one rewards a good one.
+- **Tier II:** Strange Matter becomes the fourth part of the mix. Its property is open.
+
+### Control Room Displays
+
+**Decided:** the constants of the star are visible in the control room without opening the controller, on a central hologram and on wall screens. **The rest is proposed (P). Not built yet.**
+
+- **Hologram:** a small copy of the star floats in the middle of the room, with its real color and relative size. Three rings around it are gauges: coolant, DTR and instability. A mark on each ring shows the target and the safe window. The ring of a wrong flow turns orange, then red. The mix is shown as three arcs under the star.
+- **Alarm:** when the core overheats or the star becomes unstable, the hologram pulses red with the seconds left before the loss.
+- **Screens:** a screen block replaces a wall block of the room. Each one shows one constant, chosen with a screwdriver as on the Stellar Sensor Hatch: its value, its target, its safe window and its curve over the last five minutes.
+- **Tier I:** the same displays show the temperature, the coolant flow, the stored energy and the yield.
+- They only show, and never control. Automation keeps using the sensor hatches.
 
 ## Tier II: Anchors and Core Feeds
 
@@ -78,10 +106,10 @@ The upgrade needs a Perfected BEC component as permanent hardware. The candidate
 ### Strange Matter
 
 - A new exotic material: the dense quark matter thought to exist in strange stars. It is not made by Tier II fusion and must be available before the first ignition.
-- **Source:** the BEC, from condensate and a solid reactant. A plain BEC Assembler recipe is enough during development.
-- **Condensate mixer:** the preferred final source. This new BEC module mixes condensates with a solid reactant and continuously outputs molten Strange Matter. It replaces the Assembler recipe before the upstream pull request, so there is only one route.
+- **Source:** the BEC, from condensate and a solid reactant. 
+- **Condensate mixer:** the only source. This BEC multiblock takes condensates from its BEC network, mixes them with a solid reactant and outputs molten Strange Matter. **Built in game.** Its own cost, made in the BEC Assembler at UXV, is a proposal **(P)**.
 - **Second use:** the mixer also makes Collapse Anchors, so it needs both a fluid and an item output. Horizon Condensate must be added to the BEC's condensate types.
-- **Strange Matter ingredients (P):** Quark Gluon Plasma condensate and a solid neutronium item. The second condensate is open. An EoH rework could add a resource for it.
+- **Strange Matter recipe (P):** 1 Black Dwarf Matter dust, 1,000 L of Quark Gluon Plasma condensate and 4 ingots of Cosmic Neutronium condensate give 144 L in 60 seconds at UXV, up to 256 at once. An EoH rework could add a resource for it.
 
 ## The Star's Quantities
 
@@ -130,7 +158,7 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 - **Decided:** the reactor takes all the coolant that reaches its hatches, up to 250 mB/t. There is no valve in the controller: the player sets the flow with fluid regulators.
 - The player picks a trade-off: a hot core is fast and fills the star with energy, a cooler one is slower and spends that energy on better yields. A full core needs 50 mB/t to stay at 150 MK and 100 mB/t to stay at 75 MK. A smaller one needs less, in proportion, but no core can do without coolant.
 - The heating also follows the pseudo-random pattern, by up to 20%, so a fixed flow makes the temperature wander.
-- **Decided:** overheating slows the crafts down, and a core without coolant collapses. **(P)**: the speed falls above 160 MK. After a minute at 200 MK the star collapses: the running recipe, its inputs and the stored energy are lost, and the machine stops. No block is damaged, and it can be lit again at once. Any coolant before the end of that minute saves it.
+- **Decided:** overheating slows the crafts down, and a core without coolant collapses. At 200 MK no recipe starts until coolant brings the core back under 160 MK, and a dwarf star starts none above 70% instability **(P for the thresholds)**. The speed falls above 160 MK **(P)**. After a minute of overheating the star collapses: the running recipe, its inputs and the stored energy are lost, and the machine stops. No block is damaged, and it can be lit again at once. Any coolant before the end of that minute saves it.
 - A **Heat Sensor Hatch** gives a redstone signal above a chosen temperature, so the coolant supply can be automated outside the reactor.
 - The color of the star shows its temperature: orange, then blue, then violet.
 
@@ -292,7 +320,7 @@ Use GTNH's existing tools instead of custom systems.
 
 ## Open Decisions
 
-- The Strange Matter mixer's second condensate, and whether the EoH rework provides it.
+- Whether an EoH rework provides an ingredient of Strange Matter.
 - Core feed amounts, coolant and DTR amounts, and the Strange Matter to condensate ratio.
 - The exact cost of the Condensation Core, and the Perfected component for the Tier II upgrade.
 - The exact Tier I and Tier 1.5 unlocks. Tier I must come before the EoH outputs it is upgraded with.
