@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1040" viewBox="0 0 1440 1040" role="img" aria-labelledby="title desc">
+  <title id="title">ASTERION / Tidal Fault</title>
+  <desc id="desc">A large GTNH stellar reactor concept. Four staggered, visibly warped anchors and segmented bridges hang over a vertical chasm. Thin coolant and DTR lines bend toward a gold star. Small diagrams show how the same structure reads at low mass, high mass and collapse.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#0a141e"/><stop offset="1" stop-color="#212d3e"/></linearGradient>
+    <linearGradient id="void" x2="0" y2="1"><stop stop-color="#243346"/><stop offset=".74" stop-color="#111728"/><stop offset="1" stop-color="#0a0c16"/></linearGradient>
+    <linearGradient id="face" x2="0" y2="1"><stop stop-color="#60737c"/><stop offset="1" stop-color="#202b3a"/></linearGradient>
+    <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#ebe8d3"/><stop offset="1" stop-color="#79898b"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff5c3" stop-opacity=".87"/><stop offset=".35" stop-color="#f3aa6b" stop-opacity=".48"/><stop offset="1" stop-color="#f18a5d" stop-opacity="0"/></radialGradient>
+    <radialGradient id="star" cx="43%" cy="37%" r="60%"><stop stop-color="#ffffed"/><stop offset=".45" stop-color="#fff1a4"/><stop offset=".8" stop-color="#ed955d"/><stop offset="1" stop-color="#ec5d43"/></radialGradient>
+    <pattern id="seam" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#d5e0dc" opacity=".15"/></pattern>
+    <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
+    <clipPath id="scene"><rect x="46" y="154" width="1348" height="598" rx="2"/></clipPath>
+    <style>
+      text{font-family:Segoe UI,Arial,sans-serif;fill:#edf1e9} .mono{font-family:Consolas,monospace;letter-spacing:1.75px}
+      .tag{font-size:13px;font-weight:700;fill:#83dae3} .fine{font-size:12px;fill:#a5bac4} .body{font-size:14px;fill:#d7e1df}
+      .cold{fill:none;stroke:#77edf5} .field{fill:none;stroke:#c0a3ff} .rim{fill:none;stroke:#9fb0b4;stroke-width:1.1}
+      .panel{fill:#101924;stroke:#3a4d5c} .call{fill:none;stroke:#9eb1bf;stroke-width:1.1}
+    </style>
+  </defs>
+
+  <rect width="1440" height="1040" fill="#0c121b"/>
+  <path d="M46 47H1394M46 132H1394" stroke="#405260"/>
+  <text x="47" y="33" class="mono tag">GTNH / UXV ENVIRONMENT CONCEPT</text>
+  <text x="1393" y="33" text-anchor="end" class="mono fine">CONCEPT 03 / ART DIRECTION, NOT BLOCK LAYOUT</text>
+  <text x="44" y="112" font-size="67" font-weight="700" letter-spacing="7">TIDAL FAULT</text>
+  <text x="638" y="91" font-size="23" font-weight="600">Asterion / Stellar Confinement</text>
+  <text x="639" y="112" class="body">Four anchors holding open a break in space.</text>
+
+  <rect x="46" y="154" width="1348" height="598" fill="url(#sky)" stroke="#405260"/>
+  <g clip-path="url(#scene)">
+    <path d="M33 332L197 268L330 283L486 314L551 352L650 333L740 287L885 272L1058 222L1207 213L1409 227V755H25Z" fill="#1c2938"/>
+    <path d="M28 475L202 401L372 396L488 403L559 449L644 470L718 448L826 392L924 358L1036 351L1239 313L1400 344V753H28Z" fill="url(#void)"/>
+    <path d="M33 520L206 447L364 430L482 450L464 502L346 553L207 578L156 642L48 673Z M1404 407L1205 387L1078 430L971 485L876 563L842 642L971 611L1065 549L1219 512L1397 519Z" fill="#253346"/>
+    <path d="M24 653l247-57 122-59-58 78-106 62-99 66H30Z M1404 532l-183 22-122 61-145 128h446Z" fill="#182331"/>
+
+    <g fill="none" stroke-width="1.05" opacity=".53">
+      <path d="M48 333C310 321 500 310 605 395S759 357 833 327S1111 248 1390 302 M48 362C310 348 493 325 596 408S752 385 845 352S1118 276 1390 332 M48 391C323 376 500 367 602 426S764 410 862 376S1130 313 1390 360 M48 422C323 407 504 392 604 446S768 435 871 400S1130 345 1390 395 M48 451C338 440 496 416 605 469S779 457 877 426S1140 377 1390 429 M48 485C337 464 492 449 607 490S789 480 889 450S1145 409 1390 463 M48 517C340 496 474 475 596 515S799 503 904 476S1155 443 1390 496 M48 549C338 528 471 503 580 541S806 530 918 506S1160 477 1390 532 M48 588C331 559 471 535 581 571S815 559 929 536S1164 509 1390 565" stroke="#67c7de"/>
+      <path d="M270 166Q376 355 461 435T381 743 M357 166Q438 360 509 449T469 743 M447 166Q504 365 552 459T554 743 M535 166Q565 375 593 473T635 743 M625 166Q628 360 634 472T723 743 M714 166Q694 354 681 471T802 743 M804 166Q762 360 727 462T886 743 M896 166Q824 352 774 451T973 743 M985 166Q887 339 823 437T1059 743" stroke="#8c83c9"/>
+    </g>
+
+    <path d="M349 274L384 250L476 270L504 293L504 370L542 414L586 443L565 461L501 430L461 395L440 348L402 331L349 330Z" fill="url(#face)" stroke="#788e99" stroke-width="2"/>
+    <path d="M349 274L384 250L476 270L504 293L474 299L426 282L382 282L355 298Z" fill="url(#stone)"/>
+    <path d="M355 298L382 282L426 282L474 299L474 369L514 415L568 449L565 461L501 430L461 395L440 348L402 331L349 330Z" fill="url(#seam)"/>
+    <path d="M368 317L420 313L457 333L468 374L508 421L560 452" class="cold" opacity=".8" stroke-width="3"/>
+    <path d="M1321 329L1207 297L1116 311L1074 353L1055 392L1026 408L983 423L938 428L896 446L851 448L874 432L944 404L1001 382L1031 347L1042 305L1092 259L1200 239L1310 257Z" fill="url(#face)" stroke="#879aa3" stroke-width="2"/>
+    <path d="M1310 257L1200 239L1092 259L1042 305L1031 347L1001 382L944 404L874 432L851 448L929 418L1009 402L1055 374L1072 333L1118 290L1210 270L1321 291Z" fill="url(#stone)"/>
+    <path d="M1291 290L1208 276L1126 293L1078 337L1062 374L1011 403L931 423L867 445" class="field" stroke-width="3"/>
+    <path d="M1097 311L1083 337M1146 291L1134 315M1205 278L1201 300M1256 284L1254 310" class="rim" opacity=".7"/>
+
+    <path d="M82 483L154 406L263 386L367 402L428 426L459 451L501 473L553 478L609 474L578 496L527 509L474 500L432 481L389 478L348 459L267 450L176 463L108 515Z" fill="url(#face)" stroke="#8a9b9f" stroke-width="2"/>
+    <path d="M82 483L154 406L263 386L367 402L428 426L459 451L501 473L553 478L609 474L566 491L516 494L467 478L427 459L382 451L343 432L269 419L183 432L110 505Z" fill="url(#stone)"/>
+    <path d="M110 505L183 432L269 419L343 432L382 451L427 459L467 478L516 494L566 491" class="cold" stroke-width="3"/>
+    <path d="M107 514L175 463L267 450L348 459L389 478L432 481L474 500L527 509L578 496L609 474" fill="url(#seam)"/>
+
+    <path d="M1106 655L1004 634L900 666L824 659L789 638L774 603L756 579L727 558L733 533L770 543L803 569L827 608L857 622L900 621L994 587L1099 599Z" fill="url(#face)" stroke="#8d9da2" stroke-width="2"/>
+    <path d="M1099 599L994 587L900 621L857 622L827 608L803 569L770 543L733 533L727 558L758 558L786 581L810 625L853 646L905 646L1000 616L1106 634Z" fill="url(#stone)"/>
+    <path d="M1082 618L1003 603L900 637L858 636L818 616L797 580L767 554L738 547" class="field" stroke-width="3"/>
+    <path d="M878 629V658M925 627V658M981 609V643M1035 607V640" class="rim" opacity=".7"/>
+
+    <path d="M551 453Q640 523 706 454M865 443Q790 526 724 462M587 484Q663 506 703 455M737 545Q686 501 718 458" fill="none" stroke="#85eaff" stroke-width="6" opacity=".66" filter="url(#bloom)"/>
+    <path d="M551 453Q640 523 706 454M865 443Q790 526 724 462M587 484Q663 506 703 455M737 545Q686 501 718 458" class="cold" stroke-width="1.7"/>
+    <path d="M571 457Q653 542 716 463M852 453Q783 539 724 471M724 548Q691 498 709 464" class="field" stroke-width="2" opacity=".85"/>
+    <circle cx="716" cy="449" r="112" fill="url(#glow)"/>
+    <circle cx="716" cy="449" r="43" fill="url(#star)" stroke="#fff0c1" stroke-width="1.7"/>
+    <path d="M677 445q22-23 42-11t38 5M681 457q19-15 35-6t39 2M685 469q18-10 33-4t31-2" fill="none" stroke="#fffad8" stroke-width="2" opacity=".8"/>
+    <path d="M661 466Q699 529 756 479M652 479Q699 551 766 489" fill="none" stroke="#f9b882" stroke-width="1.5" opacity=".66"/>
+
+    <path d="M46 657L188 608L295 619L344 651L305 674L210 658L67 707Z" fill="url(#face)" stroke="#8f9ea1" stroke-width="2"/>
+    <path d="M46 657L188 608L295 619L344 651L305 658L211 635L46 689Z" fill="url(#stone)"/>
+    <path d="M230 626L258 615L280 620V635L250 643L230 638Z" fill="#112630" stroke="#73e0ea" stroke-width="2"/>
+    <path d="M244 663v-19m0 4h8m-8 8l-5 7m5-7l5 7" fill="none" stroke="#f7ead0" stroke-width="1.7"/><circle cx="244" cy="642" r="2.5" fill="#f7ead0"/>
+    <path d="M1268 630L1340 610L1394 620V668L1337 654L1276 672Z" fill="#52636f" stroke="#899ba1"/>
+    <path d="M1268 630L1340 610L1394 620V636L1341 626L1272 641Z" fill="url(#stone)"/>
+  </g>
+
+  <text x="70" y="187" class="mono tag">01 / THE FACILITY AS A FRACTURE</text>
+  <text x="70" y="208" class="fine">Asymmetric decks. Offset levels. No continuous ring.</text>
+  <g class="mono tag">
+    <text x="335" y="236">01 / WHITE DWARF</text><text x="1020" y="223">02 / BLACK DWARF</text>
+    <text x="78" y="384">03 / UNIVERSIUM</text><text x="1015" y="565">04 / FOURTH CORE</text>
+  </g>
+  <path d="M442 239L450 258M1169 227L1171 242M219 387L230 394M1118 569L1084 598" class="call"/>
+  <path d="M259 638L369 675H477" class="call"/><text x="370" y="696" class="mono fine">CONTROL DECK / OUTSIDE THE FAULT</text>
+  <path d="M526 723H905M526 716V730M905 716V730" class="call"/>
+  <text x="715" y="713" text-anchor="middle" class="mono fine">~49 x 35 BLOCK SITE / ~26 BLOCKS TALL</text>
+  <text x="1370" y="721" text-anchor="end" class="mono fine">SCALE AND BLOCK PATTERN TBD</text>
+
+  <rect x="46" y="772" width="1348" height="218" class="panel"/>
+  <path d="M495 823V969M945 823V969" stroke="#354857"/>
+  <text x="70" y="806" class="mono tag">02 / WHAT THE STAR DOES TO THE SILHOUETTE</text>
+  <g transform="translate(77 831)">
+    <text y="0" class="mono tag">LOW MASS / ALIGNED</text>
+    <path d="M2 32H89L125 43M260 32H360M2 74H83L125 63M260 74H360" class="rim" stroke-width="5"/>
+    <path d="M88 51Q176 66 270 50" class="cold" opacity=".7"/><circle cx="180" cy="52" r="12" fill="url(#star)"/>
+    <text y="112" class="body">Outer casings hold position. The inner span dips.</text>
+  </g>
+  <g transform="translate(522 831)">
+    <text y="0" class="mono tag">HIGH MASS / TIDAL SAG</text>
+    <path d="M2 32H89L103 51L132 64M259 70L278 59L295 36H370M2 74H83L104 83L133 88M258 82L292 70H370" class="rim" stroke-width="5"/>
+    <path d="M88 48Q137 55 162 89T266 49 M84 57Q141 68 160 101T271 56" class="cold" opacity=".7"/>
+    <circle cx="182" cy="62" r="29" fill="url(#glow)"/><circle cx="182" cy="62" r="17" fill="url(#star)"/>
+    <text y="112" class="body">Bigger sag, not a warning. A stable field is smooth.</text>
+  </g>
+  <g transform="translate(970 831)">
+    <text y="0" class="mono tag">COLLAPSE / BROKEN SPAN</text>
+    <path d="M2 32H81L106 52M129 65L154 76M232 72L253 60M268 53L286 34H370M2 74L81 78L115 92M249 88L288 74L370 70" class="rim" stroke-width="5"/>
+    <ellipse cx="184" cy="66" rx="42" ry="13" transform="rotate(-22 184 66)" fill="none" stroke="#f6ac6c" stroke-width="2"/>
+    <circle cx="184" cy="66" r="18" fill="#040609" stroke="#f0c187" stroke-width="1.4"/>
+    <text y="112" class="body">The core goes dark. Absorption starts at the gap.</text>
+  </g>
+  <text x="46" y="1019" class="mono fine">CYAN / COOLANT     VIOLET / DTR     GOLD / STAR     AMBER / FAULT</text>
+  <text x="1394" y="1019" text-anchor="end" class="mono fine">ASTERION / TIDAL FAULT</text>
+</svg>

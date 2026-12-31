@@ -15,6 +15,7 @@ import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
+import cpw.mods.fml.common.event.FMLServerStartingEvent;
 import gregtech.api.objects.XSTR;
 import tectech.loader.ConfigHandler;
 import tectech.loader.MainLoader;
@@ -23,6 +24,9 @@ import tectech.mechanics.enderStorage.EnderWorldSavedData;
 import tectech.proxy.CommonProxy;
 import tectech.recipe.EyeOfHarmonyRecipeStorage;
 import tectech.recipe.TecTechRecipeMaps;
+import tectech.thing.block.BlockStellarPrototype;
+import tectech.thing.block.StellarDemoCommand;
+import tectech.thing.gui.StellarPrototypeUI;
 
 @Mod(
     modid = Reference.MODID,
@@ -77,6 +81,7 @@ public class TecTech {
     @Mod.EventHandler
     public void Load(FMLInitializationEvent event) {
         MainLoader.load();
+        StellarPrototypeUI.init();
     }
 
     @Mod.EventHandler
@@ -91,5 +96,12 @@ public class TecTech {
     }
 
     public static EyeOfHarmonyRecipeStorage eyeOfHarmonyRecipeStorage = null;
+
+    @Mod.EventHandler
+    public void onServerStarting(FMLServerStartingEvent event) {
+        if (BlockStellarPrototype.ENABLED && !event.getServer().isDedicatedServer()) {
+            event.registerServerCommand(new StellarDemoCommand());
+        }
+    }
 
 }
