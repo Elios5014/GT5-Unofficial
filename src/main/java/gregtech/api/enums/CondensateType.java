@@ -132,6 +132,11 @@ public enum CondensateType {
         () -> Materials.StrangeMatter,
         144,
         () -> Materials.StrangeMatter.getFluid(144), 180 * SECONDS, 4 * TierEU.RECIPE_UXV),
+    Horizon(
+        "horizon",
+        () -> Materials.HorizonMatter,
+        100,
+        () -> Materials.HorizonMatter.getFluid(100), 180 * SECONDS, 4 * TierEU.RECIPE_UXV),
     // spotless:on
     ;
 

@@ -15632,6 +15632,7 @@ public class MaterialsInit {
         Materials.PrimordialMatter = loadPrimordialMatter();
         Materials.MagMatter = loadMagMatter();
         Materials.StrangeMatter = loadStrangeMatter();
+        Materials.HorizonMatter = loadHorizonMatter();
         Materials.QuarkGluonPlasma = loadQuarkGluonPlasma();
         Materials.PhononMedium = loadPhononMedium();
         Materials.PhononCrystalSolution = loadPhononCrystalSolution();
@@ -16052,6 +16053,18 @@ public class MaterialsInit {
             .setIconSet(TextureSet.SET_SHINY)
             .setColor(Dyes.dyeGreen)
             .setARGB(0xff3dffa8)
+            .addCell()
+            .addFluid()
+            .constructMaterial();
+    }
+
+    private static Materials loadHorizonMatter() {
+        return new MaterialBuilder().setName("HorizonMatter")
+            .setDefaultLocalName("Metastable Horizon Matter")
+            .setFlavorText("One step from falling in")
+            .setIconSet(TextureSet.SET_SHINY)
+            .setColor(Dyes.dyeOrange)
+            .setARGB(0xffff7a1f)
             .addCell()
             .addFluid()
             .constructMaterial();

@@ -53,6 +53,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
         BooleanSyncValue lit = new BooleanSyncValue(star::isLit);
+        BooleanSyncValue condensing = new BooleanSyncValue(multiblock::isCondensing);
         DoubleSyncValue mass = new DoubleSyncValue(multiblock::getStarMass);
         DoubleSyncValue maxMass = new DoubleSyncValue(() -> multiblock.getTier().maxMass);
         DoubleSyncValue temperature = new DoubleSyncValue(multiblock::getStarTemperature);
@@ -63,7 +64,9 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         LongSyncValue flow = new LongSyncValue(() -> perSecond(multiblock.getCoolantFlow()));
         LongSyncValue export = new LongSyncValue(multiblock::getExport);
         IntSyncValue collapse = new IntSyncValue(multiblock::getCollapseSeconds);
+        IntSyncValue horizon = new IntSyncValue(multiblock::getHorizonMade);
         syncManager.syncValue("starLit", lit);
+        syncManager.syncValue("starCondensing", condensing);
         syncManager.syncValue("starMass", mass);
         syncManager.syncValue("starMaxMass", maxMass);
         syncManager.syncValue("starTemperature", temperature);
@@ -74,6 +77,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("coolantFlow", flow);
         syncManager.syncValue("starExport", export);
         syncManager.syncValue("collapseSeconds", collapse);
+        syncManager.syncValue("starHorizon", horizon);
 
         // The star only has something to show while the core is hot
         BooleanSupplier hot = () -> temperature.getDoubleValue() > 0;
@@ -83,7 +87,11 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
             terminal,
             () -> collapse.getIntValue() > 0,
             () -> EnumChatFormatting.RED + text("overheat", collapse.getIntValue()));
-        addLine(terminal, lit::getBoolValue, () -> text("export", export.getLongValue()));
+        addLine(
+            terminal,
+            lit::getBoolValue,
+            () -> condensing.getBoolValue() ? text("horizon", horizon.getIntValue())
+                : text("export", export.getLongValue()));
         addLine(terminal, lit::getBoolValue, () -> instabilityText(instability.getDoubleValue()));
         addLine(terminal, hot, () -> text("efficiency", Math.round(100 * efficiency.getDoubleValue())));
         addLine(
@@ -141,6 +149,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         IntSyncValue cooldown = new IntSyncValue(() -> star.cooldown);
         BooleanSyncValue ready = new BooleanSyncValue(multiblock::canIgnite);
         BooleanSyncValue full = new BooleanSyncValue(() -> multiblock.nextTier() == StellarTier.STAR);
+        BooleanSyncValue canCondense = new BooleanSyncValue(multiblock::canCondense);
         LongSyncValue coolant = new LongSyncValue(() -> perSecond(star.coolant));
         LongSyncValue coolantTarget = new LongSyncValue(() -> perSecond(star.coolantTarget));
         LongSyncValue dtr = new LongSyncValue(() -> perSecond(star.dtr));
@@ -156,6 +165,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         BooleanSyncValue paused = new BooleanSyncValue(multiblock::isPaused);
         syncManager.syncValue("paused", paused);
         syncManager.syncValue("full", full);
+        syncManager.syncValue("canCondense", canCondense);
         syncManager.syncValue("coolant", coolant);
         syncManager.syncValue("coolantTarget", coolantTarget);
         syncManager.syncValue("dtr", dtr);
@@ -166,6 +176,8 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("idealWhite", ideal);
         syncManager.syncValue("window", window);
         BooleanSyncValue on = new BooleanSyncValue(star::isKeptOn, multiblock::setStarOn).allowC2S();
+        BooleanSyncValue condense = new BooleanSyncValue(multiblock::wantsCondensing, multiblock::setCondensing)
+            .allowC2S();
         BooleanSupplier lit = () -> state.getValue() != DwarfStar.State.OUT;
 
         return new ModularPanel("starPanel").relative(parent)
@@ -202,6 +214,13 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                                 .overlay(false, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF)
                                 .size(16)))
                     .child(createRow("load", createField(star::getLoad, star::setLoad)))
+                    .child(
+                        createRow(
+                            "condense",
+                            new ToggleButton().value(condense)
+                                .overlay(true, GTGuiTextures.OVERLAY_BUTTON_CHECKMARK)
+                                .overlay(false, GTGuiTextures.OVERLAY_BUTTON_CROSS)
+                                .size(16)).setEnabledIf(ignored -> canCondense.getBoolValue()))
                     .child(
                         createMixLine(
                             "mix.white",

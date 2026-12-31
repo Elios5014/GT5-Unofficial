@@ -28,6 +28,8 @@ public final class DwarfStar {
     private static final int ALARM_SECONDS = 120;
     /** Before a lost star can be lit again. */
     static final int COOLDOWN_SECONDS = 300;
+    /** In mB, at the highest output of the full star. */
+    static final double HORIZON_PER_TICK = 2;
 
     public enum State {
         OUT,

@@ -31,5 +31,6 @@ public class ItemStellarPart extends Item {
 
     public static void run() {
         CustomItemList.CollapseAnchor.set(new ItemStellarPart("itemCollapseAnchor"));
+        CustomItemList.CondensationCore.set(new ItemStellarPart("itemCondensationCore"));
     }
 }

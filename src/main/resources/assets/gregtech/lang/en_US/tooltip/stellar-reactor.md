@@ -27,6 +27,8 @@ It waits, with its crafts, while its docks are not in loaded chunks
 Also burns {white:16 L} of {green:Metastable Strange Matter} every {white:10 s} at full load
 Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster and the {white:Stellar Metalworking Modules}
 Its safe window is half as wide, and a lost star cools down for {red:15 minutes}
+With a {white:Condensation Core} in the controller slot, it can stop any export and craft
+to make up to {green:40 L/s} of {gold:Metastable Horizon Matter}. This takes {white:1 L} of extra {green:Metastable Strange Matter} for {white:10 L}, and room in the output hatches
 {gold:{hr}}
 {white:Heat Sensor Hatches} read the core. {white:Stellar Sensor Hatches} read the star, and {white:Stellar Control Hatches} set it by redstone
 To build an anchor, take the plain module of its dock apart
