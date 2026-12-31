@@ -2,6 +2,17 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 10 : fiabilité
+
+**Fait**
+- Pendant le vol, des blocs invisibles gardent la place des modules dans les quais. Ils sont enregistrés avec leur chunk : même si le contrôleur oublie le vol après un plantage, les modules reviennent. Personne ne peut plus construire dans un quai pendant le vol.
+- Une étoile allumée se met en pause, avec ses crafts, quand ses quais ne sont pas chargés. La structure n'est plus jugée incomplète pour cette raison, et la masse ne saute plus après un rechargement.
+- Casser le contrôleur compte comme la perte d'une étoile allumée. L'objet garde le temps d'attente.
+- Essayé en jeu : oubli du vol simulé, départ puis retour du joueur, perte et atterrissage. Pas essayé : un vrai plantage, et la pose d'un contrôleur qui garde son attente.
+
+**À valider** (choix d'équilibrage de Claude)
+- Le bonus de vitesse des crafts dépend de la charge : aucun à 0 %, x8 à 50 %, x64 à 100 % pour l'étoile complète au mélange idéal. Avant, une étoile au ralenti craftait aussi vite qu'à pleine charge pour 1/19 683 de l'énergie.
+
 ## 2026-12-31, version 9 : automatisation
 
 **Fait** (demande de R : lire et modifier les grandeurs de l'étoile de l'extérieur, sur le modèle du BEC)

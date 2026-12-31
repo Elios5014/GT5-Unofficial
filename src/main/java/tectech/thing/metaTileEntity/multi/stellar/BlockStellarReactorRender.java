@@ -17,17 +17,21 @@ import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Mods;
 import tectech.Reference;
 
-/** Invisible block in the middle of the reactor. It holds the tile that draws the star and the flying modules. */
+/**
+ * Invisible block in the middle of the reactor. It holds the tile that draws the star and the flying modules. With
+ * other metadata it keeps the place of a module block in the docks during the flight. It is saved with its chunk, so
+ * the modules come back even when the controller has forgotten that they fly.
+ */
 public class BlockStellarReactorRender extends Block {
 
     public static Block INSTANCE;
+    static final int PLAIN_MODULE_META = 1, ANCHOR_META = 2;
 
     private BlockStellarReactorRender() {
         super(Material.iron);
-        setResistance(20f);
+        setResistance(6_000_000f);
         setHardness(-1.0f);
         setBlockName("stellarReactorRender");
-        setLightLevel(1.0f);
     }
 
     public static void run() {
@@ -58,7 +62,12 @@ public class BlockStellarReactorRender extends Block {
 
     @Override
     public boolean hasTileEntity(int metadata) {
-        return true;
+        return metadata == 0;
+    }
+
+    @Override
+    public int getLightValue(IBlockAccess world, int x, int y, int z) {
+        return world.getBlockMetadata(x, y, z) == 0 ? 15 : 0;
     }
 
     @Override

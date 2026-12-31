@@ -36,7 +36,9 @@ class DwarfStarTest {
             dtr = star.dtrTarget;
         }
         assertEquals(0, star.instability);
-        assertEquals(8, star.speedBonus(STARTUP), 1e-6);
+        assertEquals(8, star.speedBonus(STARTUP, 10), 1e-6);
+        assertEquals(Math.sqrt(8), star.speedBonus(STARTUP, 5.5), 1e-6);
+        assertEquals(1, star.speedBonus(STARTUP, 1), 1e-6);
         assertTrue(star.efficiency() > 0.9);
     }
 

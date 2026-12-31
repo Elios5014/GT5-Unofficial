@@ -228,6 +228,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** On the client. */
     private StellarReadout.Hologram hologram;
 
+    private static final int RECHECK_TICKS = 100;
+    /** A lit star waits, with its crafts, while its docks are not loaded: their hatches cannot feed it. */
+    private boolean paused;
+    /** World time of the last save, until the first tick after it. */
+    private long savedTime;
+
     private double massFrom, massTarget;
     private long massTick;
 
@@ -262,12 +268,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 builder.addShape(PIECE_DOCK + i, StellarReactorShapes.replaceBlock(dock, 'f', 'K'));
             }
             builder.addShape(PIECE_MODULE + i, module);
-            builder.addShape(PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(module, '-'));
+            builder.addShape(PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(module, '_'));
             if (i < ANCHORS.length) {
                 String[][] anchor = ANCHORS[i];
                 for (int turn = 0; turn < i; turn++) anchor = StellarReactorShapes.rotate(anchor);
                 builder.addShape(ANCHOR + PIECE_MODULE + i, anchor);
-                builder.addShape(ANCHOR + PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(anchor, '-'));
+                builder.addShape(ANCHOR + PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(anchor, '='));
             }
             dock = StellarReactorShapes.rotate(dock);
             module = StellarReactorShapes.rotate(module);
@@ -310,6 +316,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addElement('c', fluidHatch(r -> r.coolantHatches, StellarFrameCasing, 2, true))
             .addElement('d', fluidHatch(r -> r.dtrHatches, StellarFrameCasing, 3, true))
             .addElement('-', isAir())
+            .addElement(
+                '_',
+                lazy(() -> ofBlock(BlockStellarReactorRender.INSTANCE, BlockStellarReactorRender.PLAIN_MODULE_META)))
+            .addElement(
+                '=',
+                lazy(() -> ofBlock(BlockStellarReactorRender.INSTANCE, BlockStellarReactorRender.ANCHOR_META)))
             .build();
     }
 
@@ -413,13 +425,41 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 offset[1],
                 offset[2],
                 (element, world, x, y, z, a, b, c) -> {
-                    hasAnchor[0] = world.getBlock(x, y, z) == GregTechAPI.sBlockCasingsStellar
-                        && world.getBlockMetadata(x, y, z) >= BlockCasingsStellar.FIRST_ANCHOR_META;
+                    Block block = world.getBlock(x, y, z);
+                    int meta = world.getBlockMetadata(x, y, z);
+                    hasAnchor[0] = block == GregTechAPI.sBlockCasingsStellar
+                        && meta >= BlockCasingsStellar.FIRST_ANCHOR_META
+                        || block == BlockStellarReactorRender.INSTANCE && meta == BlockStellarReactorRender.ANCHOR_META;
                     return !hasAnchor[0];
                 });
             if (hasAnchor[0]) found |= 1 << i;
         }
         return found;
+    }
+
+    /** Whether modules took off from these docks, whatever the controller remembers after a crash. */
+    private boolean haveModulesLeft() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        boolean[] left = new boolean[1];
+        for (int i = 0; i < DOCK_A.length && !left[0]; i++) {
+            String name = pieceIn(PIECE_MODULE, i, anchors);
+            int[] offset = offsets(name, i);
+            STRUCTURE_DEFINITION.iterate(
+                name + i,
+                base.getWorld(),
+                getExtendedFacing(),
+                base.getXCoord(),
+                base.getYCoord(),
+                base.getZCoord(),
+                offset[0],
+                offset[1],
+                offset[2],
+                (element, world, x, y, z, a, b, c) -> {
+                    left[0] = world.getBlock(x, y, z) == BlockStellarReactorRender.INSTANCE;
+                    return !left[0];
+                });
+        }
+        return left[0];
     }
 
     /** The hologram projector picks the number of anchors: one for each item after the first. */
@@ -479,12 +519,30 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return survivalBuildPiece(piece + dock, stackSize, offset[0], offset[1], offset[2], budget, env, false, true);
     }
 
+    /** Unloaded docks would count as missing, and cost the star. */
+    @Override
+    public boolean checkStructure(boolean forceReset, IGregTechTileEntity baseMetaTileEntity) {
+        if (baseMetaTileEntity.isServerSide() && !areDocksLoaded()) {
+            // Before the first check after a restart, nothing runs until the docks are there
+            if (mStartUpCheck >= 0) mStartUpCheck = RECHECK_TICKS;
+            else mUpdate = RECHECK_TICKS;
+            return mMachine;
+        }
+        return super.checkStructure(forceReset, baseMetaTileEntity);
+    }
+
     @Override
     public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack stack, List<StructureError> errors) {
         // Something was placed where a module belongs: bring the modules back rather than lose them
         if (flying && areDocksLoaded() && !checkPieces(PIECE_FLIGHT, null)) restoreModules();
 
-        if (!flying) anchors = findAnchors();
+        if (!flying) {
+            anchors = findAnchors();
+            if (!mMachine && haveModulesLeft()) {
+                flying = true;
+                restoreModules();
+            }
+        }
         if (checkPiece(PIECE_DECK, 13, 7, 13, errors) && checkPieces(PIECE_DOCK, errors)
             && (flying || checkPieces(PIECE_MODULE, errors))) {
             checkHasInputHatch(errors);
@@ -513,6 +571,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private void launchModules() {
         World world = getBaseMetaTileEntity().getWorld();
         Vec3Impl star = starPosition();
+        // Left by a crash
+        if (world.getBlock(star.get0(), star.get1(), star.get2()) == BlockStellarReactorRender.INSTANCE) {
+            world.setBlockToAir(star.get0(), star.get1(), star.get2());
+        }
         if (!world.isAirBlock(star.get0(), star.get1(), star.get2()) || !areDocksLoaded()
             || !checkPieces(PIECE_MODULE, null)) return;
 
@@ -618,7 +680,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 offset[2],
                 (element, world, x, y, z, a, b, c) -> {
                     Block block = world.getBlock(x, y, z);
-                    if (block != Blocks.air && !element.check(this, world, x, y, z)) world.func_147480_a(x, y, z, true);
+                    if (block != Blocks.air && block != BlockStellarReactorRender.INSTANCE
+                        && !element.check(this, world, x, y, z)) world.func_147480_a(x, y, z, true);
                     return true;
                 });
         }
@@ -656,6 +719,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             return;
         }
 
+        // The star does not grow while nothing feeds it
+        if (savedTime > 0) massTick += Math.max(0, getWorldTime() - savedTime);
+        savedTime = 0;
+        if (tick % 20 == 0) {
+            if (paused) massTick += 20;
+            paused = star.isLit() && !areDocksLoaded();
+        }
+        if (paused) return;
+
         boolean working = mMaxProgresstime > 0 || star.isLit() || overheating;
         idleTicks = working ? 0 : Math.min(idleTicks + 1, IDLE_TICKS);
         if (idleTicks == IDLE_TICKS) {
@@ -687,6 +759,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         } else if ((idleTicks == IDLE_TICKS || animationDisabled) && time >= launchTick + 2 * DURATION) {
             startLanding();
         }
+    }
+
+    public boolean isPaused() {
+        return paused;
+    }
+
+    @Override
+    protected void runMachine(IGregTechTileEntity baseMetaTileEntity, long tick) {
+        if (!paused) super.runMachine(baseMetaTileEntity, tick);
     }
 
     /** Once per second, what the control hatches ask for. They win over the GUI. */
@@ -1360,7 +1441,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     @Override
     public void onBlockDestroyed() {
         super.onBlockDestroyed();
-        if (getBaseMetaTileEntity().isServerSide()) restoreModules();
+        if (!getBaseMetaTileEntity().isServerSide()) return;
+        if (!flying && !mMachine) {
+            anchors = findAnchors();
+            flying = haveModulesLeft();
+        }
+        restoreModules();
     }
 
     @Override
@@ -1440,7 +1526,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     private double speed(GTRecipe recipe) {
-        if (star.isLit()) return SPEED * star.speedBonus(startupThreshold(recipe));
+        if (star.isLit()) return SPEED * star.speedBonus(startupThreshold(recipe), getStarMass());
         return SPEED * StellarTier.fusionSpeed(temperatureFor(recipe), recipeTemperature(recipe), starAnchorCount());
     }
 
@@ -1558,6 +1644,19 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     // endregion
 
+    /** Breaking the controller counts as the loss of a lit star, and does not shorten the cooldown. */
+    @Override
+    public void setItemNBT(NBTTagCompound tag) {
+        super.setItemNBT(tag);
+        DwarfStar left = new DwarfStar();
+        left.load(star.save());
+        if (left.isLit()) left.goOut(true);
+        if (left.cooldown == 0) return;
+        tag.setTag("star", left.save());
+        // A controller placed with a tag reads it from there
+        tag.setBoolean("canBeMuffled", canBeMuffled());
+    }
+
     @Override
     public void saveNBTData(NBTTagCompound tag) {
         super.saveNBTData(tag);
@@ -1578,6 +1677,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tag.setDouble("massFrom", massFrom);
         tag.setDouble("massTarget", massTarget);
         tag.setLong("massTick", massTick);
+        if (getBaseMetaTileEntity().getWorld() != null) tag.setLong("savedTime", getWorldTime());
     }
 
     @Override
@@ -1600,6 +1700,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         massFrom = tag.getDouble("massFrom");
         massTarget = tag.getDouble("massTarget");
         massTick = tag.getLong("massTick");
+        savedTime = tag.getLong("savedTime");
     }
 
     @Override

@@ -146,7 +146,7 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 | | Speed | Efficiency |
 | --- | --- | --- |
 | Tier I | 4x x sqrt(core temperature / temperature of the recipe), from 3x to 8x. Above 80% of the maximum temperature it falls, down to a quarter | 120% for a cold core, 100% at 63% of the maximum temperature and 70% at the maximum |
-| Tier 1.5 | 4x x heat bonus, up to 8x. No bonus outside of the safe window, and down to a quarter with instability | From 120% with both flows on their targets to 70% at the edge of the window. Export never gets more than 100% |
+| Tier 1.5 | 4x x heat bonus, up to 8x. The bonus grows with the mass: none at 0% load, its square root at 50%, all of it at 100% **(P)**. No bonus outside of the safe window, and down to a quarter with instability | From 120% with both flows on their targets to 70% at the edge of the window. Export never gets more than 100% |
 | Metalworking, Tier II | 10x x mix bonus, up to 64x when the Black Dwarf share suits the process (25% for cutting to 55% for forging), none 20 points away | The yield of the star, limited to 100% for the outputs. The rest is speed |
 
 - **Decided:** the efficiency applies to everything, so it multiplies the outputs and divides the EU cost. The reactor holds an internal equivalent energy that pays for it.

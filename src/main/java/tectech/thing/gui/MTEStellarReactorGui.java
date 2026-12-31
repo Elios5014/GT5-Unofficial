@@ -162,6 +162,8 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("state", state);
         syncManager.syncValue("cooldown", cooldown);
         syncManager.syncValue("ready", ready);
+        BooleanSyncValue paused = new BooleanSyncValue(multiblock::isPaused);
+        syncManager.syncValue("paused", paused);
         syncManager.syncValue("full", full);
         syncManager.syncValue("canCondense", canCondense);
         syncManager.syncValue("coolant", coolant);
@@ -196,11 +198,12 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                             .size(LINE_WIDTH, 14))
                     .child(
                         IKey.dynamic(
-                            () -> stateText(
-                                state.getValue(),
-                                cooldown.getIntValue(),
-                                ready.getBoolValue(),
-                                full.getBoolValue()))
+                            () -> paused.getBoolValue() ? text("state.paused")
+                                : stateText(
+                                    state.getValue(),
+                                    cooldown.getIntValue(),
+                                    ready.getBoolValue(),
+                                    full.getBoolValue()))
                             .asWidget()
                             .size(LINE_WIDTH, 28))
                     .child(

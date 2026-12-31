@@ -192,7 +192,9 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     /** Whether a full star gives its power to this module. */
     public boolean isPowered() {
-        return reactor != null && getWorldTime() - linkTime <= LINK_TICKS && reactor.feedsMetalworks();
+        return reactor != null && getWorldTime() - linkTime <= LINK_TICKS
+            && !reactor.isPaused()
+            && reactor.feedsMetalworks();
     }
 
     boolean isCrafting() {
@@ -217,7 +219,8 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
     public double getSpeed() {
         if (!isPowered()) return 0;
         DwarfStar star = reactor.getStar();
-        return SPEED * star.metalBonus(getProcess().idealBlackShare) * Math.max(1, star.efficiency());
+        return SPEED * star.metalBonus(getProcess().idealBlackShare, reactor.getStarMass())
+            * Math.max(1, star.efficiency());
     }
 
     /** Part of the outputs that is kept. */

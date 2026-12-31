@@ -239,17 +239,20 @@ public final class DwarfStar {
     }
 
     /** An unstable star slows down to a quarter of its speed. */
-    double speedBonus(long startupEU) {
-        return bonus(mix[WHITE], idealWhiteShare(startupEU));
+    double speedBonus(long startupEU, double mass) {
+        return bonus(mix[WHITE], idealWhiteShare(startupEU), mass);
     }
 
     /** Of the metalworking modules. White Dwarf drives fusion, and Black Dwarf drives them. */
-    double metalBonus(double idealBlackShare) {
-        return bonus(mix[BLACK], idealBlackShare);
+    double metalBonus(double idealBlackShare, double mass) {
+        return bonus(mix[BLACK], idealBlackShare, mass);
     }
 
-    private double bonus(double share, double idealShare) {
-        return (flowError() > window() ? 1 : mixBonus(tier, share, idealShare)) * (1 - 0.75 * instability);
+    /** Only the heaviest star gives the whole bonus, and the lightest one none. */
+    private double bonus(double share, double idealShare, double mass) {
+        double bonus = flowError() > window() ? 1
+            : Math.pow(mixBonus(tier, share, idealShare), ramp(mass, 1, tier.maxMass));
+        return bonus * (1 - 0.75 * instability);
     }
 
     /** Before the star is lost with its current flows, or 0 while its instability does not rise. */
