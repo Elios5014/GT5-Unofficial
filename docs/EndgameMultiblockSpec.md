@@ -24,10 +24,15 @@ Do not add Eternity, SpaceTime, MagMatter or Eternal Singularities as permanent 
 
 **Proposed (P):**
 
+- **Shader preview:** R accepted its direction on 2026-12-31 and asked for a version in game-style blocks. The block design below is awaiting validation.
 - **Ring:** ribbons of light drawn by a shader, about 70 blocks wide. The modules pin it in place and the star drags it inward between them. The bend is mild in Tier I and strong in Tier II.
 - **Modules:** four sleek craft, about 26 blocks long, that orbit slowly with their noses toward the star. Each has its own silhouette and color once awake. In Tier I all four are plain. In Tier 1.5 the first three wake up, and the fourth wakes in Tier II.
 - **Spacetime grid:** a gravity sheet below and a 3D lattice around the star. Both bend with star mass and shake with instability.
-- **Built blocks:** four docks and a control deck, about 180 blocks across. As in the Forge of the Gods, the renderer takes over moving parts when the machine starts: the modules lift off from the docks.
+- **Built blocks:** four docks, 54 blocks from the star along the axes, and a control deck on one diagonal, 18 blocks lower. About 145 blocks across and about 18,000 blocks at Tier II, against 127 across for the Forge of the Gods. All parts sit on the block grid, and each module fits its dock without overlap.
+- **Module sizes (blocks):** plain 11x11x25, White Dwarf 21x13x30, Black Dwarf 15x15x27, Universium 11x11x29 plus a 23-wide spinning ring, Strange Matter 14x13x27 plus floating shards.
+- **Take-off:** as the Forge of the Gods does with its rings, the controller swaps a docked module's blocks for air and renders the same layout as a moving model (`StructureVBO`). On shutdown the module lands and the blocks come back. Hatches stay on the control deck and docks, never on a module. Losing the chunk, the controller or the server while modules fly must not lose or duplicate blocks.
+- **New blocks:** stellar hull plating (white, black, universium, strange), a trim casing, light panels and vents (five colors each). **Existing blocks reused:** BEC casing and secondary coil, Space Time Bending Core, Nanochip glass, Space Elevator support structure. Their progression must be checked against Tier I.
+- **Lighting:** the existing `fadebypass` shader draws models at full brightness. The modules need their own shader for face shading and starlight.
 - **Reading the star:** mass shows as deeper bending, and instability as shaking and torn ribbons, not only as color.
 - **Collapse:** a small, very dark singularity. The ring fades and the grid falls toward it.
 - Provide GLSL 120 and 330 versions, a fallback without shaders, and a setting to turn the grid down or off.
