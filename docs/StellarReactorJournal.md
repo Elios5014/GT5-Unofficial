@@ -2,6 +2,17 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2026-12-31, version 5 : salle de contrôle
+
+**Fait**
+- Les petits écrans muraux sont retirés (retour de R : trop petits, pas symétriques). Deux grandes vitres les remplacent, de chaque côté de l'hologramme : température, coolant et DTR à gauche ; instabilité, masse et rendement à droite, avec les cinq dernières minutes.
+- Le bloc Stellar Screen n'existe plus. Dans un réacteur déjà construit, remettre un Stellar Frame Casing à sa place.
+- L'alarme sonore de la salle ne se déclenchait jamais. Corrigé.
+- Essayé avec Angelica : étoile, hologramme et vitres.
+
+**À valider**
+- Progression : la lampe d'Universium demande un émetteur UXV, ce qui repousse l'étoile naine après l'EOH. Les blocs de Strange Matter ne demandent rien de l'Astral Array Fabricator, donc le palier II peut arriver trop tôt. À régler avec la recherche sur la progression.
+
 ## 2026-12-31, version 4 : palier II, première partie
 
 **Fait**

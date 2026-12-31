@@ -3,15 +3,12 @@ package tectech.thing.metaTileEntity.multi.stellar;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 
-import java.util.List;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.common.util.ForgeDirection;
 
 import org.lwjgl.opengl.GL11;
 
@@ -21,7 +18,7 @@ import gregtech.GTMod;
 import tectech.thing.metaTileEntity.multi.stellar.StellarReadout.Constant;
 import tectech.thing.metaTileEntity.multi.stellar.StellarReadout.Gauge;
 
-/** Draws the hologram of the control room and the wall screens. Flat things are laid out in pixels, with y down. */
+/** Draws the hologram of the control room and the panes beside it. Flat things are laid out in pixels, with y down. */
 @SideOnly(Side.CLIENT)
 final class RenderStellarDisplays {
 
@@ -30,9 +27,17 @@ final class RenderStellarDisplays {
     /** White Dwarf, Black Dwarf and Universium. */
     private static final int[] CORES = { 0xF0F4FF, 0xE0A030, 0x5070FF };
     /** Blocks for each pixel. */
-    private static final float HOLOGRAM_SCALE = 0.025F, SCREEN_SCALE = 1F / 96;
+    private static final float HOLOGRAM_SCALE = 0.025F;
     /** Of the hologram of the heaviest dwarf star, in blocks. */
     private static final float STAR_RADIUS = 0.75F;
+
+    /** From the hologram to the middle of a pane, in blocks, and how far a pane turns towards the viewer. */
+    private static final float PANE_DISTANCE = 3.95F, PANE_ANGLE = 25;
+    /** What the panes show, for Tier I and for the stars after it. */
+    private static final Constant[] LEFT = { Constant.TEMPERATURE, Constant.COOLANT },
+        RIGHT = { Constant.ENERGY, Constant.YIELD },
+        DWARF_LEFT = { Constant.TEMPERATURE, Constant.COOLANT, Constant.DTR },
+        DWARF_RIGHT = { Constant.INSTABILITY, Constant.MASS, Constant.YIELD };
 
     private RenderStellarDisplays() {}
 
@@ -88,19 +93,10 @@ final class RenderStellarDisplays {
 
         Constant[] labels = hologram.dwarf() ? rings
             : new Constant[] { Constant.TEMPERATURE, Constant.COOLANT, Constant.ENERGY, Constant.YIELD };
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        // It hides the screens behind the labels, and stays behind the labels itself
-        GL11.glDepthMask(true);
-        GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
-        GL11.glPolygonOffset(1, 1);
-        quad(-90, 68, 90, 70 + 10 * labels.length, 0, 0x101418, 190);
-        GL11.glPolygonOffset(0, 0);
-        GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
-        GL11.glDepthMask(false);
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        glass(-90, 68, 90, 70 + 10 * labels.length, 190);
         for (int i = 0; i < labels.length; i++) {
             Gauge gauge = hologram.gauges()[labels[i].ordinal()];
-            String text = shortName(labels[i]) + " " + value(gauge.value());
+            String text = name(labels[i]) + " " + value(gauge.value());
             if (!Float.isNaN(gauge.target()) && labels[i] != Constant.INSTABILITY) {
                 text += " / " + value(gauge.target());
             }
@@ -118,82 +114,74 @@ final class RenderStellarDisplays {
         end();
     }
 
-    static void screen(StellarReadout.Screen screen, ForgeDirection facing, double x, double y, double z) {
-        Constant constant = screen.constant();
-        Gauge gauge = screen.gauge();
-        int color = color(gauge.severity(constant), CYAN);
-
+    /**
+     * Two panes of glass, on both sides of the hologram and turned towards its viewer.
+     *
+     * @param yaw     degrees from south to where the viewer stands
+     * @param history of each constant, oldest first
+     */
+    static void panes(StellarReadout.Hologram hologram, float[][] history, float yaw, double x, double y, double z) {
         begin();
-        GL11.glTranslated(x + 0.5, y + 0.5, z + 0.5);
-        switch (facing) {
-            case NORTH -> GL11.glRotatef(180, 0, 1, 0);
-            case WEST -> GL11.glRotatef(-90, 0, 1, 0);
-            case EAST -> GL11.glRotatef(90, 0, 1, 0);
-            case UP -> GL11.glRotatef(-90, 1, 0, 0);
-            case DOWN -> GL11.glRotatef(90, 1, 0, 0);
-            default -> {}
-        }
-        GL11.glTranslatef(0, 0, 0.503F);
-        GL11.glScalef(SCREEN_SCALE, -SCREEN_SCALE, SCREEN_SCALE);
         flat();
-
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
-        quad(-45, -45, 45, 45, 0, 0x080C12, 255);
-        curve(screen, color);
-        GL11.glEnable(GL11.GL_TEXTURE_2D);
-        GL11.glTranslatef(0, 0, 0.2F);
-
-        // Long names take two lines, smaller if one is still too wide
-        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
-        String name = StatCollector.translateToLocal(constant.key());
-        @SuppressWarnings("unchecked")
-        List<String> lines = font.listFormattedStringToWidth(name, Math.max(86, font.getStringWidth(name) * 3 / 5));
-        for (int i = 0; i < lines.size(); i++) fitted(lines.get(i), -43 + 8 * i, 0.9F, 86, WHITE);
-        float top = -43 + 8 * lines.size() + 1;
-
-        if (gauge.known()) {
-            fitted(value(gauge.value()) + " " + constant.unit, top, 2.2F, 86, color);
-            if (!Float.isNaN(gauge.target()) && constant != Constant.INSTABILITY) {
-                fitted(text("target", value(gauge.target())), top + 19, 1, 86, WHITE);
+        GL11.glTranslated(x, y, z);
+        GL11.glRotatef(yaw, 0, 1, 0);
+        for (int side = -1; side <= 1; side += 2) {
+            Constant[] rows = hologram.dwarf() ? side < 0 ? DWARF_LEFT : DWARF_RIGHT : side < 0 ? LEFT : RIGHT;
+            GL11.glPushMatrix();
+            GL11.glTranslatef(side * PANE_DISTANCE, 0, 0);
+            GL11.glRotatef(-side * PANE_ANGLE, 0, 1, 0);
+            GL11.glScalef(HOLOGRAM_SCALE, -HOLOGRAM_SCALE, HOLOGRAM_SCALE);
+            glass(-64, -60, 64, 60, 225);
+            float height = 120F / rows.length;
+            for (int i = 0; i < rows.length; i++) {
+                row(
+                    rows[i],
+                    hologram.gauges()[rows[i].ordinal()],
+                    history[rows[i].ordinal()],
+                    -60 + height * (i + 0.5F));
             }
-            if (!Float.isNaN(gauge.high())) {
-                String low = Float.isNaN(gauge.low()) ? "0" : value(gauge.low());
-                fitted(text("window", low, value(gauge.high())), top + 27, 0.9F, 86, GREEN);
-            }
-        } else {
-            fitted(text("none"), top + 4, 1, 86, GREY);
+            GL11.glPopMatrix();
         }
         end();
     }
 
-    /** The last five minutes, at the bottom of a screen, with the safe window behind it. */
-    private static void curve(StellarReadout.Screen screen, int color) {
-        final float left = -42, right = 42, bottom = 43, height = 28;
-        Gauge gauge = screen.gauge();
-        float[] history = screen.history();
+    /** The name and the value on the left, the last five minutes on the right. */
+    private static void row(Constant constant, Gauge gauge, float[] history, float middle) {
+        // Color is kept for what needs attention
+        int severity = gauge.severity(constant);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        curve(constant, gauge, history, middle + 13, color(severity, 0x7FA8B8));
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glPushMatrix();
+        GL11.glTranslatef(0, 0, 0.2F);
+        String unit = constant.unit.isEmpty() ? "" : ", " + constant.unit;
+        left(name(constant) + unit, -56, middle - 14, 1, 72, GREY);
+        left(value(gauge.value()), -56, middle - 1, 2, 60, color(severity, 0xE8EEF2));
+        GL11.glPopMatrix();
+    }
+
+    /** Over a thin line for the target. */
+    private static void curve(Constant constant, Gauge gauge, float[] history, float bottom, int color) {
+        final float left = 12, right = 56, height = 24;
         float max = gauge.max();
-        for (float sample : history) max = Math.max(max, sample);
-        quad(left, bottom - height, right, bottom, 0.05F, 0x182028, 255);
+        for (float sample : history) if (sample > max) max = sample;
         if (!(max > 0)) return;
 
-        if (!Float.isNaN(gauge.high())) {
-            float low = Float.isNaN(gauge.low()) ? 0 : gauge.low();
-            float from = bottom - height * Math.min(1, gauge.high() / max);
-            quad(left, from, right, bottom - height * Math.max(0, low / max), 0.1F, GREEN, 70);
-        }
-        if (!Float.isNaN(gauge.target()) && screen.constant() != Constant.INSTABILITY) {
-            float target = bottom - height * Math.min(1, gauge.target() / max);
-            quad(left, target - 0.4F, right, target + 0.4F, 0.15F, WHITE, 180);
+        // The instability has no target but zero
+        float mark = constant == Constant.INSTABILITY ? 0 : gauge.target();
+        if (!Float.isNaN(mark)) {
+            float target = bottom - height * Math.min(1, mark / max);
+            quad(left, target - 0.3F, right, target + 0.3F, 0.1F, GREY, 110);
         }
         GL11.glLineWidth(2);
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawing(GL11.GL_LINES);
         tessellator.setColorRGBA_I(color, 255);
         // The newest sample is on the right
-        float step = (right - left) / 59;
+        float step = (right - left) / (history.length - 1);
         for (int i = 1; i < history.length; i++) {
             if (Float.isNaN(history[i - 1]) || Float.isNaN(history[i])) continue;
-            float x = right - step * (history.length - 1 - i);
+            float x = left + step * i;
             tessellator.addVertex(x - step, bottom - height * Math.max(0, history[i - 1]) / max, 0.2);
             tessellator.addVertex(x, bottom - height * Math.max(0, history[i]) / max, 0.2);
         }
@@ -239,6 +227,19 @@ final class RenderStellarDisplays {
         GL11.glEnable(GL11.GL_TEXTURE_2D);
     }
 
+    /** Hides what is behind it, even the windows drawn later, and stays behind what is drawn on it. */
+    private static void glass(float left, float top, float right, float bottom, int alpha) {
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        GL11.glDepthMask(true);
+        GL11.glEnable(GL11.GL_POLYGON_OFFSET_FILL);
+        GL11.glPolygonOffset(1, 1);
+        quad(left, top, right, bottom, 0, 0x0A0D12, alpha);
+        GL11.glPolygonOffset(0, 0);
+        GL11.glDisable(GL11.GL_POLYGON_OFFSET_FILL);
+        GL11.glDepthMask(false);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+    }
+
     private static void quad(float left, float top, float right, float bottom, float z, int color, int alpha) {
         Tessellator tessellator = Tessellator.instance;
         tessellator.startDrawingQuads();
@@ -262,17 +263,26 @@ final class RenderStellarDisplays {
         GL11.glPopMatrix();
     }
 
+    /** Text from the left, shrunk when it is wider than allowed. */
+    private static void left(String text, float x, float top, float scale, float maxWidth, int color) {
+        FontRenderer font = Minecraft.getMinecraft().fontRenderer;
+        int width = font.getStringWidth(text);
+        float fit = Math.min(scale, maxWidth / Math.max(1, width));
+        GL11.glPushMatrix();
+        // On the same baseline whatever the size
+        GL11.glTranslatef(x, top + 7 * (scale - fit), 0);
+        GL11.glScalef(fit, fit, 1);
+        font.drawString(text, 0, 0, color);
+        GL11.glPopMatrix();
+    }
+
     private static String value(float value) {
         if (Float.isNaN(value)) return "--";
-        return value >= 1e6F ? formatNumberCompact((long) value) : formatNumber(Math.round(value));
+        return value >= 1e6F ? formatNumberCompact((long) value) : formatNumber(Math.round(10 * value) / 10D);
     }
 
-    private static String shortName(Constant constant) {
-        return StatCollector.translateToLocal(constant.key() + ".short");
-    }
-
-    private static String text(String key, Object... values) {
-        return StatCollector.translateToLocalFormatted("tt.stellar_display." + key, values);
+    private static String name(Constant constant) {
+        return StatCollector.translateToLocal(constant.key());
     }
 
     private static int color(int severity, int fine) {

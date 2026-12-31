@@ -23,7 +23,8 @@ public final class StellarReadout {
         DTR("mB/t"),
         INSTABILITY("%"),
         ENERGY("EU"),
-        YIELD("%");
+        YIELD("%"),
+        MASS("");
 
         static final Constant[] VALUES = values();
 
@@ -109,34 +110,6 @@ public final class StellarReadout {
             Gauge[] gauges = new Gauge[Constant.VALUES.length];
             for (int i = 0; i < gauges.length; i++) gauges[i] = Gauge.read(buffer);
             return new Hologram(dwarf, secondsLeft, mass, temperature, mix, gauges);
-        }
-    }
-
-    /**
-     * What a wall screen shows.
-     *
-     * @param history oldest first
-     */
-    record Screen(Constant constant, boolean dwarf, Gauge gauge, float[] history) {
-
-        byte[] encode() {
-            return bytes(buffer -> {
-                buffer.writeByte(constant.ordinal());
-                buffer.writeBoolean(dwarf);
-                gauge.write(buffer);
-                buffer.writeByte(history.length);
-                for (float sample : history) buffer.writeFloat(sample);
-            });
-        }
-
-        static Screen decode(ByteBuf buffer) {
-            if (!buffer.isReadable()) return null;
-            Constant constant = Constant.VALUES[buffer.readByte()];
-            boolean dwarf = buffer.readBoolean();
-            Gauge gauge = Gauge.read(buffer);
-            float[] history = new float[buffer.readByte()];
-            for (int i = 0; i < history.length; i++) history[i] = buffer.readFloat();
-            return new Screen(constant, dwarf, gauge, history);
         }
     }
 

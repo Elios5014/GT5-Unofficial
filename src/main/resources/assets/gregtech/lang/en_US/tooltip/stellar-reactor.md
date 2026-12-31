@@ -39,6 +39,6 @@ It follows the same rules, and also burns {white:16 L} of molten {green:Strange 
 It exports up to {green:2 x 10^16 EU/t}, or powers the fusion with up to {green:64x} more speed
 Its safe window is half as wide, from {red:5%} to {green:15%}, and a lost star cools down for {red:15 minutes}
 {gold:{hr}}
-A hologram in the control room shows the star and its gauges, and {white:Stellar Screens} on the walls show one constant each
+A hologram in the control room shows the star and its gauges, between two panes that show its constants over the last five minutes
 {gold:{hr}}
 Never overclocks

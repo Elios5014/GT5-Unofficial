@@ -1721,7 +1721,6 @@ public enum MetaTileEntityIDs {
     StellarReactor(15416),
     StellarSensor(15417),
     BoseEinsteinCondensateMixer(15418),
-    StellarScreen(15419),
     UncertaintyResolver(15430),
     UncertaintyResolverX(15431),
     OpticalSlaveConnector(15440),

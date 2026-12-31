@@ -81,11 +81,11 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 
 ### Control Room Displays
 
-**Decided:** the constants of the star are visible in the control room without opening the controller, on a central hologram and on wall screens. **The rest is proposed (P). Built.**
+**Decided:** the constants of the star are visible in the control room without opening the controller, on a central hologram and on two panes beside it. **The rest is proposed (P). Built.**
 
 - **Hologram:** a small copy of the star floats in the middle of the room, with its real color and relative size. Three rings around it are gauges: coolant, DTR and instability. A mark on each ring shows the target and the safe window. The ring of a wrong flow turns orange, then red. The mix is shown as three arcs under the star.
 - **Alarm:** when the core overheats or the star becomes unstable, the hologram pulses red with the seconds left before the loss.
-- **Screens:** a screen block replaces a wall block of the room. Each one shows one constant, chosen with a screwdriver as on the Stellar Sensor Hatch: its value, its target, its safe window and its curve over the last five minutes.
+- **Panes:** two large panes of glass float on both sides of the hologram, turned towards the controller. Each row shows one constant: its value, and its curve over the last five minutes with its target. They need no block and no setting.
 - **Tier I:** the same displays show the temperature, the coolant flow, the stored energy and the yield.
 - They only show, and never control. Automation keeps using the sensor hatches.
 

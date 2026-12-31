@@ -43,7 +43,6 @@ import static tectech.thing.metaTileEntity.multi.stellar.StellarReactorShapes.AN
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -86,7 +85,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
-import gregtech.api.interfaces.IHatchElement;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.ICasingTextureProvider;
@@ -109,7 +107,6 @@ import gregtech.api.threads.RunnableMachineUpdate;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
-import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
@@ -207,7 +204,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     /** The control room, from the controller: the hologram floats above the heads, halfway to the front wall. */
     private static final int HOLOGRAM_B = -3, HOLOGRAM_C = -3;
-    private final List<MTEStellarScreen> screens = new ArrayList<>();
+    /** Of each constant of the hologram, oldest first. Only on the client, so that it costs no packet. */
+    private float[][] history;
+    /** Five minutes in all. */
+    private static final int SAMPLES = 60, TICKS_PER_SAMPLE = 100;
     /** Last sent by the server. Empty while the structure is not formed. */
     private byte[] hologramData = StellarReadout.NOTHING;
     /** On the client. */
@@ -280,23 +280,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addElement(
                 'I',
                 buildHatchAdder(MTEStellarReactor.class)
-                    .atLeast(
-                        InputHatch,
-                        InputBus,
-                        OutputHatch,
-                        Energy,
-                        ExoticEnergy,
-                        HeatSensor,
-                        ScreenElement.Screen,
-                        Maintenance)
+                    .atLeast(InputHatch, InputBus, OutputHatch, Energy, ExoticEnergy, HeatSensor, Maintenance)
                     .casingIndex(StellarFrameCasing.getTextureId())
                     .hint(1)
-                    .buildAndChain(StellarFrameCasing.asElement()))
-            .addElement(
-                'e',
-                buildHatchAdder(MTEStellarReactor.class).atLeast(ScreenElement.Screen)
-                    .casingIndex(StellarFrameCasing.getTextureId())
-                    .hint(5)
                     .buildAndChain(StellarFrameCasing.asElement()))
             .addElement('c', fluidHatch(r -> r.coolantHatches, StellarFrameCasing, 2, true))
             .addElement('d', fluidHatch(r -> r.dtrHatches, StellarFrameCasing, 3, true))
@@ -611,10 +597,17 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
     }
 
+    /** For the alarm and the curves of the control room. */
+    @Override
+    public boolean needsClientTick() {
+        return true;
+    }
+
     @Override
     public void onPostTick(IGregTechTileEntity baseMetaTileEntity, long tick) {
         super.onPostTick(baseMetaTileEntity, tick);
         if (!baseMetaTileEntity.isServerSide()) {
+            recordHistory(tick);
             // The alarm of the control room, as long as its hologram shows one
             if (hologram != null && hologram.secondsLeft() > 0 && !baseMetaTileEntity.isMuffled()) {
                 StellarSounds.alarm(
@@ -925,9 +918,6 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         if (mMachine) {
             boolean dwarf = star.isLit();
             StellarReadout.Gauge[] gauges = readGauges();
-            for (MTEStellarScreen screen : screens) {
-                if (screen.isValid()) screen.show(dwarf, gauges);
-            }
             data = new StellarReadout.Hologram(
                 dwarf,
                 dwarf ? star.secondsLeft() : getCollapseSeconds(),
@@ -965,6 +955,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 0,
                 Math.round(100 * StellarTier.CRITICAL_INSTABILITY),
                 100);
+            gauges[StellarReadout.Constant.MASS.ordinal()] = new StellarReadout.Gauge(
+                Math.round(10 * getStarMass()) / 10F,
+                none,
+                none,
+                none,
+                (float) star.tier().maxMass);
         } else {
             // A dwarf star is always full
             gauges[StellarReadout.Constant.ENERGY.ordinal()] = new StellarReadout.Gauge(
@@ -987,32 +983,6 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             Math.round(target - window),
             Math.round(target + window),
             Math.round(2 * target));
-    }
-
-    private boolean addScreen(IGregTechTileEntity tileEntity, int casingIndex) {
-        if (tileEntity == null || !(tileEntity.getMetaTileEntity() instanceof MTEStellarScreen screen)) return false;
-        screen.updateTexture(casingIndex);
-        return screens.add(screen);
-    }
-
-    private enum ScreenElement implements IHatchElement<MTEStellarReactor> {
-
-        Screen;
-
-        @Override
-        public List<? extends Class<? extends IMetaTileEntity>> mteClasses() {
-            return Collections.singletonList(MTEStellarScreen.class);
-        }
-
-        @Override
-        public IGTHatchAdder<? super MTEStellarReactor> adder() {
-            return MTEStellarReactor::addScreen;
-        }
-
-        @Override
-        public long count(MTEStellarReactor reactor) {
-            return reactor.screens.size();
-        }
     }
 
     @Override
@@ -1038,6 +1008,22 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         hologram = StellarReadout.Hologram.decode(StellarReadout.read(buffer));
     }
 
+    private void recordHistory(long tick) {
+        if (hologram == null) {
+            history = null;
+            return;
+        }
+        if (history != null && tick % TICKS_PER_SAMPLE != 0) return;
+        if (history == null) {
+            history = new float[StellarReadout.Constant.VALUES.length][SAMPLES];
+            for (float[] samples : history) Arrays.fill(samples, Float.NaN);
+        }
+        for (int i = 0; i < history.length; i++) {
+            System.arraycopy(history[i], 1, history[i], 0, SAMPLES - 1);
+            history[i][SAMPLES - 1] = hologram.gauges()[i].value();
+        }
+    }
+
     /** Over the glass behind it. */
     @Override
     public boolean shouldRenderInPass(int pass) {
@@ -1051,6 +1037,16 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         Vec3Impl offset = getExtendedFacing().getWorldOffset(new Vec3Impl(0, HOLOGRAM_B, HOLOGRAM_C));
         RenderStellarDisplays
             .hologram(hologram, x + 0.5 + offset.get0(), y + 0.5 + offset.get1(), z + 0.5 + offset.get2());
+        if (history == null) return;
+        // The controller is at the back of the room, where the viewer stands
+        Vec3Impl back = getExtendedFacing().getWorldOffset(new Vec3Impl(0, 0, 1));
+        RenderStellarDisplays.panes(
+            hologram,
+            history,
+            (float) Math.toDegrees(Math.atan2(back.get0(), back.get2())),
+            x + 0.5 + offset.get0(),
+            y + 0.5 + offset.get1(),
+            z + 0.5 + offset.get2());
     }
 
     @Override
@@ -1109,7 +1105,6 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public void clearHatches() {
         super.clearHatches();
         heatSensors.clear();
-        screens.clear();
         coolantHatches.clear();
         dtrHatches.clear();
         coreHatches.forEach(List::clear);
@@ -1500,13 +1495,6 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                     .getDisplayName(),
                 hatches,
                 1)
-            .addMiscHatch(
-                "0+",
-                CustomItemList.StellarScreen.get(1)
-                    .getDisplayName(),
-                StatCollector.translateToLocal("tt.tooltip.stellar_reactor.screen.position"),
-                1,
-                5)
             .addMiscHatch(
                 "0-1",
                 ItemList.Hatch_DroneDownLink.get(1)
