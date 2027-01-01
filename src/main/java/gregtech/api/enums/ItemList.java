@@ -1782,6 +1782,12 @@ public enum ItemList implements IItemContainer {
     StrangeMatterHullPlating,
     StrangeMatterLightPanel,
     StrangeMatterVentCasing,
+    DwarfCladBendingCasing,
+    DwarfCladWiremillCasing,
+    DwarfCladCuttingCasing,
+    DwarfCladLatheCasing,
+    DwarfCladExtruderCasing,
+    DwarfCladForgeCasing,
 
     ReinforcedGlass,
 

@@ -9608,6 +9608,12 @@ gt.blockcasings.stellar.11.name=Universium Vent Casing
 gt.blockcasings.stellar.12.name=Strange Matter Hull Plating
 gt.blockcasings.stellar.13.name=Strange Matter Light Panel
 gt.blockcasings.stellar.14.name=Strange Matter Vent Casing
+gt.blockcasings.stellarmodule.0.name=Dwarf-Clad Bending Casing
+gt.blockcasings.stellarmodule.1.name=Dwarf-Clad Wiremill Casing
+gt.blockcasings.stellarmodule.2.name=Dwarf-Clad Cutting Casing
+gt.blockcasings.stellarmodule.3.name=Dwarf-Clad Lathe Casing
+gt.blockcasings.stellarmodule.4.name=Dwarf-Clad Extruder Casing
+gt.blockcasings.stellarmodule.5.name=Dwarf-Clad Forge Casing
 gt.blockglass1.em-glass-bec.tooltip=BEC Glass
 
 gt.blockglass1.0.name=Chemical Grade Glass

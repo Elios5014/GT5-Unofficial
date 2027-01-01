@@ -24,6 +24,7 @@ import bartworks.common.loaders.ItemRegistry;
 import bartworks.system.material.WerkstoffLoader;
 import goodgenerator.items.GGMaterial;
 import goodgenerator.util.ItemRefer;
+import gregtech.api.casing.Casings;
 import gregtech.api.enums.CondensateType;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
@@ -699,6 +700,14 @@ public class BECRecipes implements Runnable {
             .eut(TierEU.RECIPE_MAX)
             .addTo(TecTechRecipeMaps.condensateMixingRecipes);
 
+        // Casings of the craft modules, from those of the machines that do the same job earlier
+        addModuleCasing(ItemList.DwarfCladBendingCasing, Casings.MaterialPressCasing);
+        addModuleCasing(ItemList.DwarfCladWiremillCasing, Casings.WireFactoryCasing);
+        addModuleCasing(ItemList.DwarfCladCuttingCasing, Casings.CuttingFactoryFrame);
+        addModuleCasing(ItemList.DwarfCladLatheCasing, Casings.SolidSteelMachineCasing);
+        addModuleCasing(ItemList.DwarfCladExtruderCasing, Casings.PressureContainmentCasing);
+        addModuleCasing(ItemList.DwarfCladForgeCasing, Casings.ForgeCasing);
+
         // Stellar craft modules, each around its own tool
         addStellarModule(CustomItemList.Machine_Multi_StellarBendingModule, ItemList.Electric_Piston_UXV.get(8));
         addStellarModule(CustomItemList.Machine_Multi_StellarWiremillModule, ItemList.Electric_Motor_UXV.get(8));
@@ -988,6 +997,21 @@ public class BECRecipes implements Runnable {
             .duration(duration)
             .eut(eut)
             .addTo(TecTechRecipeMaps.condensateAssemblingRecipes);
+    }
+
+    private void addModuleCasing(ItemList casing, Casings machineCasing) {
+        addBec(
+            casing.get(64),
+            new ItemStack[] { machineCasing.toStack(64),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.WhiteDwarfMatter, 16),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 16),
+                ItemList.MetaMaterial_Shielding1.get(8) },
+            nanites(1, 4, 4, 1),
+            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
+                CondensateType.Infinity.getEntangled(64 * INGOTS),
+                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            600 * SECONDS,
+            TierEU.RECIPE_UMV);
     }
 
     private void addStellarModule(CustomItemList module, ItemStack tool) {

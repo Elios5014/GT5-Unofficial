@@ -219,7 +219,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 
 ## Crafting Modules
 
-- **Decided:** each craft has its own module, with its own controller and its own shape: Bending, Wiremill, Cutting, Lathe, Extruder and Forge. Each runs the existing recipes of its machine. Each is a multiblock 11 wide and 7 deep, built like the machine that does the same job earlier in the pack: its casing, a glass cage, frame boxes. A shader draws the working tool inside the cage. **Built.**
+- **Decided:** each craft has its own module, with its own controller and its own shape: Bending, Wiremill, Cutting, Lathe, Extruder and Forge. Each runs the existing recipes of its machine. Each is an open machine on a base of 11x11, with a shape of its own around its tool, which a shader draws. Its casing is that of the machine that does the same job earlier in the pack, clad in White and Black Dwarf Matter: six new casings. **Built.**
 - **(P)** There is no separate Fusion Module: the reactor itself already runs the fusion recipes, at the same time as the modules.
 - One lit berth on the star side of each dock, so four modules at a time out of six, in any combination, duplicates included **(decided)**. They are optional and Tier II only.
 - Each module costs half of what the single Metalworking Module did, plus the UXV part of its machine: pistons, motors, emitters, robot arms, pumps or field generators **(P)**.

@@ -260,8 +260,8 @@ void main() {
         color = mix(cold, warm, u_Work);
         glow = 0.75 * u_Work;
     }
-    // The metal lights the rest up a little, and the glass takes some light away
-    color *= mix(light * mix(u_Light, 1.0, 0.7 * u_Work) * 1.3, 0.55 + 0.45 * light, glow);
+    // The metal lights the rest up a little
+    color *= mix(light * mix(u_Light, 1.0, 0.7 * u_Work), 0.55 + 0.45 * light, glow);
 
     vec4 clip = mix(v_CameraClip, v_Clip, t / reach);
     gl_FragDepth = clamp(0.5 + 0.5 * clip.z / clip.w, 0.0, 1.0);

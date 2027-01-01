@@ -162,7 +162,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final int[] DOCK_A = { 0, 1, 0, -1 };
     private static final int[] DOCK_C = { -1, 0, 1, 0 };
     /** The controller of a craft module, on the berth of each dock: from the star, and below the controller. */
-    private static final int METALWORKS_DISTANCE = 29, METALWORKS_B = 5, METALWORKS_HINT = 8;
+    private static final int METALWORKS_DISTANCE = 28, METALWORKS_B = 5, METALWORKS_HINT = 8;
     private static final int CHUNK_CHECK_RADIUS = DOCK_DISTANCE + 18;
 
     private static final IStructureDefinition<MTEStellarReactor> STRUCTURE_DEFINITION = createDefinition();

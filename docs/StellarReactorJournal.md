@@ -2,6 +2,18 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 16 : structures ouvertes, casings en dwarf matter
+
+**Décidé par R** : la scie du pack n'inspire que le shader. Structures B, machines ouvertes dans les casings du pack, en version fin de jeu.
+
+**Fait**
+- Six structures ouvertes sur une base de 11 x 11, sans verre, chacune avec sa silhouette : deux joues pour la plieuse, un grand cerceau pour la tréfileuse, un demi-cercle sur la scie, une poupée ronde pour le tour, un canon pour l'extrudeuse, une tour pour la forge.
+- Six nouveaux casings « Dwarf-Clad » : celui de chaque machine du pack, blindé de White et Black Dwarf Matter. Recette BEC : 64 casings de la machine, 16 plaques de chaque matière, 8 blindages, pour 64 casings.
+
+**À valider**
+- L'aspect et le prix des six casings.
+- Les modules déjà posés sont à reconstruire.
+
 ## 2027-01-01, version 15 : modules de craft dans le style GTNH
 
 **Demandé par R** : de vrais multiblocs, comme la scie du pack (Industrial Cutting Factory), avec le shader dedans. Le socle commun et les outils flottants de la version 14 sont retirés.

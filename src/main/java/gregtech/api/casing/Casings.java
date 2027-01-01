@@ -654,6 +654,18 @@ public enum Casings implements ICasing {
         (() -> GregTechAPI.sBlockCasingsStellar, 13, gt(17, 1, 13)),
     StrangeMatterVentCasing
         (() -> GregTechAPI.sBlockCasingsStellar, 14, gt(17, 1, 14)),
+    DwarfCladBendingCasing
+        (() -> GregTechAPI.sBlockCasingsStellarModule, 0, gt(17, 2, 0)),
+    DwarfCladWiremillCasing
+        (() -> GregTechAPI.sBlockCasingsStellarModule, 1, gt(17, 2, 1)),
+    DwarfCladCuttingCasing
+        (() -> GregTechAPI.sBlockCasingsStellarModule, 2, gt(17, 2, 2)),
+    DwarfCladLatheCasing
+        (() -> GregTechAPI.sBlockCasingsStellarModule, 3, gt(17, 2, 3)),
+    DwarfCladExtruderCasing
+        (() -> GregTechAPI.sBlockCasingsStellarModule, 4, gt(17, 2, 4)),
+    DwarfCladForgeCasing
+        (() -> GregTechAPI.sBlockCasingsStellarModule, 5, gt(17, 2, 5)),
 
     // Block Glass 1
     ChemicalGradeGlass

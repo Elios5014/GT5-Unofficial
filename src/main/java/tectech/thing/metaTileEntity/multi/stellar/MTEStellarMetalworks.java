@@ -7,7 +7,6 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,9 +34,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
-import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
@@ -57,7 +54,6 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
-import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
@@ -77,20 +73,21 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
     /** One controller each. */
     public enum Process {
 
-        BENDING("bender", RecipeMaps.benderRecipes, 0.45, Casings.MaterialPressCasing, StellarModuleShapes.BENDING),
-        WIREMILL("wiremill", RecipeMaps.wiremillRecipes, 0.4, Casings.WireFactoryCasing, StellarModuleShapes.WIREMILL),
-        CUTTING("cutter", RecipeMaps.cutterRecipes, 0.25, Casings.CuttingFactoryFrame, StellarModuleShapes.CUTTING),
-        LATHE("lathe", RecipeMaps.latheRecipes, 0.3, Casings.SolidSteelMachineCasing, StellarModuleShapes.LATHE),
-        EXTRUDING("extruder", RecipeMaps.extruderRecipes, 0.5, Casings.PressureContainmentCasing,
+        BENDING("bender", RecipeMaps.benderRecipes, 0.45, Casings.DwarfCladBendingCasing, StellarModuleShapes.BENDING),
+        WIREMILL("wiremill", RecipeMaps.wiremillRecipes, 0.4, Casings.DwarfCladWiremillCasing,
+            StellarModuleShapes.WIREMILL),
+        CUTTING("cutter", RecipeMaps.cutterRecipes, 0.25, Casings.DwarfCladCuttingCasing, StellarModuleShapes.CUTTING),
+        LATHE("lathe", RecipeMaps.latheRecipes, 0.3, Casings.DwarfCladLatheCasing, StellarModuleShapes.LATHE),
+        EXTRUDING("extruder", RecipeMaps.extruderRecipes, 0.5, Casings.DwarfCladExtruderCasing,
             StellarModuleShapes.EXTRUDING),
-        FORGING("hammer", RecipeMaps.hammerRecipes, 0.55, Casings.ForgeCasing, StellarModuleShapes.FORGING);
+        FORGING("hammer", RecipeMaps.hammerRecipes, 0.55, Casings.DwarfCladForgeCasing, StellarModuleShapes.FORGING);
 
         public static final Process[] VALUES = values();
 
         final RecipeMap<?> recipes;
         /** The Black Dwarf share that suits it: shaping needs more pressure than cutting. */
         final double idealBlackShare;
-        /** Of the multiblock that does the same job earlier. */
+        /** Made from that of the multiblock that does the same job earlier. */
         final Casings casing;
         final String[][] shape;
         /** Those of the single block machine. */
@@ -120,11 +117,11 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     private static final Map<Character, Casings> CASINGS = ImmutableMap.<Character, Casings>builder()
         .put('K', Casings.StellarKeelPlating)
+        .put('T', Casings.StellarFrameCasing)
+        .put('L', Casings.StellarLightPanel)
         .put('O', Casings.BlackDwarfLightPanel)
+        .put('P', Casings.BlackDwarfVentCasing)
         .put('C', Casings.CondensateGuidanceCoil)
-        .put('G', Casings.NanochipComplexGlass)
-        .put('g', Casings.TitaniumGearBoxCasing)
-        .put('b', Casings.FormingCore)
         .put('r', Casings.GrateMachineCasing)
         .build();
     private static final IStructureDefinition<MTEStellarMetalworks> STRUCTURE_DEFINITION = createDefinition();
@@ -134,7 +131,7 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
     private int dock;
     private long linkTime;
 
-    /** What the tool in its cage shows: nothing, or still, or at work. Last sent by the server. */
+    /** What the tool shows: nothing, or still, or at work. Last sent by the server. */
     private static final byte ABSENT = 0, STILL = 1, WORKING = 2;
     private byte tool = ABSENT;
     /** On the client: how far the tool has turned in seconds of work, how awake it is, and when it was last drawn. */
@@ -161,7 +158,7 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
         StructureDefinition.Builder<MTEStellarMetalworks> builder = StructureDefinition.builder();
         for (Process process : Process.VALUES) builder.addShape(process.name(), process.shape);
         CASINGS.forEach((element, casing) -> builder.addElement(element, casing.asElement()));
-        return builder.addElement('F', ofFrame(Materials.WhiteDwarfMatter))
+        return builder
             .addElement(
                 'X',
                 defer(
@@ -341,7 +338,8 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
         work += ((tool == WORKING ? 1 : 0) - work) * Math.min(1, 2 * passed);
         // It barely moves while it waits
         turned += passed * (0.08F + 0.92F * work);
-        Vec3Impl middle = getExtendedFacing().getWorldOffset(new Vec3Impl(0, 0, StellarModuleShapes.DEPTH / 2));
+        Vec3Impl middle = getExtendedFacing()
+            .getWorldOffset(new Vec3Impl(0, 0, StellarModuleShapes.DEPTH / 2 - StellarModuleShapes.C));
         RenderStellarReactor.drawTool(
             (float) x + 0.5F + middle.get0(),
             (float) y - 1,
@@ -514,11 +512,6 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
             int count = StellarReactorShapes.count(process.shape, element);
             if (count > 0) tt.addCasing("" + count, casing.getLocalizedName(), false);
         });
-        tt.addCasing(
-            "" + StellarReactorShapes.count(process.shape, 'F'),
-            GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.WhiteDwarfMatter, 1)
-                .getDisplayName(),
-            false);
         String hatches = StatCollector
             .translateToLocalFormatted("tt.tooltip.stellar_metalworks.hatches", process.casing.getLocalizedName());
         tt.addInputBus("1+", hatches, 1)
