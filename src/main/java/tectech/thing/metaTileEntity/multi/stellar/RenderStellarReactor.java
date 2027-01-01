@@ -1,5 +1,7 @@
 package tectech.thing.metaTileEntity.multi.stellar;
 
+import java.nio.FloatBuffer;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
@@ -7,6 +9,7 @@ import net.minecraft.tileentity.TileEntity;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
@@ -65,12 +68,21 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final Uniform FIELD_EDGE = FIELD.uniform("u_Edge");
     private static final Uniform FIELD_SHAPE = FIELD.uniform("u_Shape");
 
+    private static final ShaderRecipe TOOL = ShaderRecipe.of(Reference.MODID, "stellarCraft")
+        .required("u_Camera", "u_Time", "u_Process", "u_Work")
+        .modelUniform("u_ModelMatrix")
+        .attribute("a_Position", VertexAttribute.POSITION);
+    private static final Uniform TOOL_CAMERA = TOOL.uniform("u_Camera");
+    private static final Uniform TOOL_TIME = TOOL.uniform("u_Time");
+    private static final Uniform TOOL_PROCESS = TOOL.uniform("u_Process");
+    private static final Uniform TOOL_WORK = TOOL.uniform("u_Work");
+
     // Modes of the field shader
     private static final int RING = 0, SHEET = 1, LATTICE = 2, TETHER = 3, CORONA = 4;
 
     /** Blocks for each unit of length in the field shader. */
     private static final float SCALE = 4.07F;
-    private static final float ORBIT_RADIUS = 42.5F, DOCK_RADIUS = 54F,
+    private static final float ORBIT_RADIUS = StellarFlight.ORBIT_RADIUS, DOCK_RADIUS = 54F,
         DOCK_HEIGHT = -MTEStellarReactor.STAR_ABOVE_DOCKS;
     private static final float NOSE = 13.5F / SCALE;
 
@@ -95,8 +107,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     /** Part of the flash of a lost star during which it still shrinks. */
     private static final float IMPLOSION = 0.4F;
 
-    private static ShaderHandle hullShader, starShader, fieldShader;
-    private static IVertexArrayObject sphere, ribbon, sheet, lattice, tether;
+    private static ShaderHandle hullShader, starShader, fieldShader, toolShader;
+    private static IVertexArrayObject sphere, ribbon, sheet, lattice, tether, toolBox;
     /** For a plain module, then for each anchor. */
     private static final IVertexArrayObject[] MODULE_HULLS = new IVertexArrayObject[5],
         MODULE_LIGHTS = new IVertexArrayObject[5];
@@ -120,7 +132,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             hullShader = HULL.bake();
             starShader = STAR.bake();
             fieldShader = FIELD.bake();
-            if (!hullShader.isValid() || !starShader.isValid() || !fieldShader.isValid()) {
+            toolShader = TOOL.bake();
+            if (!hullShader.isValid() || !starShader.isValid() || !fieldShader.isValid() || !toolShader.isValid()) {
                 TecTech.LOGGER.error("Failed to initialize Stellar Confinement Reactor shaders");
                 release();
                 return;
@@ -137,6 +150,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             tether = buildPlane(48, 8, 0);
             sheet = buildPlane(192, 192, 70);
             lattice = buildLattice();
+            toolBox = buildToolBox();
             ready = true;
         } catch (RuntimeException e) {
             TecTech.LOGGER.error("Failed to initialize Stellar Confinement Reactor renderer", e);
@@ -145,10 +159,10 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     }
 
     private static void release() {
-        for (ShaderHandle shader : new ShaderHandle[] { hullShader, starShader, fieldShader }) {
+        for (ShaderHandle shader : new ShaderHandle[] { hullShader, starShader, fieldShader, toolShader }) {
             if (shader != null) shader.release();
         }
-        for (IVertexArrayObject mesh : new IVertexArrayObject[] { sphere, ribbon, sheet, lattice, tether,
+        for (IVertexArrayObject mesh : new IVertexArrayObject[] { sphere, ribbon, sheet, lattice, tether, toolBox,
             universiumRingHull, universiumRingLights }) {
             if (mesh != null) mesh.delete();
         }
@@ -157,8 +171,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             if (MODULE_LIGHTS[i] != null) MODULE_LIGHTS[i].delete();
             MODULE_HULLS[i] = MODULE_LIGHTS[i] = null;
         }
-        hullShader = starShader = fieldShader = null;
-        sphere = ribbon = sheet = lattice = tether = universiumRingHull = universiumRingLights = null;
+        hullShader = starShader = fieldShader = toolShader = null;
+        sphere = ribbon = sheet = lattice = tether = toolBox = universiumRingHull = universiumRingLights = null;
     }
 
     /** The light panels are a mesh of their own, because they glow in the dark. */
@@ -294,14 +308,14 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         GL11.glDepthMask(true);
         GL11.glDisable(GL11.GL_CULL_FACE);
 
-        renderModules(reactor, cx, cy, cz, lift, power, orbit, time);
+        renderModules(reactor, cx, cy, cz, lift, power, orbit, time, partialTicks);
         if (power > 0) {
             if (starRadius > 0) renderStar(cx, cy, cz, starRadius, hot, time, agitation);
 
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-            renderFields(reactor, cx, cy, cz, lift, power, orbit, time, strength, starRadius, flare);
+            renderFields(reactor, cx, cy, cz, lift, power, orbit, time, strength, starRadius, flare, partialTicks);
             if (collapse >= IMPLOSION && collapse < 1) renderBurst(cx, cy, cz, power, lostRadius, collapse);
         }
         ShaderProgram.clear();
@@ -360,11 +374,15 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     }
 
     /** Moves the model matrix to a module, with +Z towards the star. */
-    private void placeModule(int index, float cx, float cy, float cz, float lift, float orbit, float time) {
-        double angle = index * Math.PI / 2 + orbit;
-        float radius = DOCK_RADIUS + (ORBIT_RADIUS - DOCK_RADIUS) * StellarFlight.approach(lift);
+    private void placeModule(int index, float cx, float cy, float cz, float lift, float orbit, float lead, float time) {
+        float approach = StellarFlight.approach(lift);
+        double angle = index * Math.PI / 2 + orbit + lead * approach;
+        float latitude = StellarFlight.latitude(index, orbit);
+        float radius = DOCK_RADIUS + (ORBIT_RADIUS * (float) Math.cos(latitude) - DOCK_RADIUS) * approach;
         float bob = (float) Math.sin(time * 0.7 + index * 1.7) * 1.3F * lift;
-        float height = DOCK_HEIGHT * (1 - StellarFlight.climb(lift)) + bob;
+        float height = DOCK_HEIGHT * (1 - StellarFlight.climb(lift))
+            + ORBIT_RADIUS * (float) Math.sin(latitude) * approach
+            + bob;
         float px = (float) Math.cos(angle) * radius;
         float pz = (float) Math.sin(angle) * radius;
         // Level in the dock, pointed at the star in orbit
@@ -373,13 +391,13 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     }
 
     private void renderModules(TileEntityStellarReactor reactor, float cx, float cy, float cz, float lift, float power,
-        float orbit, float time) {
+        float orbit, float time, float partialTicks) {
         GL13.glActiveTexture(GL13.GL_TEXTURE0);
         bindTexture(TextureMap.locationBlocksTexture);
         hullShader.use();
         GL20.glUniform4f(hullShader.loc(HULL_STAR_LIGHT), edge.x, edge.y, edge.z, power * 1.6F);
         for (int i = 0; i < 4; i++) {
-            placeModule(i, cx, cy, cz, lift, orbit, time);
+            placeModule(i, cx, cy, cz, lift, orbit, reactor.lead(reactor.module(i), partialTicks), time);
             // StructureVBO lays the depth of a shape along X, and is one block too high
             model.rotateY((float) -Math.PI / 2)
                 .translate(0, -1, 0);
@@ -410,6 +428,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     }
 
     private static final Vector3f ALARM = new Vector3f(1F, 0.05F, 0.02F);
+    private static final FloatBuffer VIEW_BUFFER = BufferUtils.createFloatBuffer(16);
     private static final RenderStellarReactor HOLOGRAM = new RenderStellarReactor();
 
     /** The color of a dwarf star as 0xRRGGBB, for the plain disk that replaces it without shaders. */
@@ -438,6 +457,74 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         return true;
     }
 
+    /** A box of 11 blocks, seen from the inside so that the camera may enter it. */
+    private static IVertexArrayObject buildToolBox() {
+        try (MeshBuilder mesh = MeshBuilder.of(toolShader, 36)) {
+            for (int axis = 0; axis < 3; axis++) {
+                for (int side = 0; side < 2; side++) {
+                    for (int corner = 0; corner < 4; corner++) {
+                        // The order of the corners decides which face is the front one
+                        int at = side == 0 ? corner : 3 - corner;
+                        double[] point = new double[3];
+                        point[axis] = side;
+                        point[(axis + 1) % 3] = at == 1 || at == 2 ? 1 : 0;
+                        point[(axis + 2) % 3] = at >= 2 ? 1 : 0;
+                        mesh.vertex(11 * point[0] - 5.5, 11 * point[1], 11 * point[2] - 5.5, 0, 0);
+                    }
+                }
+            }
+            return mesh.build();
+        }
+    }
+
+    /**
+     * The tool of a craft module.
+     *
+     * @param yaw  from south to the back of the module, in radians
+     * @param time how far the tool has turned, in seconds of work
+     * @param work from 0 when it waits to 1 when it works
+     */
+    static void drawTool(float x, float y, float z, float yaw, int process, float time, float work) {
+        if (!ready) return;
+        final boolean blendWas = GL11.glIsEnabled(GL11.GL_BLEND);
+        final boolean depthWas = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
+        final boolean cullWas = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        final boolean alphaWas = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
+        final boolean depthMaskWas = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
+        final long blendFuncWas = RenderState.savedBlendFunc();
+        GL11.glDisable(GL11.GL_ALPHA_TEST);
+        GL11.glEnable(GL11.GL_DEPTH_TEST);
+        GL11.glDepthMask(false);
+        GL11.glEnable(GL11.GL_CULL_FACE);
+        GL11.glEnable(GL11.GL_BLEND);
+        GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+
+        Matrix4f model = HOLOGRAM.model.translation(x, y, z)
+            .rotateY(yaw);
+        // The eye is not at the origin in third person
+        VIEW_BUFFER.clear();
+        GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, VIEW_BUFFER);
+        Vector3f camera = HOLOGRAM.inverse.set(VIEW_BUFFER)
+            .mul(model)
+            .invert()
+            .transformPosition(0, 0, 0, HOLOGRAM.vector);
+        toolShader.use();
+        toolShader.uploadModel(model);
+        GL20.glUniform3f(toolShader.loc(TOOL_CAMERA), camera.x, camera.y, camera.z);
+        GL20.glUniform1f(toolShader.loc(TOOL_TIME), time);
+        GL20.glUniform1f(toolShader.loc(TOOL_PROCESS), process);
+        GL20.glUniform1f(toolShader.loc(TOOL_WORK), work);
+        toolBox.render();
+        ShaderProgram.clear();
+
+        RenderState.restore(GL11.GL_BLEND, blendWas);
+        RenderState.restore(GL11.GL_DEPTH_TEST, depthWas);
+        RenderState.restore(GL11.GL_CULL_FACE, cullWas);
+        RenderState.restore(GL11.GL_ALPHA_TEST, alphaWas);
+        GL11.glDepthMask(depthMaskWas);
+        RenderState.restoreBlendFunc(blendFuncWas);
+    }
+
     private void renderStar(float cx, float cy, float cz, float starRadius, Vector3f hot, float time, float agitation) {
         model.translation(cx, cy, cz)
             .scale(starRadius * SCALE);
@@ -455,7 +542,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     }
 
     private void renderFields(TileEntityStellarReactor reactor, float cx, float cy, float cz, float lift, float power,
-        float orbit, float time, float strength, float starRadius, float flare) {
+        float orbit, float time, float strength, float starRadius, float flare, float partialTicks) {
         fieldShader.use();
         GL20.glUniform1f(fieldShader.loc(FIELD_TIME), time);
         GL20.glUniform4f(
@@ -483,7 +570,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         renderField(RING, ribbon, vector.set(0.1F, 0.75F, 1F), 0.26F, 6.4F, 1.1F);
 
         for (int i = 0; i < 4; i++) {
-            placeModule(i, cx, cy, cz, lift, orbit, time);
+            placeModule(i, cx, cy, cz, lift, orbit, reactor.lead(reactor.module(i), partialTicks), time);
             model.scale(SCALE);
             float length = ORBIT_RADIUS / SCALE - NOSE - starRadius * 0.92F;
             renderField(TETHER, tether, TETHER_COLORS[reactor.module(i)], NOSE, length, 0.2F);

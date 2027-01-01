@@ -45,8 +45,11 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -124,6 +127,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.CustomItemList;
 import tectech.thing.gui.MTEStellarReactorGui;
+import tectech.thing.metaTileEntity.multi.stellar.StellarReadout.Aim;
 import tectech.thing.metaTileEntity.multi.stellar.StellarReadout.Bay;
 
 /**
@@ -150,15 +154,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final String ANCHOR = "anchor_";
 
     // Structure offsets (a, b, c) from the controller
-    private static final int STAR_A = 39, STAR_B = -28, STAR_C = 39;
-    /** High enough for the modules to orbit above the docks. */
-    static final int STAR_ABOVE_DOCKS = 18;
+    private static final int STAR_A = 39, STAR_B = -44, STAR_C = 39;
+    /** High enough for the tilted orbits of the modules to clear the docks. */
+    static final int STAR_ABOVE_DOCKS = 34;
     private static final int DOCK_DISTANCE = 54, DOCK_B = STAR_B + STAR_ABOVE_DOCKS;
     // The dock around the star, one per quarter turn
     private static final int[] DOCK_A = { 0, 1, 0, -1 };
     private static final int[] DOCK_C = { -1, 0, 1, 0 };
     /** The controller of a craft module, on the berth of each dock: from the star, and below the controller. */
-    private static final int METALWORKS_DISTANCE = 29, METALWORKS_B = 3, METALWORKS_HINT = 8;
+    private static final int METALWORKS_DISTANCE = 27, METALWORKS_B = 4, METALWORKS_HINT = 8;
     private static final int CHUNK_CHECK_RADIUS = DOCK_DISTANCE + 18;
 
     private static final IStructureDefinition<MTEStellarReactor> STRUCTURE_DEFINITION = createDefinition();
@@ -218,9 +222,17 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final int HORIZON_PER_STRANGE = 10;
     /** Those that work with this reactor, looked for once per second. */
     private final List<MTEStellarMetalworks> metalworks = new ArrayList<>();
+    /**
+     * The craft whose ideal mix is shown: 0 for the one that runs, or 1 more than its
+     * {@link MTEStellarMetalworks.Process}.
+     */
+    private int chosenCraft;
 
     /** The control room, from the controller: the hologram floats above the heads, halfway to the front wall. */
     private static final int HOLOGRAM_B = -3, HOLOGRAM_C = -3;
+    private static final int ROOM_RENDER_DISTANCE = 64;
+    /** The middle of the panel of the first dock: from the star, and below the middle of the dock. */
+    private static final int CONSOLE_A = 9, CONSOLE_B = 13, CONSOLE_C = -26;
     /** Of each constant of the hologram, oldest first. Only on the client, so that it costs no packet. */
     private float[][] history;
     /** Five minutes in all. */
@@ -260,7 +272,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         String[][] dock = StellarReactorShapes.DOCK;
         String[][] module = StellarReactorShapes.PLAIN_MODULE;
         for (int i = 0; i < DOCK_A.length; i++) {
-            builder.addShape(PIECE_DOCK + i, dock);
+            // Its console takes the core of its own module
+            builder.addShape(PIECE_DOCK + i, StellarReactorShapes.replace(dock, '1', "wbus".charAt(i)));
             builder.addShape(PIECE_MODULE + i, module);
             builder.addShape(PIECE_FLIGHT + i, StellarReactorShapes.replaceBlocks(module, '_'));
             if (i < ANCHORS.length) {
@@ -608,8 +621,52 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             tile.setFlight(launchTick, landingTick);
             tile.setMass(massFrom, massTarget, massTick, getTier());
             tile.setTemperature(temperature);
+            Aim fusion = fusionAim(), craft = craftAim();
+            tile.setMixErrors(mixError(fusion), mixError(craft));
             tile.setState(packedMix(), getStress(), getBaseMetaTileEntity().isMuffled());
         }
+    }
+
+    /** In points, up to where the bonus is gone. */
+    private int mixError(Aim aim) {
+        if (aim == null) return 0;
+        int error = (int) Math.round(100 * star.mix[aim.core()]) - aim.ideal();
+        return Math.max(-StellarFlight.WORST_ERROR, Math.min(StellarFlight.WORST_ERROR, error));
+    }
+
+    private Aim fusionAim() {
+        double ideal = star.isLit() ? getIdealWhiteShare() : 0;
+        return ideal == 0 ? null : aim(DwarfStar.WHITE, "tt.stellar_display.fusion", ideal);
+    }
+
+    /** Of the chosen craft, even before it starts. */
+    private Aim craftAim() {
+        if (!star.isLit() || star.tier() != StellarTier.STAR) return null;
+        MTEStellarMetalworks.Process process = chosenCraft > 0 ? MTEStellarMetalworks.Process.VALUES[chosenCraft - 1]
+            : null;
+        for (MTEStellarMetalworks module : metalworks) {
+            if (process == null && module.isValid() && module.isCrafting()) process = module.getProcess();
+        }
+        return process == null ? null : aim(DwarfStar.BLACK, process.key(), process.idealBlackShare);
+    }
+
+    private Aim aim(int core, String job, double ideal) {
+        double mass = getStarMass();
+        return new Aim(
+            core,
+            job,
+            (int) Math.round(100 * ideal),
+            Math.round(10 * star.bonus(star.mix[core], ideal, mass)) / 10F,
+            Math.round(10 * star.bonus(ideal, ideal, mass)) / 10F);
+    }
+
+    public int getChosenCraft() {
+        return chosenCraft;
+    }
+
+    public void setChosenCraft(int craft) {
+        chosenCraft = Math.floorMod(craft, MTEStellarMetalworks.Process.VALUES.length + 1);
+        markDirty();
     }
 
     private int packedMix() {
@@ -943,12 +1000,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         markDirty();
     }
 
-    /** Follows the export that it replaces. The fuel of the next cycle stays in the hatches. */
+    /** The fuel of the next cycle stays in the hatches. */
     private void makeHorizonMatter(int ticks) {
-        horizonRemainder += ticks * DwarfStar.HORIZON_PER_TICK
-            * star.export(getStarMass())
-            / star.tier()
-                .output(star.tier().maxMass);
+        horizonRemainder += ticks * star.horizon(getStarMass());
         FluidStack strange = strangeMatter();
         strange.amount = Integer.MAX_VALUE;
         int available = drain(coreHatches.get(STRANGE_DOCK), strange, true) - DwarfStar.STRANGE_MB;
@@ -1173,6 +1227,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private float readStar(MTEStellarSensor.Reading reading) {
         return switch (reading) {
             case READY -> !star.isLit() && canIgnite() ? 100 : 0;
+            case AIM -> star.isLit() ? 50 + 50F * mixError(craftAim()) / StellarFlight.WORST_ERROR : 0;
             case MASS -> star.isLit() ? (float) (100 * getStarMass() / getTier().maxMass) : 0;
             default -> star.read(reading);
         };
@@ -1193,7 +1248,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 Math.round(temperature),
                 star.mixPercents(),
                 gauges,
-                readBays()).encode();
+                readBays(),
+                new byte[] { (byte) readBerth(0), (byte) readBerth(1), (byte) readBerth(2), (byte) readBerth(3) },
+                Stream.of(fusionAim(), craftAim())
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList())).encode();
         }
         if (!Arrays.equals(data, hologramData)) {
             hologramData = data;
@@ -1273,8 +1332,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 none,
                 (float) StellarTier.ENERGY_CAPACITY);
         }
-        gauges[StellarReadout.Constant.YIELD
-            .ordinal()] = new StellarReadout.Gauge(Math.round(100 * getEfficiency()), none, none, none, 120);
+        gauges[StellarReadout.Constant.YIELD.ordinal()] = new StellarReadout.Gauge(
+            Math.round(100 * (dwarf ? star.yield() : getEfficiency())),
+            none,
+            none,
+            none,
+            dwarf ? 100 : 120);
         return gauges;
     }
 
@@ -1342,20 +1405,53 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     @SideOnly(Side.CLIENT)
     public void renderTESR(double x, double y, double z, float timeSinceLastTick) {
         if (hologram == null) return;
+        renderDocks(x + 0.5, y + 0.5, z + 0.5);
+        if (x * x + y * y + z * z > ROOM_RENDER_DISTANCE * ROOM_RENDER_DISTANCE) return;
         Vec3Impl offset = getExtendedFacing().getWorldOffset(new Vec3Impl(0, HOLOGRAM_B, HOLOGRAM_C));
         RenderStellarDisplays
             .hologram(hologram, x + 0.5 + offset.get0(), y + 0.5 + offset.get1(), z + 0.5 + offset.get2());
         if (history == null) return;
         // The controller is at the back of the room, where the viewer stands
-        Vec3Impl back = getExtendedFacing().getWorldOffset(new Vec3Impl(0, 0, 1));
         RenderStellarDisplays.panes(
             hologram,
             history,
-            (float) Math.toDegrees(Math.atan2(back.get0(), back.get2())),
+            yaw(new Vec3Impl(0, 0, 1)),
             x + 0.5 + offset.get0(),
             y + 0.5 + offset.get1(),
             z + 0.5 + offset.get2());
         renderBays(x + 0.5, y + 0.5, z + 0.5);
+    }
+
+    /** On both faces of the console of each dock. */
+    @SideOnly(Side.CLIENT)
+    private void renderDocks(double x, double y, double z) {
+        int a = CONSOLE_A, c = CONSOLE_C, normalA = 0, normalC = 1;
+        for (int i = 0; i < DOCK_A.length; i++) {
+            Vec3Impl offset = getExtendedFacing()
+                .getWorldOffset(new Vec3Impl(STAR_A + a, DOCK_B + CONSOLE_B, STAR_C + c));
+            for (int face = -1; face <= 1; face += 2) {
+                RenderStellarDisplays.dock(
+                    i,
+                    hologram,
+                    yaw(new Vec3Impl(face * normalA, 0, face * normalC)),
+                    x + offset.get0(),
+                    y + offset.get1(),
+                    z + offset.get2());
+            }
+            // Same quarter turn as StellarReactorShapes.rotate
+            int previous = a;
+            a = -c;
+            c = previous;
+            previous = normalA;
+            normalA = -normalC;
+            normalC = previous;
+        }
+    }
+
+    /** Degrees from south to a direction of the structure. */
+    private float yaw(Vec3Impl direction) {
+        Vec3Impl side = getExtendedFacing().getWorldOffset(direction);
+        return (float) Math.toDegrees(Math.atan2(side.get0(), side.get2()));
     }
 
     /** Above each group of hatches, on both faces of the wall. */
@@ -1373,19 +1469,19 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     @SideOnly(Side.CLIENT)
     private void sign(Bay bay, Vec3Impl place, Vec3Impl normal, double x, double y, double z) {
         Vec3Impl offset = getExtendedFacing().getWorldOffset(place);
-        Vec3Impl viewer = getExtendedFacing().getWorldOffset(normal);
-        RenderStellarDisplays.sign(
-            bay,
-            hologram,
-            (float) Math.toDegrees(Math.atan2(viewer.get0(), viewer.get2())),
-            x + offset.get0(),
-            y + offset.get1(),
-            z + offset.get2());
+        RenderStellarDisplays.sign(bay, hologram, yaw(normal), x + offset.get0(), y + offset.get1(), z + offset.get2());
     }
 
     @Override
     public AxisAlignedBB getRenderBoundingBox(int x, int y, int z) {
-        return IMTERenderer.super.getRenderBoundingBox(x, y, z).expand(11, 7, 11);
+        int docks = STAR_A + METALWORKS_DISTANCE;
+        return IMTERenderer.super.getRenderBoundingBox(x, y, z).expand(docks, 7, docks);
+    }
+
+    /** From behind the farthest dock. */
+    @Override
+    public double getMaxRenderDistanceSquared() {
+        return 128 * 128;
     }
 
     // endregion
@@ -1416,7 +1512,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return storedEnergy;
     }
 
-    /** Yield of the outputs and of the EU, if the star has energy to give. */
+    /**
+     * Yield of the outputs and of the EU, if the star has energy to give. A lit star turns what is above 100% into
+     * speed.
+     */
     public double getEfficiency() {
         if (star.isLit()) return star.efficiency();
         double efficiency = StellarTier.fusionEfficiency(temperature / getMaxTemperature());
@@ -1610,7 +1709,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     private double speed(GTRecipe recipe) {
-        if (star.isLit()) return SPEED * star.speedBonus(startupThreshold(recipe), getStarMass());
+        if (star.isLit()) return SPEED * star.speedBonus(startupThreshold(recipe), getStarMass()) * star.surplus();
         return SPEED * StellarTier.fusionSpeed(temperatureFor(recipe), recipeTemperature(recipe), starAnchorCount());
     }
 
@@ -1620,7 +1719,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     private double efficiency(GTRecipe recipe) {
-        double efficiency = star.isLit() ? star.efficiency()
+        double efficiency = star.isLit() ? star.yield()
             : StellarTier.fusionEfficiency(temperatureFor(recipe) / getMaxTemperature());
         if (efficiency <= 1) return efficiency;
         // The star pays for everything above 100%, so it must be able to cover the largest batch
@@ -1749,6 +1848,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tag.setBoolean("resumeWithStar", resumeWithStar);
         tag.setBoolean("flying", flying);
         tag.setBoolean("condensing", condensing);
+        tag.setInteger("chosenCraft", chosenCraft);
         tag.setLong("launchTick", launchTick);
         tag.setLong("landingTick", landingTick);
         tag.setBoolean("animationDisabled", animationDisabled);
@@ -1773,6 +1873,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         resumeWithStar = tag.getBoolean("resumeWithStar");
         flying = tag.getBoolean("flying");
         condensing = tag.getBoolean("condensing");
+        chosenCraft = tag.getInteger("chosenCraft");
         launchTick = tag.getLong("launchTick");
         landingTick = tag.hasKey("landingTick") ? tag.getLong("landingTick") : NOT_LANDING;
         animationDisabled = tag.getBoolean("animationDisabled");
@@ -1831,10 +1932,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addSupportAny()
             .beginStructureBlock(145, 26, 145, false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
-        addCasing(tt, "3878-3951", StellarFrameCasing);
-        addCasing(tt, "2818", StellarKeelPlating);
-        addCasing(tt, "2131", StellarHullPlating);
-        addCasing(tt, "1751", StellarLightPanel);
+        addCasing(tt, "3978-4071", StellarFrameCasing);
+        addCasing(tt, "2822", StellarKeelPlating);
+        addCasing(tt, "2151", StellarHullPlating);
+        addCasing(tt, "1771", StellarLightPanel);
         addCasing(tt, "817", ElectromagneticallyIsolatedCasing);
         addCasing(tt, "369", FineStructureConstantManipulator);
         addCasing(tt, "276", CondensateGuidanceCoil);
@@ -1845,10 +1946,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tt.addInputHatch("1+", hatches, 1)
             .addMiscHatch("0-6", bayName(Bay.COOLANT), bayPlace(Bay.COOLANT), 2)
             .addMiscHatch("0-6", bayName(Bay.DTR), bayPlace(Bay.DTR), 3)
-            .addMiscHatch("0-2", bayName(Bay.WHITE), bayPlace(Bay.WHITE), 4)
-            .addMiscHatch("0-2", bayName(Bay.BLACK), bayPlace(Bay.BLACK), 5)
-            .addMiscHatch("0-2", bayName(Bay.UNIVERSIUM), bayPlace(Bay.UNIVERSIUM), 6)
-            .addMiscHatch("0-2", bayName(Bay.STRANGE), bayPlace(Bay.STRANGE), 7)
+            .addMiscHatch("0-4", bayName(Bay.WHITE), bayPlace(Bay.WHITE), 4)
+            .addMiscHatch("0-4", bayName(Bay.BLACK), bayPlace(Bay.BLACK), 5)
+            .addMiscHatch("0-4", bayName(Bay.UNIVERSIUM), bayPlace(Bay.UNIVERSIUM), 6)
+            .addMiscHatch("0-4", bayName(Bay.STRANGE), bayPlace(Bay.STRANGE), 7)
             .addOutputHatch("1+", hatches, 1)
             .addInputBus("0+", hatches, 1)
             .addEnergyHatch("1+", hatches, 1)

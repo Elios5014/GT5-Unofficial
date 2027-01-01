@@ -26,11 +26,11 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 
 - **Shader preview:** R accepted its direction on 2026-12-31 and asked for a version in game-style blocks. The block design below is awaiting validation.
 - **Ring:** ribbons of light drawn by a shader, about 70 blocks wide. The modules pin it in place and the star drags it inward between them. The bend is mild in Tier I and strong in Tier II.
-- **Modules:** four sleek craft, about 26 blocks long, that orbit slowly with their noses toward the star. Each has its own silhouette and color once awake. In Tier I all four are plain. In Tier 1.5 the first three wake up, and the fourth wakes in Tier II.
+- **Modules:** four sleek craft, about 26 blocks long, that orbit slowly with their noses toward the star, each on a tilted orbit of its own. The White and Black Dwarf modules lag or run ahead when the mix is off **(decided)**. Each has its own silhouette and color once awake. In Tier I all four are plain. In Tier 1.5 the first three wake up, and the fourth wakes in Tier II.
 - **Spacetime grid:** a gravity sheet below and a 3D lattice around the star. Both bend with star mass and shake with instability.
-- **Built blocks:** four docks, 54 blocks from the star along the axes and 18 blocks below it, so that the modules orbit above them, and a control deck on one diagonal. About 145 blocks across and about 18,000 blocks at Tier II, against 127 across for the Forge of the Gods. All parts sit on the block grid, and each module fits its dock without overlap.
+- **Built blocks:** four docks, 54 blocks from the star along the axes and 34 blocks below it, so that the modules orbit above them, and a control deck on one diagonal. About 145 blocks across and about 18,000 blocks at Tier II, against 127 across for the Forge of the Gods. All parts sit on the block grid, and each module fits its dock without overlap.
 - **Module sizes (blocks):** plain 11x11x25, White Dwarf 21x13x30, Black Dwarf 15x15x27, Universium 11x11x29 plus a 23-wide spinning ring, Strange Matter: three white pods around a spine with a small green core.
-- **Take-off:** as the Forge of the Gods does with its rings, the controller swaps a docked module's blocks for air and renders the same layout as a moving model (`StructureVBO`). On shutdown the module lands and the blocks come back. Hatches stay in the control room, never on a dock or a flying module. Losing the chunk, the controller or the server while modules fly must not lose or duplicate blocks.
+- **Take-off:** as the Forge of the Gods does with its rings, the controller swaps a docked module's blocks for air and renders the same layout as a moving model (`StructureVBO`). On shutdown the module lands and the blocks come back. Hatches stay in the control room and on the console beside each dock, never on a flying module. Losing the chunk, the controller or the server while modules fly must not lose or duplicate blocks.
 - **New blocks:** stellar hull plating (white, black, universium, strange), a trim casing, light panels and vents (five colors each). **Existing blocks reused:** BEC casing and secondary coil, Fine-structure Constant Manipulator, Nanochip glass, Space Elevator support structure. Their progression must be checked against Tier I.
 - **Lighting:** the existing `fadebypass` shader draws models at full brightness. The modules need their own shader for face shading and starlight.
 - **Reading the star:** mass shows as deeper bending, and instability as shaking and torn ribbons, not only as color.
@@ -152,7 +152,7 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 - **Decided:** the efficiency applies to everything, so it multiplies the outputs and divides the EU cost. The reactor holds an internal equivalent energy that pays for it.
 - **Conservation (P):** a craft worth W EU changes the energy of the star by W x (1 / efficiency - efficiency). A hot core puts its lost outputs and EU into the star. A cold one takes them back as extra outputs and cheaper crafts. A craft adds its energy when it ends, and never takes more than the star has: with too little for a full batch, the efficiency falls towards 100%.
 - W is the EU of the recipe. Tier I holds up to 2.5 x 10^13 EU, about three minutes of hot Metastable Oganesson. The star loses it when it collapses or goes out.
-- **Metalworking never gives more than 100%.** Approved. Bending costs almost no EU, so extra plates would be free material once recycled. A yield above 100% makes the module faster instead, and a yield under 100% loses outputs.
+- **Nothing crafted with a lit star gives more than 100%**, fusion included. Approved. Bending costs almost no EU, so extra plates would be free material once recycled. A yield above 100% makes the module faster instead, and a yield under 100% loses outputs.
 
 ### Running Tier I
 
@@ -174,7 +174,7 @@ The star keeps running until it is shut down correctly or lost. Its output after
 | --- | --- |
 | **Export** | The wireless network, at the level the player sets. The rest is discarded. |
 | **Craft** | The modules. Nothing is exported while a batch runs. |
-| **Condense** | Turning extra Strange Matter into Metastable Horizon Matter. Nothing is exported and the modules wait. |
+| **Condense** | Turning extra Strange Matter into Metastable Horizon Matter, from 50% of the flow at 20% Universium to all of it at 50% **(decided)**. Nothing is exported and the modules wait. |
 
 In Export, a module batch that is ready to start switches the star to Craft. Export returns when the last batch ends. Condense is always chosen by the player.
 
@@ -219,9 +219,9 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 
 ## Crafting Modules
 
-- **Decided:** each craft has its own module, with its own controller and its own shape: Bending, Wiremill, Cutting, Lathe, Extruder and Forge. Each runs the existing recipes of its machine. **Built.**
+- **Decided:** each craft has its own module, with its own controller and its own shape: Bending, Wiremill, Cutting, Lathe, Extruder and Forge. Each runs the existing recipes of its machine. All stand on the same low plinth of 11x11x3, and a shader draws the working tool of each craft above it. **Built.**
 - **(P)** There is no separate Fusion Module: the reactor itself already runs the fusion recipes, at the same time as the modules.
-- One lit berth on the star side of each dock, so four modules at a time out of six, in any combination, duplicates included **(P)**. They are optional and Tier II only.
+- One lit berth on the star side of each dock, so four modules at a time out of six, in any combination, duplicates included **(decided)**. They are optional and Tier II only.
 - Each module costs half of what the single Metalworking Module did, plus the UXV part of its machine: pistons, motors, emitters, robot arms, pumps or field generators **(P)**.
 - Each module has its own item and fluid hatches.
 

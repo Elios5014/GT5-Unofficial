@@ -232,6 +232,22 @@ public final class DwarfStar {
         return Math.max(0.7, flowYield() * best / 1.2);
     }
 
+    /** Part of the outputs of the crafts. What is above 100% makes them faster instead. */
+    double yield() {
+        return Math.min(1, efficiency());
+    }
+
+    /** Times the speed of every craft. */
+    double surplus() {
+        return Math.max(1, efficiency());
+    }
+
+    /** Horizon Matter in mB/t. Universium raises it from 50% to 100%: the best star for it is not the one for EU. */
+    double horizon(double mass) {
+        double calm = 0.5 + 0.5 * ramp(mix[UNIVERSIUM], MIN_SHARE, 0.5);
+        return HORIZON_PER_TICK * tier.output(mass) / tier.output(tier.maxMass) * Math.min(1, flowYield()) * calm;
+    }
+
     /** EU/t that a star of this mass exports. Black Dwarf raises it from 60% to 100%. */
     double export(double mass) {
         double density = 0.6 + 0.4 * ramp(mix[BLACK], MIN_SHARE, 0.5);
@@ -249,7 +265,7 @@ public final class DwarfStar {
     }
 
     /** Only the heaviest star gives the whole bonus, and the lightest one none. */
-    private double bonus(double share, double idealShare, double mass) {
+    double bonus(double share, double idealShare, double mass) {
         double bonus = flowError() > window() ? 1
             : Math.pow(mixBonus(tier, share, idealShare), ramp(mass, 1, tier.maxMass));
         return bonus * (1 - 0.75 * instability);
@@ -285,7 +301,7 @@ public final class DwarfStar {
             case BLACK -> (float) (100 * mix[BLACK]);
             case UNIVERSIUM -> (float) (100 * mix[UNIVERSIUM]);
             case YIELD -> (float) (100 * efficiency() / 1.2);
-            case MASS, READY -> throw new IllegalArgumentException("The reactor reads " + reading);
+            case MASS, READY, AIM -> throw new IllegalArgumentException("The reactor reads " + reading);
         };
     }
 

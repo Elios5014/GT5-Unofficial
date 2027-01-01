@@ -13,7 +13,32 @@ public final class StellarFlight {
     private static final double ORBIT_TICKS = 2400;
     private static final double SPEED = 2 * Math.PI / ORBIT_TICKS;
 
+    /** In blocks, from the star to the middle of a module in orbit. */
+    public static final float ORBIT_RADIUS = 42.5F;
+    /**
+     * Each module has a tilted orbit of its own, in radians: how steep it is, and how far along it the module is when
+     * it
+     * leaves its dock.
+     */
+    private static final double[] TILTS = { 0.47, 0.37, 0.44, 0.3 }, STARTS = { 0.35, 4.36, 2.27, 5.24 };
+    /** The orbits are centered a bit above the star, so that they only dip a little over the docks. */
+    private static final double RISE = Math.toRadians(7);
+    /** How far a module runs ahead when its core is {@link #WORST_ERROR} over what the job wants. */
+    private static final double MAX_LEAD = Math.toRadians(30);
+    /** In points of the mix. No bonus is left there. */
+    static final int WORST_ERROR = 20;
+
     private StellarFlight() {}
+
+    /** Angle of a module above the star, in radians. */
+    public static float latitude(int module, double orbit) {
+        return (float) (RISE + TILTS[module] * Math.sin(orbit + STARTS[module]));
+    }
+
+    /** In radians along the orbit, negative when the module lags because the star lacks its core. */
+    public static float lead(float error) {
+        return (float) (MAX_LEAD * error / WORST_ERROR);
+    }
 
     /** 0 when a module rests in its dock, 1 when it is in orbit. */
     public static float lift(double time, long launch, long landing) {

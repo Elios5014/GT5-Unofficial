@@ -1611,8 +1611,8 @@ public final class StellarReactorShapes {
             "                       ",
             "                       ",
             "                       ",
-            "                       ",
-            "     TLDDDDDDDDDLT     " },
+            "                   K   ",
+            "     TLDDDDDDDDDLTTTTTT" },
         { "                       ",
             "                       ",
             "                       ",
@@ -1632,13 +1632,13 @@ public final class StellarReactorShapes {
             "                       ",
             "                       ",
             "                       ",
-            "                       ",
-            "                       ",
-            "                       ",
-            "     L           L     ",
-            "     T           T     ",
-            "     T           T     ",
-            "     TTTTTTTTTTTTT     " } };
+            "                  LLLLL",
+            "                  TTTTT",
+            "                  TTTTT",
+            "     L           LTTTTT",
+            "     T           T11III",
+            "     T           THHHHH",
+            "     TTTTTTTTTTTTTTTTTT" } };
 
     public static final String[][] PLAIN_MODULE = {
         { "           ",
@@ -4758,6 +4758,16 @@ public final class StellarReactorShapes {
             }
         }
         return rotated;
+    }
+
+    /** With another element in place of one. */
+    static String[][] replace(String[][] shape, char from, char to) {
+        return Arrays.stream(shape)
+            .map(
+                slice -> Arrays.stream(slice)
+                    .map(row -> row.replace(from, to))
+                    .toArray(String[]::new))
+            .toArray(String[][]::new);
     }
 
     /** Two shapes of the same size in one. */

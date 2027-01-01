@@ -1,11 +1,14 @@
 package tectech.thing.metaTileEntity.multi.stellar;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
 import com.google.common.io.ByteArrayDataInput;
 
+import cpw.mods.fml.common.network.ByteBufUtils;
 import gregtech.api.enums.GTValues;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.net.GTPacketClientMTERendererData;
@@ -138,15 +141,46 @@ public final class StellarReadout {
     }
 
     /**
+     * The mix that a job wants.
+     *
+     * @param core  that drives it, see {@link DwarfStar#mix}
+     * @param job   its lang key
+     * @param ideal percent of that core
+     * @param bonus to the speed now
+     * @param best  bonus with the ideal mix
+     */
+    record Aim(int core, String job, int ideal, float bonus, float best) {
+
+        void write(ByteBuf buffer) {
+            buffer.writeByte(core);
+            ByteBufUtils.writeUTF8String(buffer, job);
+            buffer.writeByte(ideal);
+            buffer.writeFloat(bonus);
+            buffer.writeFloat(best);
+        }
+
+        static Aim read(ByteBuf buffer) {
+            return new Aim(
+                buffer.readByte(),
+                ByteBufUtils.readUTF8String(buffer),
+                buffer.readByte(),
+                buffer.readFloat(),
+                buffer.readFloat());
+        }
+    }
+
+    /**
      * What the hologram shows.
      *
      * @param secondsLeft before the star is lost, or 0 when there is no alarm
      * @param mix         percents of the cores, in the order of {@link DwarfStar#mix}
      * @param gauges      one for each {@link Constant}
      * @param bays        the {@link Bay.State} of each {@link Bay}
+     * @param berths      the craft module of each dock, see {@link MTEStellarReactor#readBerth}
+     * @param aims        of the jobs to show, or empty
      */
     record Hologram(boolean dwarf, int secondsLeft, float mass, float temperature, byte[] mix, Gauge[] gauges,
-        byte[] bays) {
+        byte[] bays, byte[] berths, List<Aim> aims) {
 
         byte[] encode() {
             return bytes(buffer -> {
@@ -157,6 +191,9 @@ public final class StellarReadout {
                 buffer.writeBytes(mix);
                 for (Gauge gauge : gauges) gauge.write(buffer);
                 buffer.writeBytes(bays);
+                buffer.writeBytes(berths);
+                buffer.writeByte(aims.size());
+                for (Aim aim : aims) aim.write(buffer);
             });
         }
 
@@ -172,7 +209,11 @@ public final class StellarReadout {
             for (int i = 0; i < gauges.length; i++) gauges[i] = Gauge.read(buffer);
             byte[] bays = new byte[Bay.VALUES.length];
             buffer.readBytes(bays);
-            return new Hologram(dwarf, secondsLeft, mass, temperature, mix, gauges, bays);
+            byte[] berths = new byte[4];
+            buffer.readBytes(berths);
+            List<Aim> aims = new ArrayList<>();
+            for (int i = buffer.readByte(); i > 0; i--) aims.add(Aim.read(buffer));
+            return new Hologram(dwarf, secondsLeft, mass, temperature, mix, gauges, bays, berths, aims);
         }
     }
 

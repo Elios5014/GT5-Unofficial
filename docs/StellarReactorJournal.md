@@ -2,6 +2,24 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 14 : orbites inclinées, postes de dock, outils de lumière
+
+**Décidé par R** : quatre berceaux au choix, ancre de Strange Matter « Trois quarks ». La boîte noire, l'alarme de condensation et l'usure de l'étoile par les crafts sont abandonnées.
+
+**Fait**
+- Chaque module a sa propre orbite, inclinée de 17 à 27 degrés. L'étoile monte de 16 blocs pour qu'aucun ne frôle les docks. Un test vérifie que deux modules ne s'approchent jamais à moins de 20 blocs.
+- L'orbite montre l'erreur du mélange : le module White Dwarf ou Black Dwarf traîne s'il manque de son cœur, et prend de l'avance s'il y en a trop, jusqu'à 30 degrés.
+- L'hologramme montre le mélange idéal de la fusion en cours et du craft choisi dans les réglages de l'étoile, avec le bonus actuel et le meilleur possible. Nouvelle lecture du Stellar Sensor : l'écart au mélange du craft, 50 % quand il est idéal.
+- Horizon Matter : 50 à 100 % du débit selon l'Universium, de 20 à 50 % du mélange. Le Black Dwarf n'y compte plus.
+- Étoile allumée : le rendement de la fusion ne dépasse plus 100 %, le surplus accélère le craft, comme dans les modules. Le palier I garde ses 120 %.
+- Un poste à l'extérieur de chaque dock, à côté du berceau : hatches du cœur de son module, hatches de contrôle, capteurs, et un panneau qui montre ce que le module donne à l'étoile. Les hatches de la salle de contrôle restent utilisables.
+- Modules de craft : un socle bas de 11 x 11 x 3, le même pour les six, et au-dessus l'outil de chaque métier animé par un shader. Il travaille quand le module travaille.
+
+**À valider**
+- Les formes des six outils, et le socle commun.
+- Une étoile allumée avant la mise à jour doit être éteinte avant : elle change de hauteur. Les anciens modules de craft sont à reconstruire.
+- Sans shaders, l'outil n'est pas dessiné.
+
 ## 2027-01-01, version 13 : hatches, six modules de craft, nouvelle ancre
 
 **Fait** (demandes de R)

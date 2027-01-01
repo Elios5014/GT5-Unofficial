@@ -54,6 +54,35 @@ class StellarReactorTest {
         }
     }
 
+    /** Even when the two that show the mix are as early or late as they can be. */
+    @Test
+    void orbitsKeepTheModulesApartAndAboveTheDocks() {
+        float[] leads = { StellarFlight.lead(-StellarFlight.WORST_ERROR), 0,
+            StellarFlight.lead(StellarFlight.WORST_ERROR) };
+        for (double orbit = 0; orbit < 2 * Math.PI; orbit += 0.02) {
+            for (float white : leads) for (float black : leads) {
+                double[][] places = { place(0, orbit, white), place(1, orbit, black), place(2, orbit, 0),
+                    place(3, orbit, 0) };
+                for (int i = 0; i < places.length; i++) {
+                    // The docks reach 8 blocks up, and half a tilted module takes 10 with its swing
+                    assertTrue(places[i][1] > 18 - MTEStellarReactor.STAR_ABOVE_DOCKS, "at " + orbit);
+                    for (int j = 0; j < i; j++) {
+                        double a = places[i][0] - places[j][0], b = places[i][1] - places[j][1],
+                            c = places[i][2] - places[j][2];
+                        assertTrue(Math.sqrt(a * a + b * b + c * c) > 20, i + " meets " + j + " at " + orbit);
+                    }
+                }
+            }
+        }
+    }
+
+    private static double[] place(int module, double orbit, float lead) {
+        double latitude = StellarFlight.latitude(module, orbit), angle = module * Math.PI / 2 + orbit + lead;
+        double flat = StellarFlight.ORBIT_RADIUS * Math.cos(latitude);
+        return new double[] { flat * Math.cos(angle), StellarFlight.ORBIT_RADIUS * Math.sin(latitude),
+            flat * Math.sin(angle) };
+    }
+
     @Test
     void fourQuarterTurnsGiveTheSameShape() {
         String[][] shape = { { "ab", "cd", "e " }, { "fg", "hi", "jk" }, { "lm", "no", "pq" } };

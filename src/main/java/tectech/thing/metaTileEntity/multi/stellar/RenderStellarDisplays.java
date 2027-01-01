@@ -36,6 +36,8 @@ final class RenderStellarDisplays {
     private static final float PANE_DISTANCE = 3.95F, PANE_ANGLE = 25;
     /** Blocks for each pixel of a sign above the hatches. */
     private static final float SIGN_SCALE = 0.02F;
+    /** In pixels. */
+    private static final float AIM_HEIGHT = 35;
     /** What the panes show, for Tier I and for the stars after it. */
     private static final Constant[] LEFT = { Constant.TEMPERATURE, Constant.COOLANT },
         RIGHT = { Constant.ENERGY, Constant.YIELD },
@@ -105,16 +107,49 @@ final class RenderStellarDisplays {
             }
             fitted(text + " " + labels[i].unit, 70 + 10 * i, 1, 176, i < colors.length ? colors[i] : WHITE);
         }
+        for (int i = 0; i < hologram.aims()
+            .size(); i++)
+            aim(
+                hologram.aims()
+                    .get(i),
+                hologram,
+                -94 - AIM_HEIGHT * i);
         if (alarm) {
             String key = hologram.dwarf() ? "tt.stellar_display.unstable" : "tt.stellar_display.overheating";
             fitted(
                 StatCollector.translateToLocalFormatted(key, hologram.secondsLeft()),
-                -86,
+                -86 - AIM_HEIGHT * hologram.aims()
+                    .size(),
                 2,
                 240,
                 mix(RED, WHITE, pulse * 0.5F));
         }
         end();
+    }
+
+    /** A scale from 20% to 60% of one core, with where the star is and where the job wants it. */
+    private static void aim(StellarReadout.Aim aim, StellarReadout.Hologram hologram, float top) {
+        int share = hologram.mix()[aim.core()];
+        boolean close = Math.abs(share - aim.ideal()) <= 2;
+        int color = close ? GREEN : ORANGE;
+        glass(-90, top, 90, top + AIM_HEIGHT - 2, 190);
+        String title = StatCollector.translateToLocal(aim.job()) + ": "
+            + StatCollector.translateToLocal(Bay.VALUES[Bay.WHITE.ordinal() + aim.core()].key());
+        left(title, -86, top + 3, 1, 118, WHITE);
+        left("x" + value(aim.bonus()) + " / x" + value(aim.best()), 36, top + 3, 1, 50, color);
+        float now = scale(share), ideal = scale(aim.ideal());
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        quad(-84, top + 15, 84, top + 19, 0, GREY, 110);
+        if (!close) quad(Math.min(now, ideal), top + 15, Math.max(now, ideal), top + 19, 0, ORANGE, 160);
+        quad(ideal - 1, top + 13, ideal + 1, top + 21, 0, WHITE, 255);
+        quad(now - 2.5F, top + 13, now + 2.5F, top + 21, 0, CORES[aim.core()], 255);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        String numbers = share + " %" + (close ? "" : " > " + aim.ideal() + " %");
+        fitted(numbers, top + 23, 1, 160, color);
+    }
+
+    private static float scale(int percent) {
+        return -84 + 168 * (percent - 20) / 40F;
     }
 
     /**
@@ -182,6 +217,61 @@ final class RenderStellarDisplays {
             };
             fitted(bayText(bay, state, hologram), 3, 1.2F, 2 * half - 8, color);
         }
+        end();
+    }
+
+    /**
+     * The panel beside a dock: its module, what it gives to the star, and the craft module on its berth.
+     *
+     * @param yaw degrees from south to where the viewer stands
+     */
+    static void dock(int dock, StellarReadout.Hologram hologram, float yaw, double x, double y, double z) {
+        Bay bay = Bay.VALUES[Bay.WHITE.ordinal() + dock];
+        Bay.State state = Bay.State.VALUES[hologram.bays()[bay.ordinal()]];
+        boolean anchor = state != Bay.State.UNUSED;
+        int accent = anchor ? bay.color : 0x80C0FF;
+        begin();
+        flat();
+        GL11.glTranslated(x, y, z);
+        GL11.glRotatef(yaw, 0, 1, 0);
+        // On the face of the console
+        GL11.glTranslatef(0, 0, 0.52F);
+        GL11.glScalef(SIGN_SCALE, -SIGN_SCALE, SIGN_SCALE);
+        glass(-122, -72, 122, 72, 235);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        quad(-122, -72, 122, -68, 0.1F, accent, 255);
+        GL11.glEnable(GL11.GL_TEXTURE_2D);
+        GL11.glTranslatef(0, 0, 0.2F);
+        fitted(StatCollector.translateToLocal(anchor ? bay.key() : "tt.stellar_dock.plain"), -60, 2, 228, 0xE8EEF2);
+
+        if (!anchor) {
+            Gauge gauge = hologram.gauges()[Constant.TEMPERATURE.ordinal()];
+            fitted(value(gauge.value()) + " MK", -32, 3, 228, color(gauge.severity(Constant.TEMPERATURE), 0xE8EEF2));
+        } else {
+            boolean fed = state == Bay.State.FED, shared = dock < hologram.mix().length;
+            int color = fed ? GREEN : hologram.dwarf() ? RED : ORANGE;
+            fitted(
+                hologram.dwarf() && fed && shared ? hologram.mix()[dock] + " %"
+                    : StatCollector.translateToLocal(state.key()),
+                -32,
+                3,
+                228,
+                color);
+            for (StellarReadout.Aim aim : hologram.aims()) {
+                if (aim.core() != dock) continue;
+                GL11.glPushMatrix();
+                GL11.glTranslatef(0, 0, 0.2F);
+                aim(aim, hologram, 0);
+                GL11.glPopMatrix();
+            }
+        }
+
+        int berth = hologram.berths()[dock];
+        String craft = berth == 0 ? StatCollector.translateToLocal("tt.stellar_dock.free")
+            : StatCollector.translateToLocal(MTEStellarMetalworks.Process.VALUES[berth / 2 - 1].key());
+        if (berth > 0) craft += ", "
+            + StatCollector.translateToLocal(berth % 2 == 1 ? "tt.stellar_dock.works" : "tt.stellar_dock.waits");
+        fitted(craft, 48, 1.6F, 228, berth % 2 == 1 ? GREEN : GREY);
         end();
     }
 

@@ -151,6 +151,12 @@ class DwarfStarTest {
         assertTrue(DwarfStar.safeWindow(StellarTier.STAR, 0.6) < DwarfStar.safeWindow(StellarTier.DWARF, 0.6));
         System.arraycopy(new double[] { 0.25, 0.5, 0.25 }, 0, star.mix, 0, 3);
         assertTrue(star.export(27) > 1.8e16);
+        // Universium, and not the output, makes the Horizon Matter
+        double calm = star.horizon(27);
+        System.arraycopy(new double[] { 0.2, 0.3, 0.5 }, 0, star.mix, 0, 3);
+        assertTrue(star.horizon(27) > 1.5 * calm);
+        assertTrue(star.horizon(27) <= DwarfStar.HORIZON_PER_TICK);
+        assertTrue(star.yield() <= 1 && star.surplus() >= 1);
         DwarfStar loaded = new DwarfStar();
         loaded.load(star.save());
         assertEquals(StellarTier.STAR, loaded.tier());

@@ -38,7 +38,9 @@ public class MTEStellarSensor extends MTEHeatSensor {
         WHITE,
         BLACK,
         UNIVERSIUM,
-        YIELD;
+        YIELD,
+        /** How far the mix is from what the chosen craft wants, 50 on the spot. */
+        AIM;
 
         public static final Reading[] VALUES = values();
 

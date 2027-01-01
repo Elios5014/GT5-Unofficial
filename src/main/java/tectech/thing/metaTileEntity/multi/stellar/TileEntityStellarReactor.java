@@ -95,6 +95,28 @@ public class TileEntityStellarReactor extends TileEntity {
         sync();
     }
 
+    /** Points of the White Dwarf and of the Black Dwarf above what the jobs want, or below. */
+    private int whiteError, blackError;
+    /** On the client, to move the modules slowly. */
+    private final float[] leadFrom = new float[2];
+    private long leadTick;
+    private static final int LEAD_TICKS = 60;
+
+    void setMixErrors(int white, int black) {
+        if (white == whiteError && black == blackError) return;
+        whiteError = white;
+        blackError = black;
+        sync();
+    }
+
+    /** @param module 0 for a plain one, or the number of its anchor */
+    public float lead(int module, float partialTicks) {
+        if (module != 1 && module != 2) return 0;
+        float from = leadFrom[module - 1], to = StellarFlight.lead(module == 1 ? whiteError : blackError);
+        float part = (float) Math.max(0, Math.min(1, (time(partialTicks) - leadTick) / LEAD_TICKS));
+        return from + (to - from) * part * part * (3 - 2 * part);
+    }
+
     /** In megakelvins. */
     public float temperature() {
         return temperature;
@@ -180,6 +202,8 @@ public class TileEntityStellarReactor extends TileEntity {
         tag.setFloat("temperature", temperature);
         tag.setInteger("mix", mix);
         tag.setFloat("stress", stress);
+        tag.setInteger("whiteError", whiteError);
+        tag.setInteger("blackError", blackError);
         tag.setBoolean("muffled", muffled);
         tag.setLong("collapseTick", collapseTick);
         tag.setFloat("collapseRadius", collapseRadius);
@@ -198,6 +222,8 @@ public class TileEntityStellarReactor extends TileEntity {
         temperature = tag.getFloat("temperature");
         mix = tag.getInteger("mix");
         stress = tag.getFloat("stress");
+        whiteError = tag.getInteger("whiteError");
+        blackError = tag.getInteger("blackError");
         muffled = tag.getBoolean("muffled");
         collapseTick = tag.getLong("collapseTick");
         collapseRadius = tag.getFloat("collapseRadius");
@@ -212,9 +238,15 @@ public class TileEntityStellarReactor extends TileEntity {
 
     @Override
     public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity packet) {
-        float shown = stress(0);
+        float shown = stress(0), white = lead(1, 0), black = lead(2, 0);
+        int oldWhite = whiteError, oldBlack = blackError;
         readFromNBT(packet.func_148857_g());
         stressFrom = shown;
         stressTick = worldObj.getTotalWorldTime();
+        // Other packets must not slow a move that runs
+        if (oldWhite == whiteError && oldBlack == blackError) return;
+        leadFrom[0] = white;
+        leadFrom[1] = black;
+        leadTick = stressTick;
     }
 }

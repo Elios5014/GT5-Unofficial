@@ -95,7 +95,11 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
             () -> condensing.getBoolValue() ? text("horizon", horizon.getIntValue())
                 : text("export", export.getLongValue()));
         addLine(terminal, lit::getBoolValue, () -> instabilityText(instability.getDoubleValue()));
-        addLine(terminal, hot, () -> text("efficiency", Math.round(100 * efficiency.getDoubleValue())));
+        addLine(terminal, hot, () -> {
+            double yield = efficiency.getDoubleValue();
+            return lit.getBoolValue() && yield > 1 ? text("efficiency_surplus", Math.round(100 * (yield - 1)))
+                : text("efficiency", Math.round(100 * yield));
+        });
         addLine(
             terminal,
             hot,
@@ -199,6 +203,8 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("mixUniversium", universium);
         syncManager.syncValue("idealWhite", ideal);
         syncManager.syncValue("window", window);
+        IntSyncValue craft = new IntSyncValue(multiblock::getChosenCraft, multiblock::setChosenCraft).allowC2S();
+        syncManager.syncValue("chosenCraft", craft);
         BooleanSyncValue on = new BooleanSyncValue(star::isKeptOn, multiblock::setStarOn).allowC2S();
         BooleanSyncValue condense = new BooleanSyncValue(multiblock::wantsCondensing, multiblock::setCondensing)
             .allowC2S();
@@ -207,7 +213,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         return new ModularPanel("starPanel").relative(parent)
             .leftRel(1)
             .topRel(0)
-            .size(PANEL_WIDTH, 200)
+            .size(PANEL_WIDTH, 220)
             .child(
                 Flow.column()
                     .full()
@@ -245,6 +251,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                                 .overlay(true, GTGuiTextures.OVERLAY_BUTTON_CHECKMARK)
                                 .overlay(false, GTGuiTextures.OVERLAY_BUTTON_CROSS)
                                 .size(16)).setEnabledIf(ignored -> canCondense.getBoolValue()))
+                    .child(createRow("aim", createCraftButton(craft)).setEnabledIf(ignored -> full.getBoolValue()))
                     .child(
                         createMixLine(
                             "mix.white",
@@ -310,6 +317,21 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                 IKey.lang(LANG + key)
                     .asWidget())
             .tooltip(t -> t.addLine(IKey.lang(LANG + key + ".tooltip")));
+    }
+
+    /** Left click for the next craft, right click for the previous one. */
+    private static ButtonWidget<?> createCraftButton(IntSyncValue craft) {
+        return new ButtonWidget<>().size(60, 14)
+            .overlay(IKey.dynamic(() -> {
+                int chosen = craft.getIntValue();
+                return chosen == 0 ? text("aim.auto")
+                    : StatCollector.translateToLocal(MTEStellarMetalworks.Process.VALUES[chosen - 1].key());
+            }))
+            .onMousePressed(button -> {
+                int count = MTEStellarMetalworks.Process.VALUES.length + 1;
+                craft.setIntValue(Math.floorMod(craft.getIntValue() + (button == 1 ? -1 : 1), count));
+                return true;
+            });
     }
 
     /** A percentage. */
