@@ -219,6 +219,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private double horizonRemainder;
     /** What reached the output hatches in the last second, in mB. */
     private int horizonMade;
+    /** What went to the wireless network in the last second, in EU/t. */
+    private long exported;
     private static final int HORIZON_PER_STRANGE = 10;
     /** Those that work with this reactor, looked for once per second. */
     private final List<MTEStellarMetalworks> metalworks = new ArrayList<>();
@@ -803,7 +805,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             if (paused) massTick += 20;
             paused = star.isLit() && !areDocksLoaded();
         }
-        if (paused) return;
+        if (paused) {
+            if (tick % 20 == 0) updateSensors();
+            return;
+        }
 
         boolean working = mMaxProgresstime > 0 || star.isLit() || overheating;
         idleTicks = working ? 0 : Math.min(idleTicks + 1, IDLE_TICKS);
@@ -822,6 +827,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 updateMass(working);
                 updateTemperature(working);
             }
+            updateSensors();
             updateDisplays();
         }
 
@@ -979,12 +985,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             ? takeFlow(dtrHatches, Materials.DTR.getFluid(1), DwarfStar.MAX_INTAKE * star.dtrTarget)
             : 0;
         boolean crafting = mMaxProgresstime > 0;
-        int parallels = processingLogic.getCurrentParallels();
-        // The parallels are unknown until the first recipe after a restart
-        double fusion = !crafting ? 0 : parallels == 0 ? star.fusion : Math.min(1, (double) parallels / MAX_PARALLEL);
-        double metal = 0;
-        for (MTEStellarMetalworks module : metalworks) metal += module.getUse() / DOCK_A.length;
-        star.update(getSeed(), getWorldTime(), mass, fusion, metal, coolantFlow, dtrFlow);
+        star.update(getSeed(), getWorldTime(), mass, getFusionUse(), getCraftUse(), coolantFlow, dtrFlow);
         if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass))
             star.feed(complete ? takeCores(star.tier()) : null);
 
@@ -1007,10 +1008,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         int exportTicks = Math.max(0, 20 - craftingTicks);
         craftingTicks = 0;
         horizonMade = 0;
+        exported = 0;
         if (complete && isCondensing()) makeHorizonMatter(exportTicks);
-        else if (complete && star.produces()) addEUToGlobalEnergyMap(getOwner(), exportTicks * getExport());
+        else if (complete && star.produces()) {
+            exported = exportTicks * getExport() / 20;
+            addEUToGlobalEnergyMap(getOwner(), exportTicks * getExport());
+        }
         if (star.targetMass() != massTarget) startMassChange(star.targetMass());
-        updateSensors();
         if (flying) syncFlight();
         markDirty();
     }
@@ -1065,7 +1069,6 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         overheatSeconds = 0;
         storedEnergy = temperature = 0;
         setMass(0);
-        updateSensors();
         metalworks.forEach(MTEStellarMetalworks::collapse);
         stopMachine(COLLAPSED);
     }
@@ -1227,25 +1230,104 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
         if (temperature < 1) temperature = 0;
         if (flying) syncFlight();
-        updateSensors();
     }
 
     private void updateSensors() {
+        double[] values = null;
         for (MTEHeatSensor sensor : heatSensors) {
             if (!sensor.isValid()) continue;
-            if (sensor instanceof MTEStellarSensor stellar) stellar.update(this::readStar);
-            else sensor.setHeatValue((float) (100 * temperature / getMaxTemperature()));
+            if (sensor instanceof MTEStellarSensor stellar) {
+                if (values == null) values = Arrays.stream(MTEStellarSensor.Reading.VALUES)
+                    .mapToDouble(this::read)
+                    .toArray();
+                stellar.update(values);
+            } else sensor.setHeatValue((float) (100 * temperature / getMaxTemperature()));
         }
     }
 
-    /** From 0 to 100. */
-    private float readStar(MTEStellarSensor.Reading reading) {
+    /** In the unit of the reading, or {@link MTEStellarSensor#NONE} for what the star does not have. */
+    private double read(MTEStellarSensor.Reading reading) {
+        boolean lit = star.isLit(), fusing = mMaxProgresstime > 0;
         return switch (reading) {
-            case READY -> !star.isLit() && canIgnite() ? 100 : 0;
-            case AIM -> star.isLit() ? 50 + 50F * mixError(craftAim()) / StellarFlight.WORST_ERROR : 0;
-            case MASS -> star.isLit() ? (float) (100 * getStarMass() / getTier().maxMass) : 0;
-            default -> star.read(reading);
+            case READY -> !lit && canIgnite() ? 1 : 0;
+            case OVERHEATING -> !lit && temperature > StellarTier.OVERHEATING * getMaxTemperature() ? 1 : 0;
+            case CONDENSING -> isCondensing() ? 1 : 0;
+            case PAUSED -> paused ? 1 : 0;
+            case TIME_LEFT -> lit ? star.read(reading)
+                : overheatSeconds > 0 ? getCollapseSeconds() : MTEStellarSensor.NONE;
+            case COOLDOWN -> star.cooldown;
+            case LOAD -> star.getLoad();
+            case MASS -> getStarMass();
+            case MASS_TARGET -> massTarget;
+            case TEMPERATURE -> temperature;
+            case HEAT -> 100 * temperature / getMaxTemperature();
+            case COOLANT -> perSecond(getCoolantFlow());
+            case COOLANT_STOCK -> held(Bay.COOLANT);
+            case DTR_STOCK -> held(Bay.DTR);
+            case WHITE_STOCK -> held(Bay.WHITE);
+            case BLACK_STOCK -> held(Bay.BLACK);
+            case UNIVERSIUM_STOCK -> held(Bay.UNIVERSIUM);
+            case STRANGE_STOCK -> held(Bay.STRANGE);
+            case FUSION_IDEAL -> lit ? ideal(fusionAim()) : MTEStellarSensor.NONE;
+            case FUSION_ERROR -> lit ? distance(fusionAim()) : MTEStellarSensor.NONE;
+            case CRAFT_IDEAL -> ideal(craftAim());
+            case CRAFT_ERROR -> distance(craftAim());
+            case POWER -> star.produces() ? getStarOutput() : 0;
+            case EXPORT -> lit && !paused ? exported : 0;
+            case ENERGY -> storedEnergy;
+            case HORIZON -> isCondensing() && !paused ? horizonMade : 0;
+            case YIELD -> 100 * getEfficiency();
+            case FUSION_USE -> 100 * getFusionUse();
+            case FUSION_SPEED -> fusing ? speed(recipeStartup) : 0;
+            case CRAFT_USE -> 100 * getCraftUse();
+            case NORTH_SPEED -> craftSpeed(ForgeDirection.NORTH);
+            case SOUTH_SPEED -> craftSpeed(ForgeDirection.SOUTH);
+            case WEST_SPEED -> craftSpeed(ForgeDirection.WEST);
+            case EAST_SPEED -> craftSpeed(ForgeDirection.EAST);
+            default -> lit ? star.read(reading) : reading.isSwitch() ? 0 : MTEStellarSensor.NONE;
         };
+    }
+
+    private static double ideal(Aim aim) {
+        return aim == null ? MTEStellarSensor.NONE : aim.ideal();
+    }
+
+    private double distance(Aim aim) {
+        return aim == null ? MTEStellarSensor.NONE : 100 * star.mix[aim.core()] - aim.ideal();
+    }
+
+    /** From 0 to 1. */
+    private double getFusionUse() {
+        if (mMaxProgresstime == 0) return 0;
+        int parallels = processingLogic.getCurrentParallels();
+        // They are unknown until the first recipe after a restart
+        if (parallels == 0) return star.isLit() ? star.fusion : massTarget;
+        return Math.min(1, (double) parallels / MAX_PARALLEL);
+    }
+
+    /** What the hatches of a bay hold for the star. */
+    private double held(Bay bay) {
+        double held = 0;
+        for (FluidStack fluid : accepted(bay)) {
+            fluid.amount = Integer.MAX_VALUE;
+            held += drain(bayHatches(bay), fluid, true);
+        }
+        return held;
+    }
+
+    /** From 0 to 1 with four modules at their maximum. */
+    private double getCraftUse() {
+        double use = 0;
+        for (MTEStellarMetalworks module : metalworks) use += module.getUse() / DOCK_A.length;
+        return use;
+    }
+
+    private double craftSpeed(ForgeDirection side) {
+        for (MTEStellarMetalworks module : metalworks) {
+            if (module.isValid() && getBerthSide(module.getDock()) == side)
+                return module.isCrafting() ? module.getSpeed() : 0;
+        }
+        return MTEStellarSensor.NONE;
     }
 
     // region displays
@@ -1294,7 +1376,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         // A regulated flow leaves the hatch empty between two seconds
         if (bay == Bay.COOLANT && getCoolantFlow() > 0 || bay == Bay.DTR && star.isLit() && star.dtr > 0)
             return Bay.State.FED;
-        FluidStack[] accepted = switch (bay) {
+        for (FluidStack fluid : accepted(bay)) if (drain(hatches, fluid, true) > 0) return Bay.State.FED;
+        for (MTEHatchInput hatch : validMTEList(hatches)) {
+            if (hatch.getFluidAmount() > 0) return Bay.State.WRONG_FLUID;
+        }
+        return Bay.State.EMPTY;
+    }
+
+    private FluidStack[] accepted(Bay bay) {
+        return switch (bay) {
             // The next star needs its own coolant at once
             case COOLANT -> star.isLit() ? new FluidStack[] { starCoolant() }
                 : new FluidStack[] { Materials.SpaceTime.getMolten(1), starCoolant() };
@@ -1302,11 +1392,6 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             case STRANGE -> new FluidStack[] { strangeMatter() };
             default -> new FluidStack[] { cores()[bay.core()] };
         };
-        for (FluidStack fluid : accepted) if (drain(hatches, fluid, true) > 0) return Bay.State.FED;
-        for (MTEHatchInput hatch : validMTEList(hatches)) {
-            if (hatch.getFluidAmount() > 0) return Bay.State.WRONG_FLUID;
-        }
-        return Bay.State.EMPTY;
     }
 
     /** One for each {@link StellarReadout.Constant}, rounded so that they are only sent when they change. */
@@ -1723,8 +1808,14 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }.setMaxParallelSupplier(this::getTrueParallel);
     }
 
+    /** Of the running recipe. */
+    private double speed(long startup) {
+        if (star.isLit()) return SPEED * star.speedBonus(startup, getStarMass()) * star.surplus();
+        return SPEED * StellarTier.fusionSpeed(temperature, StellarTier.fusionTemperature(startup), starAnchorCount());
+    }
+
     private double speed(GTRecipe recipe) {
-        if (star.isLit()) return SPEED * star.speedBonus(startupThreshold(recipe), getStarMass()) * star.surplus();
+        if (star.isLit()) return speed(startupThreshold(recipe));
         return SPEED * StellarTier.fusionSpeed(temperatureFor(recipe), recipeTemperature(recipe), starAnchorCount());
     }
 

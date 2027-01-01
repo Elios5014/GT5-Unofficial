@@ -284,30 +284,37 @@ public final class DwarfStar {
         return Math.max(1, (int) Math.ceil(ticks / 20));
     }
 
-    /** What a sensor reads, from 0 to 100. Flows warn halfway to the edge of the safe window. */
-    float read(MTEStellarSensor.Reading reading) {
-        if (!isLit()) return 0;
+    /** What a sensor reads of a lit star. Flows warn halfway to the edge of the safe window. */
+    double read(MTEStellarSensor.Reading reading) {
         double margin = window() / 2;
         return switch (reading) {
-            case INSTABILITY -> (float) (100 * instability);
-            case COOLANT_LOW -> coolant < coolantTarget * (1 - margin) ? 100 : 0;
-            case COOLANT_HIGH -> coolant > coolantTarget * (1 + margin) ? 100 : 0;
-            case DTR_LOW -> dtr < dtrTarget * (1 - margin) ? 100 : 0;
-            case DTR_HIGH -> dtr > dtrTarget * (1 + margin) ? 100 : 0;
-            case CORE_MISSING -> state == State.HOLDING ? 100 : 0;
-            case COOLANT -> level(coolant, coolantTarget);
-            case DTR -> level(dtr, dtrTarget);
-            case WHITE -> (float) (100 * mix[WHITE]);
-            case BLACK -> (float) (100 * mix[BLACK]);
-            case UNIVERSIUM -> (float) (100 * mix[UNIVERSIUM]);
-            case YIELD -> (float) (100 * efficiency() / 1.2);
-            case MASS, READY, AIM -> throw new IllegalArgumentException("The reactor reads " + reading);
+            case LIT -> 1;
+            case CORE_MISSING -> state == State.HOLDING ? 1 : 0;
+            case STOPPING -> state == State.STOPPING ? 1 : 0;
+            case COOLANT_LOW -> error(coolant, coolantTarget) < -margin ? 1 : 0;
+            case COOLANT_HIGH -> error(coolant, coolantTarget) > margin ? 1 : 0;
+            case DTR_LOW -> error(dtr, dtrTarget) < -margin ? 1 : 0;
+            case DTR_HIGH -> error(dtr, dtrTarget) > margin ? 1 : 0;
+            case INSTABILITY -> 100 * instability;
+            case TIME_LEFT -> secondsToLoss() > 0 ? secondsToLoss() : MTEStellarSensor.NONE;
+            case DENSITY -> 100 * density;
+            case COOLANT_TARGET -> MTEStellarReactor.perSecond(coolantTarget);
+            case COOLANT_ERROR -> 100 * error(coolant, coolantTarget);
+            case DTR -> MTEStellarReactor.perSecond(dtr);
+            case DTR_TARGET -> MTEStellarReactor.perSecond(dtrTarget);
+            case DTR_ERROR -> 100 * error(dtr, dtrTarget);
+            case WINDOW -> 100 * window();
+            case WHITE -> 100 * mix[WHITE];
+            case BLACK -> 100 * mix[BLACK];
+            case UNIVERSIUM -> 100 * mix[UNIVERSIUM];
+            case CYCLE -> 100 * Math.min(1, cycle);
+            default -> MTEStellarSensor.NONE;
         };
     }
 
-    /** 50 on the target, and 100 at twice the target. */
-    private static float level(double flow, double target) {
-        return target > 0 ? (float) Math.min(100, 50 * flow / target) : 0;
+    /** From -1 without any flow, to 0 on the target. */
+    private static double error(double flow, double target) {
+        return target > 0 ? flow / target - 1 : 0;
     }
 
     NBTTagCompound save() {

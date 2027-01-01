@@ -2,6 +2,21 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 18 : toutes les grandeurs lisibles par les hatches
+
+**Demandé par R** : les hatches doivent permettre de lire toutes les grandeurs de la machine.
+
+**Fait**
+- La Stellar Sensor Hatch lit 53 grandeurs au lieu de 15, dans leurs vraies unités et non plus en pourcentage : alertes, étoile, débits et stocks, mélange, production et vitesse de chaque module de craft.
+- Son écran les range en cinq onglets, avec leur valeur en direct. On en choisit une pour le signal de redstone.
+- Le signal part au-dessus d'une limite, ou monte de 0 à 15 entre deux limites, dans l'unité de la grandeur. Sans valeur à lire, il est nul.
+- Une seule hatch donne les 53 valeurs d'un coup aux scanners portables et aux ordinateurs. Waila montre la grandeur choisie et le signal.
+- Ses réglages se copient au data stick.
+- Le signal reste stable pendant le rechargement du monde, et s'éteint si le réacteur ne répond plus.
+
+**À valider**
+- Les sensors déjà posés sont à régler de nouveau : leurs seuils étaient en pourcentage.
+
 ## 2027-01-01, version 17 : supports intégrés aux docks, arcs d'énergie, grille plus calme
 
 **Demandé par R** : intégrer les supports des modules de craft au design de départ, montrer l'énergie qui va de l'étoile au module, et une grille d'espace-temps moins envahissante.

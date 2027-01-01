@@ -151,6 +151,7 @@ public class MTEHeatSensor extends MTEHatch {
 
     public void setThreshold(double threshold) {
         this.threshold = threshold;
+        markDirty();
     }
 
     public boolean isInverted() {
@@ -159,6 +160,7 @@ public class MTEHeatSensor extends MTEHatch {
 
     public void setInverted(boolean inverted) {
         this.inverted = inverted;
+        markDirty();
     }
 
     @Override
