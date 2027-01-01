@@ -69,13 +69,14 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final Uniform FIELD_SHAPE = FIELD.uniform("u_Shape");
 
     private static final ShaderRecipe TOOL = ShaderRecipe.of(Reference.MODID, "stellarCraft")
-        .required("u_Camera", "u_Time", "u_Process", "u_Work")
+        .required("u_Camera", "u_Time", "u_Process", "u_Work", "u_Light")
         .modelUniform("u_ModelMatrix")
         .attribute("a_Position", VertexAttribute.POSITION);
     private static final Uniform TOOL_CAMERA = TOOL.uniform("u_Camera");
     private static final Uniform TOOL_TIME = TOOL.uniform("u_Time");
     private static final Uniform TOOL_PROCESS = TOOL.uniform("u_Process");
     private static final Uniform TOOL_WORK = TOOL.uniform("u_Work");
+    private static final Uniform TOOL_LIGHT = TOOL.uniform("u_Light");
 
     // Modes of the field shader
     private static final int RING = 0, SHEET = 1, LATTICE = 2, TETHER = 3, CORONA = 4;
@@ -480,24 +481,23 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     /**
      * The tool of a craft module.
      *
-     * @param yaw  from south to the back of the module, in radians
-     * @param time how far the tool has turned, in seconds of work
-     * @param work from 0 when it waits to 1 when it works
+     * @param yaw   from south to the back of the module, in radians
+     * @param time  how far the tool has turned, in seconds of work
+     * @param work  from 0 when it waits to 1 when it works
+     * @param light of the world around it, from 0 to 1
      */
-    static void drawTool(float x, float y, float z, float yaw, int process, float time, float work) {
+    static void drawTool(float x, float y, float z, float yaw, int process, float time, float work, float light) {
         if (!ready) return;
         final boolean blendWas = GL11.glIsEnabled(GL11.GL_BLEND);
         final boolean depthWas = GL11.glIsEnabled(GL11.GL_DEPTH_TEST);
         final boolean cullWas = GL11.glIsEnabled(GL11.GL_CULL_FACE);
         final boolean alphaWas = GL11.glIsEnabled(GL11.GL_ALPHA_TEST);
         final boolean depthMaskWas = GL11.glGetBoolean(GL11.GL_DEPTH_WRITEMASK);
-        final long blendFuncWas = RenderState.savedBlendFunc();
         GL11.glDisable(GL11.GL_ALPHA_TEST);
         GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glDepthMask(false);
+        GL11.glDepthMask(true);
         GL11.glEnable(GL11.GL_CULL_FACE);
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
+        GL11.glDisable(GL11.GL_BLEND);
 
         Matrix4f model = HOLOGRAM.model.translation(x, y, z)
             .rotateY(yaw);
@@ -514,6 +514,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         GL20.glUniform1f(toolShader.loc(TOOL_TIME), time);
         GL20.glUniform1f(toolShader.loc(TOOL_PROCESS), process);
         GL20.glUniform1f(toolShader.loc(TOOL_WORK), work);
+        GL20.glUniform1f(toolShader.loc(TOOL_LIGHT), light);
         toolBox.render();
         ShaderProgram.clear();
 
@@ -522,7 +523,6 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         RenderState.restore(GL11.GL_CULL_FACE, cullWas);
         RenderState.restore(GL11.GL_ALPHA_TEST, alphaWas);
         GL11.glDepthMask(depthMaskWas);
-        RenderState.restoreBlendFunc(blendFuncWas);
     }
 
     private void renderStar(float cx, float cy, float cz, float starRadius, Vector3f hot, float time, float agitation) {

@@ -1,20 +1,13 @@
 package tectech.thing.metaTileEntity.multi.stellar;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
-import static gregtech.api.casing.Casings.BlackDwarfLightPanel;
-import static gregtech.api.casing.Casings.BlackDwarfVentCasing;
-import static gregtech.api.casing.Casings.CondensateGuidanceCoil;
-import static gregtech.api.casing.Casings.ElectromagneticallyIsolatedCasing;
-import static gregtech.api.casing.Casings.NanochipComplexGlass;
-import static gregtech.api.casing.Casings.StellarFrameCasing;
-import static gregtech.api.casing.Casings.StellarHullPlating;
-import static gregtech.api.casing.Casings.StellarKeelPlating;
-import static gregtech.api.casing.Casings.StellarLightPanel;
+import static com.gtnewhorizon.structurelib.structure.StructureUtility.defer;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
+import static gregtech.api.util.GTStructureUtility.ofFrame;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -42,7 +35,9 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
+import gregtech.api.enums.Materials;
 import gregtech.api.enums.Mods;
+import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.IIconContainer;
@@ -62,6 +57,7 @@ import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
@@ -81,24 +77,30 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
     /** One controller each. */
     public enum Process {
 
-        BENDING("bender", RecipeMaps.benderRecipes, 0.45),
-        WIREMILL("wiremill", RecipeMaps.wiremillRecipes, 0.4),
-        CUTTING("cutter", RecipeMaps.cutterRecipes, 0.25),
-        LATHE("lathe", RecipeMaps.latheRecipes, 0.3),
-        EXTRUDING("extruder", RecipeMaps.extruderRecipes, 0.5),
-        FORGING("hammer", RecipeMaps.hammerRecipes, 0.55);
+        BENDING("bender", RecipeMaps.benderRecipes, 0.45, Casings.MaterialPressCasing, StellarModuleShapes.BENDING),
+        WIREMILL("wiremill", RecipeMaps.wiremillRecipes, 0.4, Casings.WireFactoryCasing, StellarModuleShapes.WIREMILL),
+        CUTTING("cutter", RecipeMaps.cutterRecipes, 0.25, Casings.CuttingFactoryFrame, StellarModuleShapes.CUTTING),
+        LATHE("lathe", RecipeMaps.latheRecipes, 0.3, Casings.SolidSteelMachineCasing, StellarModuleShapes.LATHE),
+        EXTRUDING("extruder", RecipeMaps.extruderRecipes, 0.5, Casings.PressureContainmentCasing,
+            StellarModuleShapes.EXTRUDING),
+        FORGING("hammer", RecipeMaps.hammerRecipes, 0.55, Casings.ForgeCasing, StellarModuleShapes.FORGING);
 
         public static final Process[] VALUES = values();
 
         final RecipeMap<?> recipes;
         /** The Black Dwarf share that suits it: shaping needs more pressure than cutting. */
         final double idealBlackShare;
+        /** Of the multiblock that does the same job earlier. */
+        final Casings casing;
+        final String[][] shape;
         /** Those of the single block machine. */
         private final IIconContainer overlay, activeOverlay;
 
-        Process(String machine, RecipeMap<?> recipes, double idealBlackShare) {
+        Process(String machine, RecipeMap<?> recipes, double idealBlackShare, Casings casing, String[][] shape) {
             this.recipes = recipes;
             this.idealBlackShare = idealBlackShare;
+            this.casing = casing;
+            this.shape = shape;
             overlay = Textures.BlockIcons.custom(Mods.ModIDs.GREG_TECH, "basicmachines/" + machine + "/OVERLAY_FRONT");
             activeOverlay = Textures.BlockIcons
                 .custom(Mods.ModIDs.GREG_TECH, "basicmachines/" + machine + "/OVERLAY_FRONT_ACTIVE");
@@ -109,23 +111,6 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
         }
     }
 
-    private static final String PIECE_PLINTH = "plinth";
-    /** As {@code [c][b][a]}. The tool floats above it. */
-    // spotless:off
-    private static final String[][] PLINTH = {
-        { "   HI~IH   ", "   IIIII   ", "  KKOKOKK  " },
-        { "           ", "  IIIIIII  ", " KKKKKKKKK " },
-        { "           ", " ILLTTTLLI ", "KKKKKKKKKKK" },
-        { "           ", " ILTPPPTLI ", "KKKKKKKKKKK" },
-        { "           ", " ITPPBPPTI ", "OKKKKKKKKKO" },
-        { "           ", " ITPBBBPTI ", "KKKKKKKKKKK" },
-        { "           ", " ITPPBPPTI ", "OKKKKKKKKKO" },
-        { "           ", " ILTPPPTLI ", "KKKKKKKKKKK" },
-        { "           ", " ILLTTTLLI ", "KKKKKKKKKKK" },
-        { "           ", "  IIIIIII  ", " KKKKKKKKK " },
-        { "           ", "           ", "  KKOKOKK  " } };
-    // spotless:on
-    private static final int CONTROLLER_A = 5, CONTROLLER_B = 0, CONTROLLER_C = 0;
     static final int MAX_PARALLEL = 1024;
     static final double SPEED = 10;
     /** The reactor calls once per second. */
@@ -134,15 +119,13 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
     private static final CheckRecipeResult UNSTABLE = SimpleCheckRecipeResult.ofFailure("star_unstable");
 
     private static final Map<Character, Casings> CASINGS = ImmutableMap.<Character, Casings>builder()
-        .put('T', StellarFrameCasing)
-        .put('H', StellarHullPlating)
-        .put('K', StellarKeelPlating)
-        .put('L', StellarLightPanel)
-        .put('O', BlackDwarfLightPanel)
-        .put('P', BlackDwarfVentCasing)
-        .put('B', ElectromagneticallyIsolatedCasing)
-        .put('C', CondensateGuidanceCoil)
-        .put('G', NanochipComplexGlass)
+        .put('K', Casings.StellarKeelPlating)
+        .put('O', Casings.BlackDwarfLightPanel)
+        .put('C', Casings.CondensateGuidanceCoil)
+        .put('G', Casings.NanochipComplexGlass)
+        .put('g', Casings.TitaniumGearBoxCasing)
+        .put('b', Casings.FormingCore)
+        .put('r', Casings.GrateMachineCasing)
         .build();
     private static final IStructureDefinition<MTEStellarMetalworks> STRUCTURE_DEFINITION = createDefinition();
 
@@ -151,7 +134,7 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
     private int dock;
     private long linkTime;
 
-    /** What the tool above the plinth shows: nothing, or still, or at work. Last sent by the server. */
+    /** What the tool in its cage shows: nothing, or still, or at work. Last sent by the server. */
     private static final byte ABSENT = 0, STILL = 1, WORKING = 2;
     private byte tool = ABSENT;
     /** On the client: how far the tool has turned in seconds of work, how awake it is, and when it was last drawn. */
@@ -176,15 +159,17 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     private static IStructureDefinition<MTEStellarMetalworks> createDefinition() {
         StructureDefinition.Builder<MTEStellarMetalworks> builder = StructureDefinition.builder();
-        builder.addShape(PIECE_PLINTH, PLINTH);
+        for (Process process : Process.VALUES) builder.addShape(process.name(), process.shape);
         CASINGS.forEach((element, casing) -> builder.addElement(element, casing.asElement()));
-        return builder
+        return builder.addElement('F', ofFrame(Materials.WhiteDwarfMatter))
             .addElement(
-                'I',
-                buildHatchAdder(MTEStellarMetalworks.class).atLeast(InputBus, OutputBus, InputHatch, OutputHatch)
-                    .casingIndex(StellarFrameCasing.getTextureId())
-                    .hint(1)
-                    .buildAndChain(StellarFrameCasing.asElement()))
+                'X',
+                defer(
+                    module -> buildHatchAdder(MTEStellarMetalworks.class)
+                        .atLeast(InputBus, OutputBus, InputHatch, OutputHatch)
+                        .casingIndex(module.process.casing.getTextureId())
+                        .hint(1)
+                        .buildAndChain(module.process.casing.asElement())))
             .build();
     }
 
@@ -195,18 +180,24 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(PIECE_PLINTH, stackSize, hintsOnly, CONTROLLER_A, CONTROLLER_B, CONTROLLER_C);
+        buildPiece(
+            process.name(),
+            stackSize,
+            hintsOnly,
+            StellarModuleShapes.A,
+            StellarModuleShapes.controllerB(process.shape),
+            StellarModuleShapes.C);
     }
 
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
         return survivalBuildPiece(
-            PIECE_PLINTH,
+            process.name(),
             stackSize,
-            CONTROLLER_A,
-            CONTROLLER_B,
-            CONTROLLER_C,
+            StellarModuleShapes.A,
+            StellarModuleShapes.controllerB(process.shape),
+            StellarModuleShapes.C,
             elementBudget,
             env,
             false,
@@ -215,7 +206,12 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     @Override
     public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack stack, List<StructureError> errors) {
-        if (!checkPiece(PIECE_PLINTH, CONTROLLER_A, CONTROLLER_B, CONTROLLER_C, errors)) return;
+        if (!checkPiece(
+            process.name(),
+            StellarModuleShapes.A,
+            StellarModuleShapes.controllerB(process.shape),
+            StellarModuleShapes.C,
+            errors)) return;
         checkHasInputBus(errors);
         checkHasOutputBus(errors);
     }
@@ -324,12 +320,6 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
         tool = buffer.readByte();
     }
 
-    /** It glows over what is behind it. */
-    @Override
-    public boolean shouldRenderInPass(int pass) {
-        return pass == 1;
-    }
-
     @Override
     public AxisAlignedBB getRenderBoundingBox(int x, int y, int z) {
         return IMTERenderer.super.getRenderBoundingBox(x, y, z).expand(11, 11, 11);
@@ -351,15 +341,20 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
         work += ((tool == WORKING ? 1 : 0) - work) * Math.min(1, 2 * passed);
         // It barely moves while it waits
         turned += passed * (0.08F + 0.92F * work);
-        Vec3Impl middle = getExtendedFacing().getWorldOffset(new Vec3Impl(0, 0, PLINTH.length / 2));
+        Vec3Impl middle = getExtendedFacing().getWorldOffset(new Vec3Impl(0, 0, StellarModuleShapes.DEPTH / 2));
         RenderStellarReactor.drawTool(
             (float) x + 0.5F + middle.get0(),
-            (float) y,
+            (float) y - 1,
             (float) z + 0.5F + middle.get2(),
             (float) Math.atan2(middle.get0(), middle.get2()),
             process.ordinal(),
             turned,
-            work);
+            work,
+            getBaseMetaTileEntity().getWorld()
+                .getLightBrightness(
+                    getBaseMetaTileEntity().getXCoord() + middle.get0(),
+                    getBaseMetaTileEntity().getYCoord() + 2,
+                    getBaseMetaTileEntity().getZCoord() + middle.get2()));
     }
 
     // endregion
@@ -479,7 +474,7 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     @Override
     public ITexture getCasingTexture() {
-        return StellarFrameCasing.getCasingTexture();
+        return process.casing.getCasingTexture();
     }
 
     @Override
@@ -506,17 +501,26 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
                 new ResourceLocation(Mods.ModIDs.GREG_TECH, "stellar-metalworks"),
                 ImmutableMap.of("ideal", Math.round(100 * process.idealBlackShare)))
             .addStaticParallelInfo(MAX_PARALLEL)
-            .beginStructureBlock(11, 3, 11, false)
+            .beginStructureBlock(
+                process.shape[0][0].length(),
+                process.shape[0].length,
+                StellarModuleShapes.DEPTH,
+                false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_metalworks.controller"));
+        // At least two of them are buses
+        int casings = StellarReactorShapes.count(process.shape, 'X');
+        tt.addCasing("0-" + (casings - 2), process.casing.getLocalizedName(), false);
         CASINGS.forEach((element, casing) -> {
-            int count = StellarReactorShapes.count(PLINTH, element);
-            if (count == 0) return;
-            int hatches = casing == StellarFrameCasing ? StellarReactorShapes.count(PLINTH, 'I') : 0;
-            // At least two of them are buses
-            String range = hatches == 0 ? "" + count : count + "-" + (count + hatches - 2);
-            tt.addCasing(range, casing.getLocalizedName(), false);
+            int count = StellarReactorShapes.count(process.shape, element);
+            if (count > 0) tt.addCasing("" + count, casing.getLocalizedName(), false);
         });
-        String hatches = StatCollector.translateToLocal("tt.tooltip.stellar_metalworks.hatches");
+        tt.addCasing(
+            "" + StellarReactorShapes.count(process.shape, 'F'),
+            GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.WhiteDwarfMatter, 1)
+                .getDisplayName(),
+            false);
+        String hatches = StatCollector
+            .translateToLocalFormatted("tt.tooltip.stellar_metalworks.hatches", process.casing.getLocalizedName());
         tt.addInputBus("1+", hatches, 1)
             .addOutputBus("1+", hatches, 1)
             .addInputHatch("0+", hatches, 1)

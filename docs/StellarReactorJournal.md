@@ -2,6 +2,20 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 15 : modules de craft dans le style GTNH
+
+**Demandé par R** : de vrais multiblocs, comme la scie du pack (Industrial Cutting Factory), avec le shader dedans. Le socle commun et les outils flottants de la version 14 sont retirés.
+
+**Fait**
+- Six structures, 11 de large et 7 de profondeur, chacune avec le casing de la machine du pack qui fait le même métier, une cage en verre et des frame boxes en White Dwarf Matter.
+- L'outil tourne dans la cage : métal en pixels de 1/16 de bloc, pièce orange seulement quand le module travaille, presque immobile sinon.
+- Les hatches vont dans n'importe quel casing du module.
+- Essayé en jeu : les six modules formés, une vraie recette finie dans chacun. Pas essayé : construction en survie, multijoueur.
+
+**À valider**
+- Les six formes, et les frame boxes en White Dwarf Matter.
+- Les modules déjà posés sont à reconstruire, deux blocs plus loin de l'étoile et un bloc plus bas pour le contrôleur.
+
 ## 2027-01-01, version 14 : orbites inclinées, postes de dock, outils de lumière
 
 **Décidé par R** : quatre berceaux au choix, ancre de Strange Matter « Trois quarks ». La boîte noire, l'alarme de condensation et l'usure de l'étoile par les crafts sont abandonnées.
