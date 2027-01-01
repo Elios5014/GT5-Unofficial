@@ -433,7 +433,14 @@ public class BECRecipes implements Runnable {
             TierEU.RECIPE_UIV);
     }
 
-    /// Tier I sits between the BEC and the Eye of Harmony, so it only needs the condensates of the BEC's own casings.
+    /// The condensates of the BEC's own casings, in ingots.
+    private static FluidStack[] casingFluids(int chromaticGlass, int others) {
+        return new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(chromaticGlass * INGOTS),
+            CondensateType.Infinity.getEntangled(others * INGOTS),
+            CondensateType.CelestialTungsten.getEntangled(others * INGOTS) };
+    }
+
+    /// The reactor comes between the BEC and the Eye of Harmony, and its anchors during the Eye of Harmony.
     private void addStellarReactorRecipes() {
         // Stellar Frame Casing
         addBec(
@@ -444,9 +451,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.screw, Materials.SixPhasedCopper, 32),
                 MaterialsElements.STANDALONE.HYPOGEN.getScrew(32) },
             nanites(1, 1, 3, 1, 1),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(32 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            casingFluids(256, 32),
             600 * SECONDS,
             TierEU.RECIPE_UIV);
 
@@ -457,9 +462,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Churitsu, 16),
                 ItemList.MetaMaterial_Shielding1.get(8), MaterialsElements.STANDALONE.HYPOGEN.getPlate(32) },
             nanites(2, 1, 3, 1),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(32 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            casingFluids(256, 32),
             600 * SECONDS,
             TierEU.RECIPE_UIV);
 
@@ -470,9 +473,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Shijima, 16),
                 ItemList.MetaMaterial_EnergyConduit1.get(8), MaterialsElements.STANDALONE.HYPOGEN.getPlate(32) },
             nanites(2, 1, 3, 1),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(32 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            casingFluids(256, 32),
             600 * SECONDS,
             TierEU.RECIPE_UIV);
 
@@ -484,9 +485,7 @@ public class BECRecipes implements Runnable {
                 ItemList.Emitter_UIV.get(1),
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.SixPhasedCopper, 32) },
             nanites(2, 1, 3, 4, 1),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(32 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            casingFluids(256, 32),
             600 * SECONDS,
             TierEU.RECIPE_UIV);
 
@@ -497,9 +496,7 @@ public class BECRecipes implements Runnable {
                 ItemList.Electric_Pump_UIV.get(1),
                 GTOreDictUnificator.get(OrePrefixes.rotor, Materials.SixPhasedCopper, 4) },
             nanites(2, 3, 4, 1),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(32 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(32 * INGOTS) },
+            casingFluids(256, 32),
             600 * SECONDS,
             TierEU.RECIPE_UIV);
 
@@ -512,9 +509,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.WhiteDwarfMatter, 32),
                 ItemList.Emitter_UMV.get(1) },
             nanites(2, 4, 4),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(64 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            casingFluids(256, 64),
             600 * SECONDS,
             TierEU.RECIPE_UMV);
 
@@ -525,9 +520,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.WhiteDwarfMatter, 16),
                 ItemList.MetaMaterial_ElectrograviticValve2.get(4) },
             nanites(2, 4, 3),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(64 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            casingFluids(256, 64),
             600 * SECONDS,
             TierEU.RECIPE_UMV);
 
@@ -538,9 +531,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 32),
                 ItemList.Emitter_UMV.get(1) },
             nanites(2, 4, 4),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(64 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            casingFluids(256, 64),
             600 * SECONDS,
             TierEU.RECIPE_UMV);
 
@@ -551,9 +542,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 16),
                 ItemList.MetaMaterial_ElectrograviticValve2.get(4) },
             nanites(2, 4, 3),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(64 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            casingFluids(256, 64),
             600 * SECONDS,
             TierEU.RECIPE_UMV);
 
@@ -564,9 +553,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 32),
                 ItemList.MetaMaterial_Shielding1.get(16) },
             nanites(2, 4, 1),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(64 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            casingFluids(256, 64),
             600 * SECONDS,
             TierEU.RECIPE_UXV);
 
@@ -576,9 +563,7 @@ public class BECRecipes implements Runnable {
             new ItemStack[] { ItemList.StellarLightPanel.get(64),
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 32), ItemList.Emitter_UMV.get(1) },
             nanites(2, 4, 4),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(64 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            casingFluids(256, 64),
             600 * SECONDS,
             TierEU.RECIPE_UXV);
 
@@ -589,9 +574,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 16),
                 ItemList.MetaMaterial_ElectrograviticValve2.get(4) },
             nanites(2, 4, 3),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(64 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            casingFluids(256, 64),
             600 * SECONDS,
             TierEU.RECIPE_UXV);
 
@@ -722,9 +705,7 @@ public class BECRecipes implements Runnable {
             new ItemStack[] { ItemList.Hatch_HeatSensor.get(1), ItemList.StellarFrameCasing.get(1),
                 ItemList.Sensor_UMV.get(1), ItemList.MetaMaterial_SensorArray1.get(4) },
             nanites(2, 2, 3, 3),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(16 * INGOTS),
-                CondensateType.Infinity.getEntangled(4 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(4 * INGOTS) },
+            casingFluids(16, 4),
             60 * SECONDS,
             TierEU.RECIPE_UMV);
 
@@ -734,9 +715,7 @@ public class BECRecipes implements Runnable {
             new ItemStack[] { CustomItemList.StellarSensor.get(1), ItemList.Emitter_UMV.get(1),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 1) },
             nanites(3, 3, 3),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(16 * INGOTS),
-                CondensateType.Infinity.getEntangled(4 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(4 * INGOTS) },
+            casingFluids(16, 4),
             60 * SECONDS,
             TierEU.RECIPE_UMV);
 
@@ -749,9 +728,7 @@ public class BECRecipes implements Runnable {
                 ItemList.MetaMaterial_FieldManipulator1.get(16), ItemList.MetaMaterial_ResonanceChamber1.get(16),
                 ItemList.MetaMaterial_SensorArray1.get(16) },
             nanites(2, 2, 1, 2, 4, 3, 3, 3, 3),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(1024 * INGOTS),
-                CondensateType.Infinity.getEntangled(256 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(256 * INGOTS) },
+            casingFluids(1024, 256),
             3600 * SECONDS,
             TierEU.RECIPE_UMV);
     }
@@ -1007,9 +984,7 @@ public class BECRecipes implements Runnable {
                 GTOreDictUnificator.get(OrePrefixes.plate, Materials.BlackDwarfMatter, 16),
                 ItemList.MetaMaterial_Shielding1.get(8) },
             nanites(1, 4, 4, 1),
-            new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
-                CondensateType.Infinity.getEntangled(64 * INGOTS),
-                CondensateType.CelestialTungsten.getEntangled(64 * INGOTS) },
+            casingFluids(256, 64),
             600 * SECONDS,
             TierEU.RECIPE_UMV);
     }

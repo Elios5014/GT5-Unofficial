@@ -7,6 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.DURATION;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.NOT_LANDING;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import org.junit.jupiter.api.Test;
 
 class StellarShapesTest {
@@ -98,17 +104,52 @@ class StellarShapesTest {
         assertArrayEquals(new String[] { "- -", " - " }, flight[0]);
     }
 
-    @Test
-    void moduleNeverSharesACellWithItsDock() {
-        String[][] dock = StellarReactorShapes.DOCK, module = StellarReactorShapes.PLAIN_MODULE;
-        for (int c = 0; c < module.length; c++) {
-            for (int b = 0; b < module[c].length; b++) {
-                for (int a = 0; a < module[c][b].length(); a++) {
-                    if (module[c][b].charAt(a) == ' ') continue;
-                    // Both are placed by their middle: (5, 5, 12) and (11, 8, 18)
-                    assertEquals(' ', dock[c + 6][b + 3].charAt(a + 6), "at " + a + ", " + b + ", " + c);
+    /** The cells of a piece, from the star. */
+    private static Set<List<Integer>> cells(int[] offset, int dock, String[][] shape) {
+        for (int i = 0; i < dock; i++) shape = StellarShapes.rotate(shape);
+        Set<List<Integer>> cells = new HashSet<>();
+        for (int c = 0; c < shape.length; c++) {
+            for (int b = 0; b < shape[c].length; b++) {
+                for (int a = 0; a < shape[c][b].length(); a++) {
+                    if (shape[c][b].charAt(a) != ' ') cells.add(
+                        List.of(
+                            a - offset[0] - MTEStellarReactor.STAR_A,
+                            b - offset[1],
+                            c - offset[2] - MTEStellarReactor.STAR_C));
                 }
             }
+        }
+        return cells;
+    }
+
+    private static Set<List<Integer>> module(int dock, String[][] shape) {
+        return cells(StellarShapes.moduleOffsets(shape, dock), dock, shape);
+    }
+
+    @Test
+    void modulesNeverShareACellWithTheDocks() {
+        Set<List<Integer>> taken = new HashSet<>();
+        for (int i = 0; i < 4; i++) {
+            for (List<Integer> cell : cells(StellarShapes.dockOffsets(i), i, StellarReactorShapes.DOCK)) {
+                assertTrue(taken.add(cell), "two docks share " + cell);
+            }
+        }
+        for (int i = 0; i < 4; i++) {
+            Set<List<Integer>> plain = module(i, StellarReactorShapes.PLAIN_MODULE);
+            Set<List<Integer>> anchor = module(i, StellarReactorShapes.ANCHORS[i]);
+            assertTrue(Collections.disjoint(taken, plain), "plain module on dock " + i);
+            assertTrue(Collections.disjoint(taken, anchor), "anchor on dock " + i);
+        }
+    }
+
+    @Test
+    void theFourDocksAreTheSameAroundTheStar() {
+        Set<List<Integer>> turned = cells(StellarShapes.dockOffsets(0), 0, StellarReactorShapes.DOCK);
+        for (int i = 1; i < 4; i++) {
+            turned = turned.stream()
+                .map(cell -> List.of(-cell.get(2), cell.get(1), cell.get(0)))
+                .collect(Collectors.toSet());
+            assertEquals(turned, cells(StellarShapes.dockOffsets(i), i, StellarReactorShapes.DOCK));
         }
     }
 }

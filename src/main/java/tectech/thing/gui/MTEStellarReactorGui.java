@@ -188,6 +188,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         EnumSyncValue<DwarfStar.State, ?> state = new EnumSyncValue<>(DwarfStar.State.class, () -> star.state);
         IntSyncValue cooldown = new IntSyncValue(() -> star.cooldown);
         BooleanSyncValue ready = new BooleanSyncValue(multiblock::canIgnite);
+        BooleanSyncValue fusing = new BooleanSyncValue(multiblock::isFusing);
         BooleanSyncValue full = new BooleanSyncValue(() -> multiblock.nextTier() == StellarTier.STAR);
         BooleanSyncValue canCondense = new BooleanSyncValue(multiblock::canCondense);
         LongSyncValue coolant = new LongSyncValue(() -> perSecond(star.coolant));
@@ -202,6 +203,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("state", state);
         syncManager.syncValue("cooldown", cooldown);
         syncManager.syncValue("ready", ready);
+        syncManager.syncValue("fusing", fusing);
         BooleanSyncValue paused = new BooleanSyncValue(multiblock::isPaused);
         syncManager.syncValue("paused", paused);
         syncManager.syncValue("full", full);
@@ -259,6 +261,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                                     state.getValue(),
                                     cooldown.getIntValue(),
                                     ready.getBoolValue(),
+                                    fusing.getBoolValue(),
                                     full.getBoolValue()))
                             .asWidget()
                             .size(LINE_WIDTH, 28))
@@ -301,12 +304,12 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                     .child(createFlowLine("dtr_target", lit, 28, dtr, dtrTarget, window)));
     }
 
-    private static String stateText(DwarfStar.State state, int cooldown, boolean ready, boolean full) {
+    private static String stateText(DwarfStar.State state, int cooldown, boolean ready, boolean fusing, boolean full) {
         if (state != DwarfStar.State.OUT) return text(
             "state." + state.name()
                 .toLowerCase(Locale.ROOT));
         return cooldown > 0 ? text("state.cooldown", cooldown)
-            : text(ready ? "state.ready" : full ? "state.out_full" : "state.out");
+            : text(ready ? "state.ready" : fusing ? "state.fusing" : full ? "state.out_full" : "state.out");
     }
 
     private static long percent(DoubleSyncValue share) {

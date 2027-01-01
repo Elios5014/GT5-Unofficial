@@ -5,7 +5,39 @@ import java.util.Arrays;
 /** What the reactor and its modules do to the shapes of {@link StellarReactorShapes}. */
 class StellarShapes {
 
+    /** The direction of each dock from the star, one per quarter turn. */
+    static final int[] DOCK_A = { 0, 1, 0, -1 }, DOCK_C = { -1, 0, 1, 0 };
+    static final int DOCK_DISTANCE = 54;
+
     private StellarShapes() {}
+
+    /** Where the controller is in a dock, as StructureLib wants it: (a, b, c) from the corner of the shape. */
+    static int[] dockOffsets(int dock) {
+        return offsets(StellarReactorShapes.DOCK, 8, 18, dock);
+    }
+
+    /** The same for the module in that dock. */
+    static int[] moduleOffsets(String[][] shape, int dock) {
+        return offsets(shape, shape[0].length / 2, shape.length / 2, dock);
+    }
+
+    /** @param shape as it is on the first dock, with its middle at b and c */
+    private static int[] offsets(String[][] shape, int middleB, int middleC, int dock) {
+        int depth = shape.length, width = shape[0][0].length();
+        int middleA = width / 2;
+        // Same quarter turns as rotate
+        for (int i = 0; i < dock; i++) {
+            int previousA = middleA;
+            middleA = depth - 1 - middleC;
+            middleC = previousA;
+            int previousDepth = depth;
+            depth = width;
+            width = previousDepth;
+        }
+        return new int[] { middleA - MTEStellarReactor.STAR_A - DOCK_A[dock] * DOCK_DISTANCE,
+            middleB - MTEStellarReactor.STAR_B - MTEStellarReactor.STAR_ABOVE_DOCKS,
+            middleC - MTEStellarReactor.STAR_C - DOCK_C[dock] * DOCK_DISTANCE };
+    }
 
     /** Turns a shape by a quarter around the vertical axis, so that {@code (a, c)} becomes {@code (-c, a)}. */
     static String[][] rotate(String[][] shape) {

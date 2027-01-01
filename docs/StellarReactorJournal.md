@@ -2,18 +2,21 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
-## 2027-01-01, version 24 : le palier 1 produit de l'énergie
+## 2027-01-02, version 26 : premier tour de review façon GTNH
 
-**Décidé par R** : environ 1e13 EU/t, à condition de consommer quelque chose ou de fusionner en permanence. Cela remplace la règle « le palier 1 n'exporte rien ».
+Trois agents sans contexte, avec seulement un guide de review tiré des règles et des PR de GTNH. Verdict des trois : changements demandés.
 
-**Fait**
-- L'export se fait seulement pendant les ticks où une recette de fusion tourne, vers le réseau sans fil.
-- 1e13 EU/t pour un cœur plein sur les recettes les plus dures, 1e12 sur les plus faciles. Entre les deux, l'export suit la température que la recette demande. Il suit aussi les parallèles, et le rendement jusqu'à 100 %.
-- Le cœur consomme donc le combustible de la recette, l'EU des energy hatches et le SpaceTime qui le refroidit.
+**Corrigé**
+- Un contrôleur déplacé avec ses données pouvait recréer ses modules : il ne remet plus que ceux dont les emplacements sont vraiment vides.
+- Les modules se posent après 5 minutes sans travail au lieu de 30 secondes, car chaque vol déplace jusqu'à 5 000 blocs.
+- Le panneau de l'étoile disait qu'il manquait des noyaux alors qu'une recette tournait. Les modules de craft disaient « attend une étoile » pendant la condensation ou la pause. Chaque cas a son texte.
+- Le tooltip du réacteur passe de 44 à 31 lignes. Le débit de SpaceTime annoncé était faux : 200 L/s suffisent pour un rendement de 100 %, pas 1 000 à 2 000.
+- L'objet Collapse Anchor dit à quoi il sert.
+- Les tests vérifient la place des quatre docks et de tous les modules, avec le calcul du jeu et non une copie.
+- Nombres de casings calculés, recettes de casings raccourcies par une fonction commune.
 
-**À valider**
-- L'écart entre recettes faciles et dures. Sans lui, la fusion la moins chère donnerait 1e13 EU/t presque gratuitement.
-- Repères : la réaction d'antimatière donne environ 3,8e12 EU/t en UIV et 4,1e13 en UMV. À 1e13 EU/t, le palier 1 rembourse un passage de l'Œil d'Harmonie de rang 0 (3,6e16 EU) en 3 minutes.
+**Pas changé, et pourquoi**
+- La recette d'Exquisite Amalgatite qui passe de l'autoclave au mixer est une décision de R. En PR, elle doit être séparée (`Affects Balance`).
 
 ## 2027-01-02, version 25 : corrections de la nuit, après un audit par quatre agents
 
@@ -33,6 +36,19 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 
 **À valider**
 - L'émetteur UMV, et le plafond des noyaux.
+
+## 2027-01-01, version 24 : le palier 1 produit de l'énergie
+
+**Décidé par R** : environ 1e13 EU/t, à condition de consommer quelque chose ou de fusionner en permanence. Cela remplace la règle « le palier 1 n'exporte rien ».
+
+**Fait**
+- L'export se fait seulement pendant les ticks où une recette de fusion tourne, vers le réseau sans fil.
+- 1e13 EU/t pour un cœur plein sur les recettes les plus dures, 1e12 sur les plus faciles. Entre les deux, l'export suit la température que la recette demande. Il suit aussi les parallèles, et le rendement jusqu'à 100 %.
+- Le cœur consomme donc le combustible de la recette, l'EU des energy hatches et le SpaceTime qui le refroidit.
+
+**À valider**
+- L'écart entre recettes faciles et dures. Sans lui, la fusion la moins chère donnerait 1e13 EU/t presque gratuitement.
+- Repères : la réaction d'antimatière donne environ 3,8e12 EU/t en UIV et 4,1e13 en UMV. À 1e13 EU/t, le palier 1 rembourse un passage de l'Œil d'Harmonie de rang 0 (3,6e16 EU) en 3 minutes.
 
 ## 2027-01-01, NewHorizonsCoreMod : la recette de l'Universal Collapser
 

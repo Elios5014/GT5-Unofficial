@@ -247,6 +247,12 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
             && reactor.feedsMetalworks();
     }
 
+    /** Why it has no power, as a part of a lang key. */
+    public String getObstacle() {
+        if (reactor == null || !reactor.isValid()) return "no_star";
+        return reactor.isPaused() ? "paused" : reactor.isCondensing() ? "condensing" : "no_star";
+    }
+
     boolean isCrafting() {
         return mMachine && mMaxProgresstime > 0 && isPowered();
     }

@@ -40,6 +40,9 @@ import static tectech.thing.metaTileEntity.multi.stellar.MTEStellarController.Ha
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.DURATION;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.NOT_LANDING;
 import static tectech.thing.metaTileEntity.multi.stellar.StellarReactorShapes.ANCHORS;
+import static tectech.thing.metaTileEntity.multi.stellar.StellarShapes.DOCK_A;
+import static tectech.thing.metaTileEntity.multi.stellar.StellarShapes.DOCK_C;
+import static tectech.thing.metaTileEntity.multi.stellar.StellarShapes.DOCK_DISTANCE;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -142,7 +145,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final int MAX_PARALLEL = 4096;
     private static final float SPEED = 4F;
     /** Ticks without a recipe before the modules land and the core goes cold. */
+    /** When an idle core is cold. */
     private static final int IDLE_TICKS = 600;
+    /** Much later, because take-off and landing move thousands of blocks. */
+    private static final int LANDING_TICKS = 6_000;
 
     private static final String LANG_PREFIX = "tt.gui.stellar_reactor.";
     /** Longest batch, see {@link ParallelHelper}. */
@@ -157,12 +163,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     // Structure offsets (a, b, c) from the controller
     static final int STAR_A = 39, STAR_B = -44, STAR_C = 39;
+    private static final int DECK_A = 13, DECK_B = 7, DECK_C = 13;
     /** High enough for the tilted orbits of the modules to clear the docks. */
     static final int STAR_ABOVE_DOCKS = 34;
-    private static final int DOCK_DISTANCE = 54, DOCK_B = STAR_B + STAR_ABOVE_DOCKS;
-    // The dock around the star, one per quarter turn
-    private static final int[] DOCK_A = { 0, 1, 0, -1 };
-    private static final int[] DOCK_C = { -1, 0, 1, 0 };
     /** The controller of a craft module, on the bow of each dock: from the star, and below the controller. */
     static final int METALWORKS_DISTANCE = 28, METALWORKS_B = 1, METALWORKS_HINT = 8;
     private static final int CHUNK_CHECK_RADIUS = DOCK_DISTANCE + 18;
@@ -395,27 +398,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         super.setExtendedFacing(newExtendedFacing);
     }
 
-    /** Offsets that put the middle of a dock or module in its place next to the star. */
     private static int[] offsets(String piece, int dock) {
-        boolean isDock = piece.equals(PIECE_DOCK);
-        String[][] shape = isDock ? StellarReactorShapes.DOCK
-            : piece.startsWith(ANCHOR) ? ANCHORS[dock] : StellarReactorShapes.PLAIN_MODULE;
-        int depth = shape.length;
-        int width = shape[0][0].length();
-        int middleA = width / 2;
-        int middleB = isDock ? 8 : shape[0].length / 2;
-        int middleC = isDock ? 18 : depth / 2;
-        // Same quarter turns as StellarShapes.rotate
-        for (int i = 0; i < dock; i++) {
-            int previousA = middleA;
-            middleA = depth - 1 - middleC;
-            middleC = previousA;
-            int previousDepth = depth;
-            depth = width;
-            width = previousDepth;
-        }
-        return new int[] { middleA - STAR_A - DOCK_A[dock] * DOCK_DISTANCE, middleB - DOCK_B,
-            middleC - STAR_C - DOCK_C[dock] * DOCK_DISTANCE };
+        if (piece.equals(PIECE_DOCK)) return StellarShapes.dockOffsets(dock);
+        return StellarShapes
+            .moduleOffsets(piece.startsWith(ANCHOR) ? ANCHORS[dock] : StellarReactorShapes.PLAIN_MODULE, dock);
     }
 
     private boolean checkPieces(String piece, List<StructureError> errors) {
@@ -465,10 +451,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return found;
     }
 
-    /**
-     * Whether modules of this reactor took off from these docks, whatever the controller remembers after a crash.
-     * Restoring those of another reactor would duplicate them.
-     */
+    /** Whether the docks hold the blocks that stand for modules in flight. */
     private boolean haveModulesLeft() {
         boolean[] left = new boolean[1];
         for (int i = 0; i < DOCK_A.length && !left[0]; i++) {
@@ -478,7 +461,14 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 return !left[0];
             });
         }
-        return left[0] && !isNearAnotherStar();
+        return left[0];
+    }
+
+    /**
+     * Whatever the controller remembers after a crash. Restoring the modules of another reactor would duplicate them.
+     */
+    private boolean hasForgottenFlight() {
+        return !flying && haveModulesLeft() && !isNearAnotherStar();
     }
 
     /** Close enough to share a dock with this reactor. */
@@ -517,7 +507,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
-        buildPiece(PIECE_DECK, stackSize, hintsOnly, 13, 7, 13);
+        buildPiece(PIECE_DECK, stackSize, hintsOnly, DECK_A, DECK_B, DECK_C);
         buildPieces(PIECE_DOCK, 0, stackSize, hintsOnly);
         if (!flying) buildPieces(PIECE_MODULE, wantedAnchors(stackSize), stackSize, hintsOnly);
         if (!hintsOnly) return;
@@ -540,7 +530,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
         int budget = elementBudget >= 1000 ? elementBudget : Math.min(1000, elementBudget * 5);
-        int built = survivalBuildPiece(PIECE_DECK, stackSize, 13, 7, 13, budget, env, false, true);
+        int built = survivalBuildPiece(PIECE_DECK, stackSize, DECK_A, DECK_B, DECK_C, budget, env, false, true);
         for (int i = 0; built < 0 && i < DOCK_A.length; i++) {
             built = survivalBuildDockPiece(PIECE_DOCK, i, stackSize, budget, env);
             if (built < 0 && !flying) built = survivalBuildDockPiece(
@@ -578,12 +568,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
         if (!flying) {
             anchors = findAnchors();
-            if (!mMachine && haveModulesLeft()) {
+            if (!mMachine && hasForgottenFlight()) {
                 flying = true;
                 restoreModules();
             }
         }
-        if (checkPiece(PIECE_DECK, 13, 7, 13, errors) && checkPieces(PIECE_DOCK, errors)
+        if (checkPiece(PIECE_DECK, DECK_A, DECK_B, DECK_C, errors) && checkPieces(PIECE_DOCK, errors)
             && (flying || checkPieces(PIECE_MODULE, errors))) {
             checkHasInputHatch(errors);
             checkHasOutputHatch(errors);
@@ -756,6 +746,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             world.setBlockToAir(star.get0(), star.get1(), star.get2());
         }
         withoutMachineUpdates(() -> {
+            // A controller that was moved by something else left its modules behind
+            if (!haveModulesLeft()) return;
             clearDocks();
             buildPieces(PIECE_MODULE, anchors, null, false);
         });
@@ -820,8 +812,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
 
         boolean working = mMaxProgresstime > 0 || star.isLit() || overheating;
-        idleTicks = working ? 0 : Math.min(idleTicks + 1, IDLE_TICKS);
-        if (idleTicks == IDLE_TICKS) {
+        idleTicks = working ? 0 : Math.min(idleTicks + 1, LANDING_TICKS);
+        if (idleTicks >= IDLE_TICKS) {
             paidStartup = 0;
             storedEnergy = 0;
         }
@@ -849,7 +841,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .getTotalWorldTime();
         if (landingTick != NOT_LANDING) {
             if (time >= landingTick + DURATION) restoreModules();
-        } else if ((idleTicks == IDLE_TICKS || animationDisabled) && time >= launchTick + 2 * DURATION) {
+        } else if ((idleTicks == LANDING_TICKS || animationDisabled) && time >= launchTick + 2 * DURATION) {
             startLanding();
         }
     }
@@ -901,10 +893,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         markDirty();
     }
 
+    /** A star cannot be lit during a recipe of the Tier I core. */
+    public boolean isFusing() {
+        return mMaxProgresstime > 0;
+    }
+
     public boolean canIgnite() {
         return mMachine && hasAllAnchors()
             && star.cooldown == 0
-            && mMaxProgresstime == 0
+            && !isFusing()
             && hasStrangeMatter(nextTier())
             && holdsCores();
     }
@@ -1582,7 +1579,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         int a = CONSOLE_A, c = CONSOLE_C, normalA = 0, normalC = 1;
         for (int i = 0; i < DOCK_A.length; i++) {
             Vec3Impl offset = getExtendedFacing()
-                .getWorldOffset(new Vec3Impl(STAR_A + a, DOCK_B + CONSOLE_B, STAR_C + c));
+                .getWorldOffset(new Vec3Impl(STAR_A + a, STAR_B + STAR_ABOVE_DOCKS + CONSOLE_B, STAR_C + c));
             for (int face = -1; face <= 1; face += 2) {
                 RenderStellarDisplays.dock(
                     i,
@@ -1792,7 +1789,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         if (!getBaseMetaTileEntity().isServerSide()) return;
         if (!flying && !mMachine) {
             anchors = findAnchors();
-            flying = haveModulesLeft();
+            flying = hasForgottenFlight();
         }
         restoreModules();
     }
@@ -2113,16 +2110,19 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addSupportAny()
             .beginStructureBlock(145, 26, 145, false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
-        addCasing(tt, "3902-4015", StellarFrameCasing);
-        addCasing(tt, "4870", StellarKeelPlating);
-        addCasing(tt, "2347", StellarHullPlating);
-        addCasing(tt, "2171", StellarLightPanel);
-        addCasing(tt, "865", ElectromagneticallyIsolatedCasing);
-        addCasing(tt, "369", FineStructureConstantManipulator);
-        addCasing(tt, "276", CondensateGuidanceCoil);
-        addCasing(tt, "126", NanochipComplexGlass);
-        addCasing(tt, "92", StellarVentCasing);
-        tt.addCasing("1589", new ItemStack(GregTechAPI.sBlockCasingsSE, 1, 1).getDisplayName(), false);
+        int frames = countBlocks('T'), hatchPlaces = 0;
+        for (char element : "Icdwbus1".toCharArray()) hatchPlaces += countBlocks(element);
+        // Input, output and energy hatches are required
+        addCasing(tt, frames + "-" + (frames + hatchPlaces - 3), StellarFrameCasing);
+        addCasing(tt, "" + countBlocks('K'), StellarKeelPlating);
+        addCasing(tt, "" + countBlocks('H'), StellarHullPlating);
+        addCasing(tt, "" + countBlocks('L'), StellarLightPanel);
+        addCasing(tt, "" + countBlocks('B'), ElectromagneticallyIsolatedCasing);
+        addCasing(tt, "" + countBlocks('S'), FineStructureConstantManipulator);
+        addCasing(tt, "" + countBlocks('C'), CondensateGuidanceCoil);
+        addCasing(tt, "" + countBlocks('G'), NanochipComplexGlass);
+        addCasing(tt, "" + countBlocks('V'), StellarVentCasing);
+        tt.addCasing("" + countBlocks('D'), new ItemStack(GregTechAPI.sBlockCasingsSE, 1, 1).getDisplayName(), false);
         String hatches = StatCollector.translateToLocal("tt.tooltip.stellar_reactor.hatches");
         tt.addInputHatch("1+", hatches, 1)
             .addMiscHatch("0-6", bayName(Bay.COOLANT), bayPlace(Bay.COOLANT), 2)
@@ -2169,6 +2169,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private static String bayPlace(Bay bay) {
         return StatCollector.translateToLocal("tt.tooltip.stellar_reactor.bay." + (bay.isCore() ? "core" : "left"));
+    }
+
+    /** With four plain modules. */
+    private static int countBlocks(char element) {
+        return StellarShapes.count(StellarReactorShapes.CONTROL_DECK, element)
+            + DOCK_A.length * (StellarShapes.count(StellarReactorShapes.DOCK, element)
+                + StellarShapes.count(StellarReactorShapes.PLAIN_MODULE, element));
     }
 
     private static void addCasing(MultiblockTooltipBuilder tt, String count, Casings casing) {

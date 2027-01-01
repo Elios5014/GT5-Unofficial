@@ -8,6 +8,7 @@ import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.value.sync.DoubleSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.value.sync.StringSyncValue;
 import com.cleanroommc.modularui.widgets.ListWidget;
 import com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil;
 
@@ -24,6 +25,8 @@ public class MTEStellarMetalworksGui extends MTEMultiBlockBaseGui<MTEStellarMeta
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
         DoubleSyncValue speed = new DoubleSyncValue(multiblock::getSpeed);
         DoubleSyncValue yield = new DoubleSyncValue(multiblock::getYield);
+        StringSyncValue obstacle = new StringSyncValue(multiblock::getObstacle);
+        syncManager.syncValue("obstacle", obstacle);
         syncManager.syncValue("starSpeed", speed);
         syncManager.syncValue("starYield", yield);
         ListWidget<IWidget, ?> terminal = super.createTerminalTextWidget(syncManager, parent);
@@ -31,7 +34,8 @@ public class MTEStellarMetalworksGui extends MTEMultiBlockBaseGui<MTEStellarMeta
         terminal.child(
             IKey.dynamic(
                 () -> speed.getDoubleValue() > 0 ? EnumChatFormatting.WHITE + percents("speed", speed)
-                    : EnumChatFormatting.YELLOW + StatCollector.translateToLocal("tt.gui.stellar_metalworks.no_star"))
+                    : EnumChatFormatting.YELLOW
+                        + StatCollector.translateToLocal("tt.gui.stellar_metalworks." + obstacle.getStringValue()))
                 .asWidget());
         terminal.child(
             IKey.dynamic(() -> EnumChatFormatting.WHITE + percents("yield", yield))
