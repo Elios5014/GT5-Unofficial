@@ -2,6 +2,16 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-02, version 29 : tours 4 et 5 de review façon GTNH
+
+**Corrigé**
+- Au redémarrage du serveur, si les docks n'étaient pas chargés, une recette figée continuait à rapporter de l'énergie. L'export ne compte plus que les ticks où la recette avance vraiment.
+- Le cœur du palier 1 se met aussi en pause quand ses docks ne sont pas chargés, comme l'étoile.
+- Casser un module de craft en plein travail, puis le contrôleur dans la même seconde, pouvait faire planter le serveur.
+- Le tooltip dit que l'étoile prend jusqu'à 10 L/s de chaque noyau et que le surplus est perdu.
+
+**Vérifié en jeu** : un cœur du palier 1 à un tiers de sa masse, sur une recette moyenne, envoie 1,4e12 EU/t sur le réseau sans fil. Deuxième contrôleur autour de la même étoile : aucun bloc créé.
+
 ## 2027-01-02, version 28 : troisième tour de review façon GTNH, code et équilibrage
 
 Aucune perte, duplication ni plantage trouvé. Le reste était de petites erreurs et des passages difficiles à comprendre.

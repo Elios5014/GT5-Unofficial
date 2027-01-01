@@ -13,7 +13,7 @@ A collapse loses the recipe, but damages no block
 {light_purple:Dwarf Star:} needs a {white:White Dwarf}, a {gold:Black Dwarf} and a {blue:Universium} module instead of three plain ones. Before the star, each one adds {green:100 MK} and {green:400%} to the limits of the core, and {red:50%} to its heating
 Light it from {white:Star Controls} in the GUI. Put molten {blue:Eternity} in the coolant bay instead of {blue:SpaceTime} first
 Exports up to {green:10^15 EU/t}, or fuses without other power
-Burns {white:4.8 L/s} of the three molten cores in all. What arrives of each one sets the mix, and nothing is stored
+Burns {white:4.8 L/s} of the three molten cores in all. What arrives of each one sets the mix. It takes up to {white:10 L/s} of each, and what it does not burn is lost
 {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
 {blue:Eternity} sets its temperature and {light_purple:Dimensionally Transcendent Residue (DTR)} its pressure. Keep both near their ideal
 Far from it the star gets {red:unstable}. At {red:100%} it is lost with its recipes, and cools down for {red:5 minutes}, or {red:15} for a full star

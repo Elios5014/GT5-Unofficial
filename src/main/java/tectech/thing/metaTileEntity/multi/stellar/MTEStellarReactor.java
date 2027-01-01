@@ -666,7 +666,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         MTEStellarMetalworks.Process process = chosenCraft > 0 ? MTEStellarMetalworks.Process.VALUES[chosenCraft - 1]
             : null;
         for (MTEStellarMetalworks module : metalworks) {
-            if (process == null && module.isValid() && module.isCrafting()) process = module.getProcess();
+            if (process == null && module.isCrafting()) process = module.getProcess();
         }
         return process == null ? null : aim(DwarfStar.BLACK, process.key(), process.idealBlackShare);
     }
@@ -728,7 +728,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private int feedsByDirection() {
         int feeds = 0;
         for (MTEStellarMetalworks module : metalworks) {
-            if (!module.isValid() || !module.isCrafting()) continue;
+            if (!module.isCrafting()) continue;
             feeds |= TileEntityStellarReactor.feed(module.getProcess(), module.getSpeed())
                 << 8 * direction(module.getDock());
         }
@@ -811,7 +811,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         savedTime = 0;
         if (tick % 20 == 0) {
             if (paused) massTick += 20;
-            paused = star.isLit() && !areDocksLoaded();
+            paused = (star.isLit() || mMaxProgresstime > 0 || overheating) && !areDocksLoaded();
         }
         if (paused) {
             if (tick % 20 == 0) {
@@ -828,7 +828,6 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             storedEnergy = 0;
         }
         if (mMaxProgresstime > 0 || isAnyMetalworksCrafting()) craftingTicks++;
-        if (!star.isLit()) fusionExport += getExport();
         // The hatches are unknown until the first structure check after a restart
         if (tick % 20 == 0 && mStartUpCheck < 0) {
             findMetalworks();
@@ -1237,7 +1236,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private boolean isAnyMetalworksCrafting() {
         for (MTEStellarMetalworks module : metalworks) {
-            if (module.isValid() && module.isCrafting()) return true;
+            if (module.isCrafting()) return true;
         }
         return false;
     }
@@ -1978,7 +1977,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** A lit star powers its own fusion. */
     @Override
     public boolean onRunningTick(ItemStack stack) {
-        return star.isLit() || super.onRunningTick(stack);
+        if (star.isLit()) return true;
+        if (!super.onRunningTick(stack)) return false;
+        fusionExport += getExport();
+        return true;
     }
 
     @Override
@@ -2052,6 +2054,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         tag.setLong("paidStartup", paidStartup);
         tag.setLong("recipeStartup", recipeStartup);
         tag.setDouble("fusionUse", fusionUse);
+        tag.setLong("fusionExport", fusionExport);
         tag.setDouble("temperature", temperature);
         tag.setInteger("overheatSeconds", overheatSeconds);
         tag.setBoolean("overheating", overheating);
@@ -2078,6 +2081,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         paidStartup = tag.getLong("paidStartup");
         recipeStartup = tag.getLong("recipeStartup");
         fusionUse = tag.getDouble("fusionUse");
+        fusionExport = tag.getLong("fusionExport");
         temperature = tag.getDouble("temperature");
         overheatSeconds = tag.getInteger("overheatSeconds");
         overheating = tag.getBoolean("overheating");

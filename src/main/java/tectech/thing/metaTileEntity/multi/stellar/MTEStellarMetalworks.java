@@ -254,7 +254,8 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
     }
 
     boolean isCrafting() {
-        return mMachine && mMaxProgresstime > 0 && isPowered();
+        // The reactor may still know a module that was just broken
+        return isValid() && mMachine && mMaxProgresstime > 0 && isPowered();
     }
 
     /** Of the last recipe. Not saved, so a restart counts as the maximum until the next one. */
@@ -288,7 +289,7 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     /** The star took everything with it. */
     void collapse() {
-        if (mMaxProgresstime == 0) return;
+        if (!isValid() || mMaxProgresstime == 0) return;
         boolean allowed = getBaseMetaTileEntity().isAllowedToWork();
         stopMachine(MTEStellarReactor.COLLAPSED);
         // It waits for the next star
