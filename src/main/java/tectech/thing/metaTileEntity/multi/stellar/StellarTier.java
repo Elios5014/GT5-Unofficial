@@ -6,7 +6,7 @@ package tectech.thing.metaTileEntity.multi.stellar;
  */
 public enum StellarTier {
 
-    /** Lit with external EU: it exports nothing, and is never lost. The player only runs its temperature. */
+    /** Lit with external EU: it only exports while it fuses, and the player only runs its temperature. */
     FUSION(1, 200, 1, 1_200, 1, 1),
     /** Too light to become a singularity. Its safe window widens with its Universium, see {@link DwarfStar}. */
     DWARF(10, 600, 8, 2_400, 0.1, 0.3),
@@ -18,6 +18,9 @@ public enum StellarTier {
     public static final double CRITICAL_INSTABILITY = 0.7;
 
     private static final double EU_PER_CUBIC_MASS = 1e12;
+    /** EU/t of a full Tier I core on the hardest recipes. */
+    private static final double FUSION_OUTPUT = 1e13;
+    private static final double MAX_RECIPE_TEMPERATURE = 150;
     static final double SUN_TEMPERATURE = 15;
     /** EU that the Tier I star can hold. */
     public static final double ENERGY_CAPACITY = 2.5e13;
@@ -49,7 +52,7 @@ public enum StellarTier {
         return from < target ? Math.min(target, from + step) : Math.max(target, from - step);
     }
 
-    /** EU/t of a star that exports everything. Output grows with the cube of the mass, as for real stars. */
+    /** EU/t of a lit star that exports everything. Output grows with the cube of the mass, as for real stars. */
     public double output(double mass) {
         return this == FUSION ? 0 : EU_PER_CUBIC_MASS * mass * mass * mass;
     }
@@ -66,7 +69,17 @@ public enum StellarTier {
 
     /** Temperature needed by a fusion recipe, from 15 MK for the easiest ones to 150 MK for 6 billion EU. */
     public static double fusionTemperature(long startupEU) {
-        return startupEU <= 0 ? 0 : Math.min(150, SUN_TEMPERATURE * Math.pow(startupEU / COLDEST_STARTUP, 0.46));
+        return startupEU <= 0 ? 0
+            : Math.min(MAX_RECIPE_TEMPERATURE, SUN_TEMPERATURE * Math.pow(startupEU / COLDEST_STARTUP, 0.46));
+    }
+
+    /**
+     * EU/t of a Tier I core while it fuses. The easiest recipes give a tenth of the hardest ones.
+     *
+     * @param mass follows the parallels, up to 1
+     */
+    public static double fusionOutput(double mass, long startupEU) {
+        return FUSION_OUTPUT * mass * fusionTemperature(startupEU) / MAX_RECIPE_TEMPERATURE;
     }
 
     /**

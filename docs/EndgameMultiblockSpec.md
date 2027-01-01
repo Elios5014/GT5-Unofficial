@@ -10,7 +10,7 @@ Values marked **(P)** are proposals or starting points. They need balancing in g
 
 | Stage | What the player builds | What it does |
 | --- | --- | --- |
-| Tier I: Fusion | A shader ring, slightly distorted, around a fusion core, with four plain flying modules | Uses external EU to run existing fusion recipes faster. Generates no power. |
+| Tier I: Fusion | A shader ring, slightly distorted, around a fusion core, with four plain flying modules | Uses external EU to run existing fusion recipes faster. Exports up to 10^13 EU/t while it fuses. |
 | Tier 1.5: Dwarf Star | The same ring with the first three anchors: White Dwarf, Black Dwarf and Universium | Lights a small star that powers fusion inside the reactor or exports a modest amount of EU. |
 | Tier II: Star | The same ring, bent much further, with four anchors holding a live star | Does one job at a time: exports EU, crafts in modules, or makes Horizon Condensate. |
 
@@ -44,7 +44,8 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 - The Condensate Assembler makes the controller and the new casings, with the condensates of the BEC casings and parts up to UMV. Exact costs are **(P)**. Space Time Bending Cores were dropped: they need UXV power. It needs fusion input and output hatches and an external power supply. It does not need anchors, stabilizer fluids or Strange Matter.
 - Run existing fusion recipes without changing them. Check the startup threshold, the running power and the output space before consuming inputs.
 - Start balancing at up to 4x the recipe's base speed, with the same EU per operation **(P)**. Do not stack this on existing fusion overclocks. Measure it against the best fusion machine at the same progression point first.
-- This tier cannot export EU, light a star, make Horizon Condensate or become unstable.
+- **Decided:** it exports about 10^13 EU/t, and only while it fuses. **(P):** a full core gives 10^12 EU/t on the easiest recipes and 10^13 EU/t on the hardest ones, in proportion to the temperature that the recipe needs and to its parallels, times the yield up to 100%.
+- This tier cannot light a star, make Horizon Condensate or become unstable.
 
 ## Tier 1.5: Dwarf Star
 

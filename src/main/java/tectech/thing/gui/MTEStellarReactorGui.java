@@ -95,7 +95,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
             () -> EnumChatFormatting.RED + text("overheat", collapse.getIntValue()));
         addLine(
             terminal,
-            lit::getBoolValue,
+            hot,
             () -> condensing.getBoolValue() ? text("horizon", horizon.getIntValue())
                 : text("export", export.getLongValue()));
         addLine(terminal, lit::getBoolValue, () -> instabilityText(instability.getDoubleValue()));

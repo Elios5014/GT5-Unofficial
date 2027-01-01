@@ -7,6 +7,7 @@ The core takes {white:everything that reaches its coolant hatches}: set the flow
 {white:Speed =} {green:400% * sqrt(Core Temperature / Recipe Temperature)}, from {green:300%} to {green:800%}
 {white:Yield =} {green:120% - 50% * (Core Temperature / Maximum Temperature)^2}. It multiplies the outputs and divides the EU cost
 Yields above {white:100%} use the {light_purple:energy} that the star saved from yields under {white:100%}. It is lost when the core goes cold
+While it fuses, a full core also sends {green:10^12 EU/t} to the wireless network on the easiest recipes and {green:10^13 EU/t} on the hardest ones, times its yield up to {white:100%}
 The maximum temperature is {red:{var:max_temperature} MK}. Above {red:{var:overheating}%} of it the speed falls
 At {red:100%} no recipe starts, and the star {red:collapses} after {red:{var:collapse_seconds} s} unless it cools back under {white:{var:overheating}%}
 A collapse loses the recipe and its inputs, but damages no block

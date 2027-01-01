@@ -826,6 +826,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 if (star.cooldown > 0) star.cooldown--;
                 updateMass(working);
                 updateTemperature(working);
+                exportFusion();
             }
             updateSensors();
             updateDisplays();
@@ -1105,8 +1106,21 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
     }
 
-    /** EU/t that goes to the wireless network while nothing is crafted. */
+    /** Only for the ticks that it fused in the last second. */
+    private void exportFusion() {
+        int ticks = Math.min(20, craftingTicks);
+        craftingTicks = 0;
+        exported = ticks * getExport() / 20;
+        addEUToGlobalEnergyMap(getOwner(), ticks * getExport());
+    }
+
+    /** EU/t that goes to the wireless network: while nothing is crafted for a lit star, and while it fuses before. */
     public long getExport() {
+        if (!star.isLit()) {
+            return mMaxProgresstime > 0
+                ? (long) (StellarTier.fusionOutput(getStarMass(), recipeStartup) * Math.min(1, getEfficiency()))
+                : 0;
+        }
         return star.produces() && !isCondensing() ? (long) star.export(getStarMass()) : 0;
     }
 
@@ -1298,7 +1312,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             case CRAFT_IDEAL -> ideal(craftAim());
             case CRAFT_ERROR -> distance(craftAim());
             case POWER -> star.produces() ? getStarOutput() : 0;
-            case EXPORT -> lit && !paused ? exported : 0;
+            case EXPORT -> paused ? 0 : exported;
             case ENERGY -> storedEnergy;
             case HORIZON -> isCondensing() && !paused ? horizonMade : 0;
             case WHITE_FLOW -> star.flows[DwarfStar.WHITE];
@@ -1718,8 +1732,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             info.add(infoLine("coolant_target", perSecond(star.coolant), perSecond(star.coolantTarget)));
             info.add(infoLine("dtr_target", perSecond(star.dtr), perSecond(star.dtrTarget)));
             info.add(infoLine("instability", Math.round(100 * star.instability)));
-            info.add(infoLine("export", getExport()));
         }
+        info.add(infoLine("export", getExport()));
         return info.toArray(new String[0]);
     }
 

@@ -82,6 +82,14 @@ class StellarTierTest {
     }
 
     @Test
+    void hardFusionGivesMorePower() {
+        assertEquals(1e12, StellarTier.fusionOutput(1, 40_000_000L), 1);
+        assertEquals(1e13, StellarTier.fusionOutput(1, 6_000_000_000L), 1e11);
+        assertEquals(0, StellarTier.fusionOutput(1, 0));
+        assertTrue(StellarTier.fusionOutput(1, 6_000_000_000L) < StellarTier.DWARF.output(5), "a star is better");
+    }
+
+    @Test
     void theStarFitsInsideTheOrbit() {
         // The noses of the modules are 29 blocks from the middle of the star
         assertTrue(StellarTier.radius(STAR.maxMass) < 25);

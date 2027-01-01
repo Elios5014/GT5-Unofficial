@@ -2,6 +2,18 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 24 : le palier 1 produit de l'énergie
+
+**Décidé par R** : environ 1e13 EU/t, à condition de consommer quelque chose ou de fusionner en permanence. Cela remplace la règle « le palier 1 n'exporte rien ».
+
+**Fait**
+- L'export se fait seulement pendant les ticks où une recette de fusion tourne, vers le réseau sans fil.
+- 1e13 EU/t pour un cœur plein sur les recettes les plus dures, 1e12 sur les plus faciles. Entre les deux, l'export suit la température que la recette demande. Il suit aussi les parallèles, et le rendement jusqu'à 100 %.
+- Le cœur consomme donc le combustible de la recette, l'EU des energy hatches et le SpaceTime qui le refroidit.
+
+**À valider**
+- L'écart entre recettes faciles et dures. Sans lui, la fusion la moins chère donnerait 1e13 EU/t presque gratuitement.
+
 ## 2027-01-01, NewHorizonsCoreMod : la recette de l'Universal Collapser
 
 **Demandé par R.** Une Collapse Anchor remplace le Graviton Shard dans la recette (`ScriptFoundryRecipes`). Le reste ne change pas. Le changement d'une ligne est sur la branche `claude/collapse-anchor-universal-collapser` du fork NewHorizonsCoreMod. Il doit arriver dans le pack après la version de GT5 qui ajoute la Collapse Anchor. Il compile sur le core mod 2.9.84 contre cette branche. Pas encore vu dans NEI.
