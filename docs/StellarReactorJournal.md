@@ -4,7 +4,7 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 
 ## 2027-01-01, NewHorizonsCoreMod : la recette de l'Universal Collapser
 
-**Demandé par R.** Une Collapse Anchor remplace le Graviton Shard dans la recette (`ScriptFoundryRecipes`). Le reste ne change pas. Le changement d'une ligne est prêt sur la branche `claude/collapse-anchor-universal-collapser`, pas encore envoyée. Il doit arriver dans le pack après la version de GT5 qui ajoute la Collapse Anchor. Il compile sur le core mod 2.9.84 contre cette branche. Pas encore vu dans NEI.
+**Demandé par R.** Une Collapse Anchor remplace le Graviton Shard dans la recette (`ScriptFoundryRecipes`). Le reste ne change pas. Le changement d'une ligne est sur la branche `claude/collapse-anchor-universal-collapser` du fork NewHorizonsCoreMod. Il doit arriver dans le pack après la version de GT5 qui ajoute la Collapse Anchor. Il compile sur le core mod 2.9.84 contre cette branche. Pas encore vu dans NEI.
 
 ## 2027-01-01, version 23 : la température pour le coolant, la pression pour le DTR
 
