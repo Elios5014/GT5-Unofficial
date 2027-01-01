@@ -3,6 +3,7 @@ package tectech.thing.metaTileEntity.multi.stellar;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumberCompact;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -23,6 +24,7 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 
+import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.IDataCopyable;
 import gregtech.api.interfaces.ITexture;
@@ -41,109 +43,106 @@ import tectech.thing.gui.MTEStellarSensorGui;
  */
 public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
 
-    /** Pages of the GUI. */
-    public enum Group {
-
-        ALERTS,
-        STAR,
-        FLOWS,
-        MIX,
-        WORK;
-
-        public static final Group[] VALUES = values();
-
-        public String key() {
-            return "tt.stellar_sensor.group." + name().toLowerCase(Locale.ROOT);
-        }
-    }
-
-    /** Everything that can be told about the machine. {@link #NONE} stands for what it does not have now. */
+    /**
+     * Everything that can be told about the machine. {@link #NONE} stands for what it does not have now. The first ones
+     * are what a player wires, so the GUI only lists them. Scanners and computers get them all.
+     */
     public enum Reading {
 
-        LIT,
-        READY,
-        CORE_MISSING,
-        COOLANT_LOW,
-        COOLANT_HIGH,
-        DTR_LOW,
-        DTR_HIGH,
-        OVERHEATING,
-        STOPPING,
-        CONDENSING,
-        PAUSED,
+        COOLANT_LOW(true),
+        COOLANT_HIGH(true),
+        DTR_LOW(true),
+        DTR_HIGH(true),
+        INSTABILITY("%", true, 10, 0, 100),
+        TIME_LEFT("s", false, 60, 120, 0),
+        CORE_MISSING(true),
+        OVERHEATING(true),
+        LIT(true),
+        READY(true),
+        ENERGY("EU", false, StellarTier.ENERGY_CAPACITY / 2, StellarTier.ENERGY_CAPACITY, 0),
+        FUSION_ERROR("%", false, -5, -20, 20),
+        CRAFT_ERROR("%", false, -5, -20, 20),
 
-        INSTABILITY(Group.STAR, "%", 100),
-        TIME_LEFT(Group.STAR, "s", 120),
-        COOLDOWN(Group.STAR, "s", 3 * DwarfStar.COOLDOWN_SECONDS),
-        LOAD(Group.STAR, "%", 100),
-        MASS(Group.STAR, "Suns", 27),
-        MASS_TARGET(Group.STAR, "Suns", 27),
-        TEMPERATURE(Group.STAR, "MK", 3_500),
-        HEAT(Group.STAR, "%", 100),
-        DENSITY(Group.STAR, "%", 100),
-
-        COOLANT(Group.FLOWS, "L/s", 20_000),
-        COOLANT_TARGET(Group.FLOWS, "L/s", 20_000),
-        COOLANT_ERROR(Group.FLOWS, "%", -100, 100),
-        DTR(Group.FLOWS, "L/s", 60_000),
-        DTR_TARGET(Group.FLOWS, "L/s", 60_000),
-        DTR_ERROR(Group.FLOWS, "%", -100, 100),
-        WINDOW(Group.FLOWS, "%", 30),
-        COOLANT_STOCK(Group.FLOWS, "L", 1_000_000),
-        DTR_STOCK(Group.FLOWS, "L", 1_000_000),
-        WHITE_STOCK(Group.FLOWS, "L", 1_000_000),
-        BLACK_STOCK(Group.FLOWS, "L", 1_000_000),
-        UNIVERSIUM_STOCK(Group.FLOWS, "L", 1_000_000),
-        STRANGE_STOCK(Group.FLOWS, "L", 1_000_000),
-
-        WHITE(Group.MIX, "%", 100),
-        BLACK(Group.MIX, "%", 100),
-        UNIVERSIUM(Group.MIX, "%", 100),
-        FUSION_IDEAL(Group.MIX, "%", 100),
-        FUSION_ERROR(Group.MIX, "%", -20, 20),
-        CRAFT_IDEAL(Group.MIX, "%", 100),
-        CRAFT_ERROR(Group.MIX, "%", -20, 20),
-        CYCLE(Group.MIX, "%", 100),
-
-        POWER(Group.WORK, "EU/t", 2e16),
-        EXPORT(Group.WORK, "EU/t", 2e16),
-        ENERGY(Group.WORK, "EU", StellarTier.ENERGY_CAPACITY),
-        HORIZON(Group.WORK, "L/s", 40),
-        YIELD(Group.WORK, "%", 120),
-        FUSION_USE(Group.WORK, "%", 100),
-        FUSION_SPEED(Group.WORK, "x", 256),
-        CRAFT_USE(Group.WORK, "%", 100),
+        STOPPING(false),
+        CONDENSING(false),
+        PAUSED(false),
+        COOLDOWN("s"),
+        LOAD("%"),
+        MASS("Suns"),
+        MASS_TARGET("Suns"),
+        TEMPERATURE("MK"),
+        HEAT("%"),
+        DENSITY("%"),
+        COOLANT("L/s"),
+        COOLANT_TARGET("L/s"),
+        COOLANT_ERROR("%"),
+        DTR("L/s"),
+        DTR_TARGET("L/s"),
+        DTR_ERROR("%"),
+        WINDOW("%"),
+        COOLANT_STOCK("L"),
+        DTR_STOCK("L"),
+        WHITE_STOCK("L"),
+        BLACK_STOCK("L"),
+        UNIVERSIUM_STOCK("L"),
+        STRANGE_STOCK("L"),
+        WHITE_FLOW("L/s"),
+        BLACK_FLOW("L/s"),
+        UNIVERSIUM_FLOW("L/s"),
+        WHITE("%"),
+        BLACK("%"),
+        UNIVERSIUM("%"),
+        FUSION_IDEAL("%"),
+        CRAFT_IDEAL("%"),
+        CYCLE("%"),
+        POWER("EU/t"),
+        EXPORT("EU/t"),
+        HORIZON("L/s"),
+        YIELD("%"),
+        FUSION_USE("%"),
+        FUSION_SPEED("x"),
+        CRAFT_USE("%"),
         /** The craft module on that side of the star, 0 while it waits. */
-        NORTH_SPEED(Group.WORK, "x", 640),
-        SOUTH_SPEED(Group.WORK, "x", 640),
-        WEST_SPEED(Group.WORK, "x", 640),
-        EAST_SPEED(Group.WORK, "x", 640);
+        NORTH_SPEED("x"),
+        SOUTH_SPEED("x"),
+        WEST_SPEED("x"),
+        EAST_SPEED("x");
 
         public static final Reading[] VALUES = values();
 
-        public final Group group;
+        /** Whether it can drive redstone. */
+        public final boolean listed;
         public final String unit;
-        /** What the analog signal goes through at first. */
-        private final double min, max;
+        /** Where the signal goes on at first, above or below the limit. */
+        private final boolean above;
+        private final double limit;
+        /** Where the analog signal is 0 and 15 at first. */
+        private final double from, to;
 
         /** Either 0 or 1. */
-        Reading() {
-            this(Group.ALERTS, null, 0, 1);
+        Reading(boolean listed) {
+            this(listed, null, true, 0, 0, 1);
         }
 
-        Reading(Group group, String unit, double max) {
-            this(group, unit, 0, max);
+        Reading(String unit) {
+            this(false, unit, true, 0, 0, 1);
         }
 
-        Reading(Group group, String unit, double min, double max) {
-            this.group = group;
+        Reading(String unit, boolean above, double limit, double from, double to) {
+            this(true, unit, above, limit, from, to);
+        }
+
+        Reading(boolean listed, String unit, boolean above, double limit, double from, double to) {
+            this.listed = listed;
             this.unit = unit;
-            this.min = min;
-            this.max = max;
+            this.above = above;
+            this.limit = limit;
+            this.from = from;
+            this.to = to;
         }
 
         public boolean isSwitch() {
-            return group == Group.ALERTS;
+            return unit == null;
         }
 
         public String key() {
@@ -169,10 +168,10 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
     /** The reactor needs a few seconds to find its hatches after a restart. Until then the last signal stays. */
     private static final int STARTUP_TICKS = 200, SILENCE_TICKS = 40;
 
-    private Reading reading = Reading.INSTABILITY;
+    private Reading reading = Reading.COOLANT_LOW;
     private boolean analog;
-    /** Where the analog signal reaches 15. It starts at the threshold. */
-    private double full = reading.max;
+    /** Where the analog signal is 0 and 15, in any order. */
+    private double from = reading.from, to = reading.to;
     /** What it reads now. */
     private double value = NONE;
     /** Every reading of the last second, or null. */
@@ -200,9 +199,12 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         if (this.reading == reading) return;
         this.reading = reading;
         value = values == null ? NONE : values[reading.ordinal()];
-        // The old limits were in another unit
-        threshold = reading.min;
-        full = reading.max;
+        // The old settings were for something else
+        threshold = reading.limit;
+        inverted = !reading.above;
+        analog = false;
+        from = reading.from;
+        to = reading.to;
         markDirty();
     }
 
@@ -234,12 +236,21 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         super.onPostTick(tileEntity, tick);
     }
 
-    public double getFull() {
-        return full;
+    public double getFrom() {
+        return from;
     }
 
-    public void setFull(double full) {
-        this.full = full;
+    public void setFrom(double from) {
+        this.from = from;
+        markDirty();
+    }
+
+    public double getTo() {
+        return to;
+    }
+
+    public void setTo(double to) {
+        this.to = to;
         markDirty();
     }
 
@@ -256,10 +267,9 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
     @Override
     public int getSignal() {
         if (value == NONE) return 0;
-        if (!analog) return value > (reading.isSwitch() ? 0 : threshold) ^ inverted ? 15 : 0;
-        double part = full == threshold ? value > threshold ? 1 : 0 : (value - threshold) / (full - threshold);
-        int signal = (int) Math.round(15 * Math.max(0, Math.min(1, part)));
-        return inverted ? 15 - signal : signal;
+        if (!analog) return value > threshold ^ inverted ? 15 : 0;
+        double part = to == from ? value > to ? 1 : 0 : (value - from) / (to - from);
+        return (int) Math.round(15 * Math.max(0, Math.min(1, part)));
     }
 
     @Override
@@ -278,7 +288,7 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         return false;
     }
 
-    /** All the readings at once, for scanners and computers. */
+    /** For scanners: every reading, but no switch that is off. */
     @Override
     public boolean isGivingInformation() {
         return true;
@@ -286,14 +296,18 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
 
     @Override
     public String[] getInfoData() {
-        String[] lines = new String[Reading.VALUES.length];
+        List<String> lines = new ArrayList<>();
         for (Reading each : Reading.VALUES) {
-            String text = each.format(getValue(each));
-            if (each.isSwitch() && values != null) text = IGregTechDeviceInformation.translatable(text);
-            lines[each.ordinal()] = IGregTechDeviceInformation
-                .encode("tt.stellar_sensor.info", IGregTechDeviceInformation.translatable(each.key()), text);
+            double value = getValue(each);
+            if (value == NONE || each.isSwitch() && value == 0) continue;
+            lines.add(
+                IGregTechDeviceInformation.encode(
+                    "tt.stellar_sensor.info",
+                    IGregTechDeviceInformation.translatable(each.key()),
+                    each.isSwitch() ? IGregTechDeviceInformation.translatable(each.format(value))
+                        : each.format(value)));
         }
-        return lines;
+        return lines.toArray(GTValues.emptyStringArray);
     }
 
     /** Raw numbers under fixed names, without what the machine does not have now. */
@@ -381,19 +395,21 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
     private void saveConfig(NBTTagCompound tag) {
         tag.setString("reads", reading.name());
         tag.setBoolean("analog", analog);
-        tag.setDouble("from", threshold);
-        tag.setDouble("full", full);
+        tag.setDouble("limit", threshold);
+        tag.setDouble("from", from);
+        tag.setDouble("to", to);
         tag.setBoolean("invert", inverted);
     }
 
     private void loadConfig(NBTTagCompound tag) {
         for (Reading each : Reading.VALUES) {
-            if (!each.name()
+            if (!each.listed || !each.name()
                 .equals(tag.getString("reads"))) continue;
             setReading(each);
             analog = tag.getBoolean("analog");
-            threshold = tag.getDouble("from");
-            full = tag.getDouble("full");
+            threshold = tag.getDouble("limit");
+            from = tag.getDouble("from");
+            to = tag.getDouble("to");
             inverted = tag.getBoolean("invert");
         }
     }

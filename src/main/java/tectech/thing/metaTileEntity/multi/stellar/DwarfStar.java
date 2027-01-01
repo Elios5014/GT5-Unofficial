@@ -20,8 +20,16 @@ public final class DwarfStar {
     /** Part of the star that each cycle renews. */
     private static final double RENEWAL = 0.05;
     private static final int CYCLE_SECONDS = 10;
+    /** In cycles. A delivery may come a little late. */
+    private static final double STARVED = 1.5;
     /** Per second. A heavy star reacts slowly, so that switched supplies can hold its smaller window. */
     private static final double FLOW_SMOOTHING = 0.2, HEAVY_FLOW_SMOOTHING = 0.06;
+    /** Per second. Pumps and buses rarely deliver every second. */
+    private static final double SUPPLY_SMOOTHING = 0.05;
+    /** Ten cycles of all cores together. */
+    private static final double MAX_RESERVE_MB = 10 * CYCLE_MB;
+    /** In mB/s, for all cores. Less tells nothing about the mix. */
+    private static final double MIN_SUPPLY = 0.01;
     /** Times the target. The star swallows far more than it needs, so that no excess waits in the hatches. */
     static final double MAX_INTAKE = 20;
     /** The alarm of the control room starts this long before the loss, at the current pace. */
@@ -47,6 +55,10 @@ public final class DwarfStar {
     private int load = 50;
     /** Shares of the three cores in the star, see {@link #WHITE}. */
     public final double[] mix = { 1D / 3, 1D / 3, 1D / 3 };
+    /** What arrives for each core, in mB/s, and the mix that it makes. */
+    public final double[] flows = new double[3], offered = { 1D / 3, 1D / 3, 1D / 3 };
+    /** What it holds of each core, in mB, so that uneven supplies and a new load do not starve it. */
+    public final double[] reserve = new double[3];
     /** What the star really has. They follow the mix and jobs slowly, so that automation can react. */
     public double heat, density, use, fusion, metalworking, coolant, dtr;
     public double coolantTarget, dtrTarget, instability;
@@ -76,6 +88,7 @@ public final class DwarfStar {
         state = State.LIT;
         heat = density = use = fusion = metalworking = instability = cycle = 0;
         Arrays.fill(mix, 1D / 3);
+        Arrays.fill(reserve, 0);
         coolant = coolantTarget = tier.coolantTarget(1, 0, 0, 0, 0, 0);
         dtr = dtrTarget = tier.dtrTarget(1, 0, 0, 0, 0, 0);
     }
@@ -97,12 +110,27 @@ public final class DwarfStar {
         return Math.max(0, Math.min(1, (value - from) / (to - from)));
     }
 
-    /** The mix that the hatches offer. A steady excess keeps its proportions there. Each core gets 20% to 60%. */
-    static double[] offeredMix(int[] held) {
-        double[] shares = new double[held.length];
+    /**
+     * One second of supply, which sets the mix of the next cycles. What does not fit in the reserve is lost.
+     *
+     * @param arrived in mB, for each core
+     */
+    void supply(double[] arrived) {
         double total = 0;
-        for (int i = 0; i < held.length; i++) total += shares[i] = held[i];
-        for (int i = 0; i < held.length; i++) shares[i] /= total;
+        for (int i = 0; i < flows.length; i++) {
+            total += flows[i] += SUPPLY_SMOOTHING * (arrived[i] - flows[i]);
+            reserve[i] = Math.min(MAX_RESERVE_MB, reserve[i] + arrived[i]);
+        }
+        // The last mix stays when nothing arrives
+        if (total > MIN_SUPPLY) System.arraycopy(offeredMix(flows), 0, offered, 0, offered.length);
+    }
+
+    /** The shares of the flows, where each core gets 20% to 60%. */
+    static double[] offeredMix(double[] flows) {
+        double[] shares = new double[flows.length];
+        double total = 0;
+        for (double flow : flows) total += flow;
+        for (int i = 0; i < flows.length; i++) shares[i] = flows[i] / total;
         // Move all shares by the same amount until the clamped ones add up to 1
         double low = -1, high = 1;
         for (int step = 0; step < 50; step++) {
@@ -111,25 +139,29 @@ public final class DwarfStar {
             if (sum > 1) high = shift;
             else low = shift;
         }
-        for (int i = 0; i < held.length; i++) {
+        for (int i = 0; i < shares.length; i++) {
             shares[i] = Math.max(MIN_SHARE, Math.min(MAX_SHARE, shares[i] + low));
         }
         return shares;
     }
 
-    /** What one cycle drains from each core, in mB, or null when the hatches cannot pay it. */
-    static int[] cycleParts(int[] held) {
-        long total = 0;
-        for (int amount : held) total += amount;
-        if (total < CYCLE_MB) return null;
-        double[] shares = offeredMix(held);
-        int white = (int) Math.round(CYCLE_MB * shares[WHITE]);
-        int black = (int) Math.round(CYCLE_MB * (shares[WHITE] + shares[BLACK])) - white;
-        int[] parts = { white, black, CYCLE_MB - white - black };
-        for (int i = 0; i < parts.length; i++) {
-            if (held[i] < parts[i]) return null;
-        }
-        return parts;
+    /** What a new star takes of each core, in whole mB. */
+    int[] cycleParts() {
+        int white = (int) Math.round(CYCLE_MB * offered[WHITE]);
+        int black = (int) Math.round(CYCLE_MB * (offered[WHITE] + offered[BLACK])) - white;
+        return new int[] { white, black, CYCLE_MB - white - black };
+    }
+
+    /** Takes the cores of a cycle from the reserve, or none at all. */
+    boolean burnCycle() {
+        for (int i = 0; i < reserve.length; i++) if (reserve[i] < CYCLE_MB * offered[i]) return false;
+        for (int i = 0; i < reserve.length; i++) reserve[i] -= CYCLE_MB * offered[i];
+        return true;
+    }
+
+    /** What it burns of the three cores together, in mB/s. */
+    double burnRate(double mass) {
+        return CYCLE_MB * mass / tier.maxMass / CYCLE_SECONDS;
     }
 
     /** The White Dwarf share that suits a recipe, from 25% at 40 million EU of startup to 55% at 6 billion EU. */
@@ -162,7 +194,7 @@ public final class DwarfStar {
 
     /** A star that waited for its cores still waits for them when it goes on. */
     void setStopping(boolean stopping) {
-        state = stopping ? State.STOPPING : cycle >= 1 ? State.HOLDING : State.LIT;
+        state = stopping ? State.STOPPING : cycle >= STARVED ? State.HOLDING : State.LIT;
     }
 
     double targetMass() {
@@ -175,13 +207,14 @@ public final class DwarfStar {
         return cycle >= 1;
     }
 
-    /** @param burned the mix of the cores that the star just took, or null when it got none */
-    void feed(double[] burned) {
-        if (burned != null) {
-            cycle = 0;
-            for (int i = 0; i < mix.length; i++) mix[i] += RENEWAL * (burned[i] - mix[i]);
+    /** @param burned whether the star just took the cores of a cycle */
+    void feed(boolean burned) {
+        if (burned) {
+            // A late one catches up, but not for long
+            cycle = Math.min(1, cycle - 1);
+            for (int i = 0; i < mix.length; i++) mix[i] += RENEWAL * (offered[i] - mix[i]);
         }
-        if (state != State.STOPPING) state = burned != null ? State.LIT : State.HOLDING;
+        if (state != State.STOPPING) state = burned || cycle < STARVED ? State.LIT : State.HOLDING;
     }
 
     /**
@@ -324,6 +357,9 @@ public final class DwarfStar {
         tag.setInteger("cooldown", cooldown);
         tag.setInteger("load", load);
         for (int i = 0; i < mix.length; i++) tag.setDouble("mix" + i, mix[i]);
+        for (int i = 0; i < offered.length; i++) tag.setDouble("offered" + i, offered[i]);
+        for (int i = 0; i < flows.length; i++) tag.setDouble("flow" + i, flows[i]);
+        for (int i = 0; i < reserve.length; i++) tag.setDouble("reserve" + i, reserve[i]);
         tag.setDouble("heat", heat);
         tag.setDouble("density", density);
         tag.setDouble("use", use);
@@ -346,6 +382,11 @@ public final class DwarfStar {
         load = tag.getInteger("load");
         if (tag.hasKey("mix0")) {
             for (int i = 0; i < mix.length; i++) mix[i] = tag.getDouble("mix" + i);
+        }
+        if (tag.hasKey("offered0")) {
+            for (int i = 0; i < offered.length; i++) offered[i] = tag.getDouble("offered" + i);
+            for (int i = 0; i < flows.length; i++) flows[i] = tag.getDouble("flow" + i);
+            for (int i = 0; i < reserve.length; i++) reserve[i] = tag.getDouble("reserve" + i);
         }
         heat = tag.getDouble("heat");
         density = tag.getDouble("density");

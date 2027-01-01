@@ -344,7 +344,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .adder((reactor, tileEntity, texture) -> {
                 if (tileEntity == null || !(tileEntity.getMetaTileEntity() instanceof MTEHatchInput hatch))
                     return false;
-                // An ME hatch offers the stock of the whole network, which would set the mix of the star
+                // An ME hatch offers the stock of the whole network, which the star would take
                 if (bay.isCore() && hatch instanceof MTEHatchInputME) return false;
                 hatch.updateTexture(texture);
                 hatch.updateCraftingIcon(reactor.getMachineCraftingIcon());
@@ -878,7 +878,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public void setStarOn(boolean on) {
         if (star.isLit()) {
             star.setStopping(!on);
-        } else if (on && canIgnite() && takeCores(nextTier()) != null) {
+        } else if (on && canIgnite() && takeCores(nextTier())) {
             star.ignite(nextTier());
             // The panel would still tell why the last star was lost
             getBaseMetaTileEntity().setShutDownReason(ShutDownReasonRegistry.NONE);
@@ -896,7 +896,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             && star.cooldown == 0
             && mMaxProgresstime == 0
             && hasStrangeMatter(nextTier())
-            && DwarfStar.cycleParts(heldCores()) != null;
+            && holdsCores();
     }
 
     /**
@@ -950,7 +950,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             || drain(coreHatches.get(STRANGE_DOCK), strangeMatter(), true) == DwarfStar.STRANGE_MB;
     }
 
-    /** What the core hatches hold. Their proportions make the mix. */
+    /** What the core hatches hold. */
     private int[] heldCores() {
         FluidStack[] cores = cores();
         int[] held = new int[cores.length];
@@ -961,19 +961,43 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return held;
     }
 
-    /** One part from each anchor, or none at all. Returns the burned mix, or null. */
-    private double[] takeCores(StellarTier tier) {
-        if (!hasStrangeMatter(tier)) return null;
-        int[] held = heldCores();
-        int[] parts = DwarfStar.cycleParts(held);
-        if (parts == null) return null;
+    /** A lit star takes every core that arrives, like the other fluids, so that only the flows count. */
+    private void supplyCores() {
+        FluidStack[] cores = cores();
+        double[] arrived = new double[cores.length];
+        // At most one cycle each, so that a full hatch does not empty at once
+        for (int i = 0; i < cores.length; i++) arrived[i] = drain(coreHatches.get(i), cores[i], false);
+        star.supply(arrived);
+    }
+
+    private boolean holdsCores() {
+        int[] held = heldCores(), parts = star.cycleParts();
+        for (int i = 0; i < parts.length; i++) if (held[i] < parts[i]) return false;
+        return true;
+    }
+
+    /** To light a star. */
+    private boolean takeCores(StellarTier tier) {
+        if (!hasStrangeMatter(tier) || !holdsCores()) return false;
+        int[] parts = star.cycleParts();
         FluidStack[] cores = cores();
         for (int i = 0; i < cores.length; i++) {
             cores[i].amount = parts[i];
             drain(coreHatches.get(i), cores[i], false);
         }
+        takeStrangeMatter(tier);
+        return true;
+    }
+
+    /** What a lit star burns in one cycle, or nothing at all. */
+    private boolean burnCores() {
+        if (!hasStrangeMatter(star.tier()) || !star.burnCycle()) return false;
+        takeStrangeMatter(star.tier());
+        return true;
+    }
+
+    private void takeStrangeMatter(StellarTier tier) {
         if (tier == StellarTier.STAR) drain(coreHatches.get(STRANGE_DOCK), strangeMatter(), false);
-        return DwarfStar.offeredMix(held);
     }
 
     /** One second of a lit star. A broken structure gives it nothing, so it gets unstable. */
@@ -986,8 +1010,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             : 0;
         boolean crafting = mMaxProgresstime > 0;
         star.update(getSeed(), getWorldTime(), mass, getFusionUse(), getCraftUse(), coolantFlow, dtrFlow);
-        if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass))
-            star.feed(complete ? takeCores(star.tier()) : null);
+        if (complete && star.isKeptOn()) supplyCores();
+        if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass)) star.feed(complete && burnCores());
 
         if (star.instability >= 1) {
             star.goOut(true);
@@ -1264,9 +1288,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             case COOLANT -> perSecond(getCoolantFlow());
             case COOLANT_STOCK -> held(Bay.COOLANT);
             case DTR_STOCK -> held(Bay.DTR);
-            case WHITE_STOCK -> held(Bay.WHITE);
-            case BLACK_STOCK -> held(Bay.BLACK);
-            case UNIVERSIUM_STOCK -> held(Bay.UNIVERSIUM);
+            case WHITE_STOCK -> held(Bay.WHITE) + star.reserve[DwarfStar.WHITE];
+            case BLACK_STOCK -> held(Bay.BLACK) + star.reserve[DwarfStar.BLACK];
+            case UNIVERSIUM_STOCK -> held(Bay.UNIVERSIUM) + star.reserve[DwarfStar.UNIVERSIUM];
             case STRANGE_STOCK -> held(Bay.STRANGE);
             case FUSION_IDEAL -> lit ? ideal(fusionAim()) : MTEStellarSensor.NONE;
             case FUSION_ERROR -> lit ? distance(fusionAim()) : MTEStellarSensor.NONE;
@@ -1276,6 +1300,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             case EXPORT -> lit && !paused ? exported : 0;
             case ENERGY -> storedEnergy;
             case HORIZON -> isCondensing() && !paused ? horizonMade : 0;
+            case WHITE_FLOW -> star.flows[DwarfStar.WHITE];
+            case BLACK_FLOW -> star.flows[DwarfStar.BLACK];
+            case UNIVERSIUM_FLOW -> star.flows[DwarfStar.UNIVERSIUM];
             case YIELD -> 100 * getEfficiency();
             case FUSION_USE -> 100 * getFusionUse();
             case FUSION_SPEED -> fusing ? speed(recipeStartup) : 0;
@@ -1374,8 +1401,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         List<MTEHatchInput> hatches = bayHatches(bay);
         if (hatches.isEmpty()) return Bay.State.NO_HATCH;
         // A regulated flow leaves the hatch empty between two seconds
-        if (bay == Bay.COOLANT && getCoolantFlow() > 0 || bay == Bay.DTR && star.isLit() && star.dtr > 0)
-            return Bay.State.FED;
+        if (bay == Bay.COOLANT && getCoolantFlow() > 0 || bay == Bay.DTR && star.isLit() && star.dtr > 0
+            || bay.isCore() && bay != Bay.STRANGE && star.isLit() && star.reserve[bay.core()] > 0) return Bay.State.FED;
         for (FluidStack fluid : accepted(bay)) if (drain(hatches, fluid, true) > 0) return Bay.State.FED;
         for (MTEHatchInput hatch : validMTEList(hatches)) {
             if (hatch.getFluidAmount() > 0) return Bay.State.WRONG_FLUID;
@@ -1597,6 +1624,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** In megakelvins. */
     public double getStarTemperature() {
         return temperature;
+    }
+
+    /** L/s of the three cores together. */
+    public double getBurnRate() {
+        return star.isLit() ? star.burnRate(getStarMass()) : 0;
     }
 
     public double getMaxTemperature() {

@@ -201,6 +201,20 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("mixWhite", white);
         syncManager.syncValue("mixBlack", black);
         syncManager.syncValue("mixUniversium", universium);
+        DoubleSyncValue nextWhite = new DoubleSyncValue(() -> star.offered[DwarfStar.WHITE]);
+        DoubleSyncValue nextBlack = new DoubleSyncValue(() -> star.offered[DwarfStar.BLACK]);
+        DoubleSyncValue nextUniversium = new DoubleSyncValue(() -> star.offered[DwarfStar.UNIVERSIUM]);
+        DoubleSyncValue burnRate = new DoubleSyncValue(multiblock::getBurnRate);
+        syncManager.syncValue("burnRate", burnRate);
+        DoubleSyncValue whiteFlow = new DoubleSyncValue(() -> star.flows[DwarfStar.WHITE]);
+        DoubleSyncValue blackFlow = new DoubleSyncValue(() -> star.flows[DwarfStar.BLACK]);
+        DoubleSyncValue universiumFlow = new DoubleSyncValue(() -> star.flows[DwarfStar.UNIVERSIUM]);
+        syncManager.syncValue("nextWhite", nextWhite);
+        syncManager.syncValue("nextBlack", nextBlack);
+        syncManager.syncValue("nextUniversium", nextUniversium);
+        syncManager.syncValue("whiteFlow", whiteFlow);
+        syncManager.syncValue("blackFlow", blackFlow);
+        syncManager.syncValue("universiumFlow", universiumFlow);
         syncManager.syncValue("idealWhite", ideal);
         syncManager.syncValue("window", window);
         IntSyncValue craft = new IntSyncValue(multiblock::getChosenCraft, multiblock::setChosenCraft).allowC2S();
@@ -255,11 +269,22 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                     .child(
                         createMixLine(
                             "mix.white",
-                            lit,
-                            () -> ideal.getDoubleValue() > 0 ? text("mix.white_ideal", percent(white), percent(ideal))
-                                : text("mix.white", percent(white))))
-                    .child(createMixLine("mix.black", lit, () -> text("mix.black", percent(black))))
-                    .child(createMixLine("mix.universium", lit, () -> text("mix.universium", percent(universium))))
+                            whiteFlow,
+                            burnRate,
+                            () -> text("mix.white", percent(white), percent(nextWhite))
+                                + (ideal.getDoubleValue() > 0 ? text("mix.best", percent(ideal)) : "")))
+                    .child(
+                        createMixLine(
+                            "mix.black",
+                            blackFlow,
+                            burnRate,
+                            () -> text("mix.black", percent(black), percent(nextBlack))))
+                    .child(
+                        createMixLine(
+                            "mix.universium",
+                            universiumFlow,
+                            burnRate,
+                            () -> text("mix.universium", percent(universium), percent(nextUniversium))))
                     .child(createFlowLine("coolant_target", lit, 10, coolant, coolantTarget, window))
                     .child(createFlowLine("dtr_target", lit, 28, dtr, dtrTarget, window)));
     }
@@ -283,8 +308,18 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
             .setEnabledIf(ignored -> visible.getAsBoolean());
     }
 
-    private static IWidget createMixLine(String key, BooleanSupplier visible, Supplier<String> line) {
-        return createLine(visible, 10, line).tooltip(t -> t.addLine(IKey.lang(LANG + key + ".tooltip")));
+    /** What the star has, then what its supplies lead to. */
+    private static IWidget createMixLine(String key, DoubleSyncValue flow, DoubleSyncValue burnRate,
+        Supplier<String> line) {
+        return createLine(() -> true, 10, line).tooltipAutoUpdate(true)
+            .tooltipDynamic(
+                t -> t.addLine(text("mix.flow", tenths(flow.getDoubleValue()), tenths(burnRate.getDoubleValue())))
+                    .addLine(IKey.lang(LANG + key + ".tooltip"))
+                    .addLine(IKey.lang(LANG + "mix.tooltip")));
+    }
+
+    private static double tenths(double value) {
+        return Math.round(10 * value) / 10D;
     }
 
     /** Green when the flow is in the safe window. */
