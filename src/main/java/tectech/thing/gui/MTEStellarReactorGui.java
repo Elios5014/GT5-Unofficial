@@ -59,6 +59,8 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         DoubleSyncValue mass = new DoubleSyncValue(multiblock::getStarMass);
         DoubleSyncValue maxMass = new DoubleSyncValue(() -> multiblock.getTier().maxMass);
         DoubleSyncValue temperature = new DoubleSyncValue(multiblock::getStarTemperature);
+        DoubleSyncValue idealTemperature = new DoubleSyncValue(multiblock::getIdealTemperature);
+        DoubleSyncValue pressure = new DoubleSyncValue(star::pressureRatio);
         DoubleSyncValue maxTemperature = new DoubleSyncValue(multiblock::getMaxTemperature);
         DoubleSyncValue efficiency = new DoubleSyncValue(multiblock::getEfficiency);
         DoubleSyncValue energy = new DoubleSyncValue(multiblock::getStoredEnergy);
@@ -72,6 +74,8 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("starMass", mass);
         syncManager.syncValue("starMaxMass", maxMass);
         syncManager.syncValue("starTemperature", temperature);
+        syncManager.syncValue("starIdealTemperature", idealTemperature);
+        syncManager.syncValue("starPressure", pressure);
         syncManager.syncValue("starMaxTemperature", maxTemperature);
         syncManager.syncValue("starEfficiency", efficiency);
         syncManager.syncValue("starEnergy", energy);
@@ -102,7 +106,15 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         });
         addLine(
             terminal,
-            hot,
+            lit::getBoolValue,
+            () -> text(
+                "temperature_ideal",
+                Math.round(temperature.getDoubleValue()),
+                Math.round(idealTemperature.getDoubleValue())));
+        addLine(terminal, lit::getBoolValue, () -> text("pressure", Math.round(100 * pressure.getDoubleValue())));
+        addLine(
+            terminal,
+            small,
             () -> color(temperature.getDoubleValue() / maxTemperature.getDoubleValue())
                 + text("temperature", Math.round(temperature.getDoubleValue()), maxTemperature.getDoubleValue()));
         addLine(terminal, hot, () -> text("mass", mass.getDoubleValue(), maxMass.getDoubleValue()));

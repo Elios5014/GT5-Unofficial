@@ -67,33 +67,37 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
      */
     public enum Reading {
 
-        COOLANT_LOW(Subject.COOLANT),
-        COOLANT_HIGH(Subject.COOLANT),
-        DTR_LOW(Subject.DTR),
-        DTR_HIGH(Subject.DTR),
+        /** Of the ideal one, which is 100%. More coolant lowers it. */
+        TEMPERATURE_RATIO(Subject.COOLANT, "%", true, 100, 50, 150),
+        /** Of the ideal one, which is 100%. More DTR raises it. */
+        PRESSURE_RATIO(Subject.DTR, "%", false, 100, 150, 50),
+        WHITE_FLOW(Subject.WHITE, "L/s", false, 1.6, 0, 4.8),
         WHITE(Subject.WHITE, "%", false, 33, 20, 60),
-        WHITE_STOCK(Subject.WHITE, "L", false, 240, 0, 480),
+        BLACK_FLOW(Subject.BLACK, "L/s", false, 1.6, 0, 4.8),
         BLACK(Subject.BLACK, "%", false, 33, 20, 60),
-        BLACK_STOCK(Subject.BLACK, "L", false, 240, 0, 480),
+        UNIVERSIUM_FLOW(Subject.UNIVERSIUM, "L/s", false, 1.6, 0, 4.8),
         UNIVERSIUM(Subject.UNIVERSIUM, "%", false, 33, 20, 60),
-        UNIVERSIUM_STOCK(Subject.UNIVERSIUM, "L", false, 240, 0, 480),
         LIT(Subject.STAR),
         READY(Subject.STAR),
         INSTABILITY(Subject.SAFETY, "%", true, 10, 0, 100),
-        HEAT(Subject.SAFETY, "%", true, 80, 0, 100),
+        TIME_LEFT(Subject.SAFETY, "s", false, 60, 120, 0),
 
         COOLANT_ERROR("%"),
         COOLANT_STOCK("L"),
         DTR_ERROR("%"),
         DTR_STOCK("L"),
-        WHITE_FLOW("L/s"),
+        WHITE_STOCK("L"),
         FUSION_ERROR("%"),
-        BLACK_FLOW("L/s"),
+        BLACK_STOCK("L"),
         CRAFT_ERROR("%"),
-        UNIVERSIUM_FLOW("L/s"),
+        UNIVERSIUM_STOCK("L"),
         CORE_MISSING,
         ENERGY("EU"),
-        TIME_LEFT("s"),
+        HEAT("%"),
+        COOLANT_LOW,
+        COOLANT_HIGH,
+        DTR_LOW,
+        DTR_HIGH,
         OVERHEATING,
         STOPPING,
         CONDENSING,
@@ -187,10 +191,10 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
     /** The reactor needs a few seconds to find its hatches after a restart. Until then the last signal stays. */
     private static final int STARTUP_TICKS = 200, SILENCE_TICKS = 40;
 
-    private Reading reading = Reading.COOLANT_LOW;
+    private Reading reading = Reading.TEMPERATURE_RATIO;
     private boolean analog;
     /** Where the analog signal is 0 and 15, in any order. */
-    private double from = reading.from, to = reading.to;
+    private double from, to;
     /** What it reads now. */
     private double value = NONE;
     /** Every reading of the last second, or null. */
@@ -199,10 +203,12 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
 
     public MTEStellarSensor(int id, String name, String nameRegional, int tier) {
         super(id, name, nameRegional, tier);
+        useDefaults();
     }
 
     public MTEStellarSensor(String name, int tier, String[] description, ITexture[][][] textures) {
         super(name, tier, description, textures);
+        useDefaults();
     }
 
     @Override
@@ -219,12 +225,16 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         this.reading = reading;
         value = values == null ? NONE : values[reading.ordinal()];
         // The old settings were for something else
+        useDefaults();
+        markDirty();
+    }
+
+    private void useDefaults() {
         threshold = reading.limit;
         inverted = !reading.above;
         analog = false;
         from = reading.from;
         to = reading.to;
-        markDirty();
     }
 
     public double getValue() {
@@ -456,6 +466,8 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
     @Override
     public void loadNBTData(NBTTagCompound tag) {
         super.loadNBTData(tag);
+        // For a reading that no longer exists
+        useDefaults();
         loadConfig(tag);
         value = tag.hasKey("value") ? tag.getDouble("value") : NONE;
     }

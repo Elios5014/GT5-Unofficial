@@ -962,11 +962,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     }
 
     /** A lit star takes every core that arrives, like the other fluids, so that only the flows count. */
-    private void supplyCores() {
+    private void supplyCores(boolean complete) {
         FluidStack[] cores = cores();
         double[] arrived = new double[cores.length];
         // At most one cycle each, so that a full hatch does not empty at once
-        for (int i = 0; i < cores.length; i++) arrived[i] = drain(coreHatches.get(i), cores[i], false);
+        for (int i = 0; i < cores.length && complete; i++) arrived[i] = drain(coreHatches.get(i), cores[i], false);
         star.supply(arrived);
     }
 
@@ -989,9 +989,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return true;
     }
 
-    /** What a lit star burns in one cycle, or nothing at all. */
-    private boolean burnCores() {
-        if (!hasStrangeMatter(star.tier()) || !star.burnCycle()) return false;
+    /** What a full star burns in one cycle. */
+    private boolean burnStrangeMatter() {
+        if (!hasStrangeMatter(star.tier())) return false;
         takeStrangeMatter(star.tier());
         return true;
     }
@@ -1010,8 +1010,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             : 0;
         boolean crafting = mMaxProgresstime > 0;
         star.update(getSeed(), getWorldTime(), mass, getFusionUse(), getCraftUse(), coolantFlow, dtrFlow);
-        if (complete && star.isKeptOn()) supplyCores();
-        if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass)) star.feed(complete && burnCores());
+        if (star.isKeptOn()) supplyCores(complete);
+        if (star.state != DwarfStar.State.STOPPING && star.advanceCycle(mass))
+            star.feed(complete && burnStrangeMatter());
 
         if (star.instability >= 1) {
             star.goOut(true);
@@ -1027,8 +1028,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
         // Whatever it does not export pays for the crafts
         storedEnergy = StellarTier.ENERGY_CAPACITY;
-        temperature = star.tier()
-            .temperature(star.heat);
+        temperature = star.temperature();
         int exportTicks = Math.max(0, 20 - craftingTicks);
         craftingTicks = 0;
         horizonMade = 0;
@@ -1284,13 +1284,14 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             case MASS -> getStarMass();
             case MASS_TARGET -> massTarget;
             case TEMPERATURE -> temperature;
+            case TEMPERATURE_RATIO -> 100 * temperature / getIdealTemperature();
             case HEAT -> 100 * temperature / getMaxTemperature();
             case COOLANT -> perSecond(getCoolantFlow());
             case COOLANT_STOCK -> held(Bay.COOLANT);
             case DTR_STOCK -> held(Bay.DTR);
-            case WHITE_STOCK -> held(Bay.WHITE) + star.reserve[DwarfStar.WHITE];
-            case BLACK_STOCK -> held(Bay.BLACK) + star.reserve[DwarfStar.BLACK];
-            case UNIVERSIUM_STOCK -> held(Bay.UNIVERSIUM) + star.reserve[DwarfStar.UNIVERSIUM];
+            case WHITE_STOCK -> held(Bay.WHITE);
+            case BLACK_STOCK -> held(Bay.BLACK);
+            case UNIVERSIUM_STOCK -> held(Bay.UNIVERSIUM);
             case STRANGE_STOCK -> held(Bay.STRANGE);
             case FUSION_IDEAL -> lit ? ideal(fusionAim()) : MTEStellarSensor.NONE;
             case FUSION_ERROR -> lit ? distance(fusionAim()) : MTEStellarSensor.NONE;
@@ -1402,7 +1403,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         if (hatches.isEmpty()) return Bay.State.NO_HATCH;
         // A regulated flow leaves the hatch empty between two seconds
         if (bay == Bay.COOLANT && getCoolantFlow() > 0 || bay == Bay.DTR && star.isLit() && star.dtr > 0
-            || bay.isCore() && bay != Bay.STRANGE && star.isLit() && star.reserve[bay.core()] > 0) return Bay.State.FED;
+            || bay.isCore() && bay != Bay.STRANGE && star.isLit() && star.isFed(bay.core())) return Bay.State.FED;
         for (FluidStack fluid : accepted(bay)) if (drain(hatches, fluid, true) > 0) return Bay.State.FED;
         for (MTEHatchInput hatch : validMTEList(hatches)) {
             if (hatch.getFluidAmount() > 0) return Bay.State.WRONG_FLUID;
@@ -1425,14 +1426,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private StellarReadout.Gauge[] readGauges() {
         boolean dwarf = star.isLit();
         float max = (float) getMaxTemperature();
+        double ideal = getIdealTemperature();
         float none = Float.NaN;
         StellarReadout.Gauge[] gauges = new StellarReadout.Gauge[StellarReadout.Constant.VALUES.length];
         Arrays.fill(gauges, StellarReadout.Gauge.NONE);
         gauges[StellarReadout.Constant.TEMPERATURE.ordinal()] = new StellarReadout.Gauge(
             Math.round(temperature),
-            none,
-            none,
-            dwarf ? none : (float) (StellarTier.OVERHEATING * max),
+            dwarf ? Math.round(ideal) : none,
+            dwarf ? Math.round(ideal / (1 + star.window())) : none,
+            Math.round(dwarf ? ideal / (1 - star.window()) : StellarTier.OVERHEATING * max),
             max);
         gauges[StellarReadout.Constant.COOLANT.ordinal()] = dwarf ? flowGauge(star.coolant, star.coolantTarget)
             : new StellarReadout.Gauge(perSecond(coolantFlow), none, none, none, perSecond(MAX_COOLANT_FLOW));
@@ -1626,9 +1628,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return temperature;
     }
 
-    /** L/s of the three cores together. */
+    /** What the star needs, in L/s of the three cores together. */
     public double getBurnRate() {
         return star.isLit() ? star.burnRate(getStarMass()) : 0;
+    }
+
+    /** Where the yield is the best for a lit star, and 100% for a Tier I core. */
+    public double getIdealTemperature() {
+        return star.isLit() ? temperature / star.temperatureRatio()
+            : StellarTier.FUSION_IDEAL_HEAT * getMaxTemperature();
     }
 
     public double getMaxTemperature() {

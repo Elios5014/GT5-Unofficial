@@ -17,11 +17,12 @@ With all three, light the star from {white:Star Controls} in the GUI
 It exports up to {green:10^15 EU/t} to the wireless network, or powers the fusion for free
 It burns {white:48 L} of their molten materials every {white:10 s} at full load, each from its own bay in the right wall
 The bonus to the speed of crafts grows with the {white:load}, from none at {white:0%} to all of it at {white:100%}
-Each core gets its part of the three flows that arrive in their bays, from {white:20%} to {white:60%}. The star takes all that arrives, and stores a little
+Each core gets its part of the three flows that arrive in their bays, from {white:20%} to {white:60%}. The star takes all that arrives and stores nothing
 {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
 A yield above {white:100%} makes the crafts up to {green:20%} faster instead of adding outputs
 The hologram shows the ideal mix of the running fusion. Its module {white:lags} when the star lacks {white:White Dwarf}, and {white:runs ahead} when it has too much
-Keep molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR)} near their moving targets, shown in the GUI
+Molten {blue:Eternity} {blue:cools} the star, and {light_purple:Dimensionally Transcendent Residue (DTR)} {light_purple:confines} it. Keep its temperature and its pressure near their ideal, where the yield is the best
+Without enough of a core it {white:shrinks} to what the flows can feed, and a {white:starving} star slowly gets {red:unstable}
 Out of the safe window the star gets {red:unstable}: no recipe starts above {red:70%}
 At {red:100%} it is lost and cools down for {red:5 minutes}. Breaking the controller also loses it
 It waits, with its crafts, while its docks are not in loaded chunks

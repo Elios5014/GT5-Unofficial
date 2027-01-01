@@ -59,8 +59,9 @@ public enum StellarTier {
         return RADIUS * Math.pow(mass, 0.4);
     }
 
+    /** The ideal one of a lit star. Without coolant it gets twice as hot, up to the maximum. */
     public double temperature(double heatTuning) {
-        return SUN_TEMPERATURE * Math.pow(maxTemperature / SUN_TEMPERATURE, heatTuning);
+        return SUN_TEMPERATURE * Math.pow(maxTemperature / 2 / SUN_TEMPERATURE, heatTuning);
     }
 
     /** Temperature needed by a fusion recipe, from 15 MK for the easiest ones to 150 MK for 6 billion EU. */
@@ -107,6 +108,9 @@ public enum StellarTier {
         double limited = Math.min(1, heat);
         return 1.2 - 0.5 * limited * limited;
     }
+
+    /** Tier I: where the yield is 100%, as a part of the maximum temperature. */
+    static final double FUSION_IDEAL_HEAT = Math.sqrt(0.4);
 
     /**
      * The highest yield that the star can pay.

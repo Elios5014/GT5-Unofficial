@@ -32,7 +32,7 @@ class StellarTierTest {
     void tuningWidensTheSafeWindow() {
         assertEquals(0.05, STAR.safeWindow(0, 0), 1e-9);
         assertEquals(0.15, STAR.safeWindow(0, 1), 1e-9);
-        assertEquals(3500, STAR.temperature(1), 1e-6);
+        assertEquals(1750, STAR.temperature(1), 1e-6);
     }
 
     @Test

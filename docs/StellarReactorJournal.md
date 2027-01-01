@@ -2,6 +2,34 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 23 : la température pour le coolant, la pression pour le DTR
+
+**Demandé par R** : lire le coolant par la température, le DTR par une autre grandeur, et gérer les dwarf matters et l'Universium par leur débit, sans la réserve.
+
+**Fait**
+- La température d'une étoile allumée dépend enfin du coolant. Avant, seul le White Dwarf la fixait. Elle vaut sa température idéale quand le débit est bon, et le double au plus sans coolant.
+- Le White Dwarf fixe la température idéale, de 15 MK à la moitié du maximum, pour que l'étoile ait la place de chauffer.
+- Le DTR confine l'étoile : son débit donne la pression du cœur, à 100 % quand il est bon.
+- Le capteur lit les deux en pourcentage de l'idéal. Au-dessus de 100 % de température, ouvrir la vanne de coolant. Sous 100 % de pression, ouvrir celle de DTR. C'est le réglage d'origine, et il reste bon quand le mélange change.
+- Pour le cœur du palier I, 100 % est la température où le rendement vaut 100 %.
+- White Dwarf, Black Dwarf et Universium : débit, et part dans l'étoile.
+- Sécurité : instabilité, et temps restant.
+- Le contrôleur et les panneaux montrent la température idéale. Le contrôleur montre aussi la pression.
+
+**La réserve de 480 L disparaît** (R : « il faut surtout que l'étoile mette du temps à atteindre un stade critique »)
+- L'étoile ne stocke plus rien. Sa masse suit ce que ses débits nourrissent : avec la moitié des débits, elle rétrécit à un peu plus de la moitié.
+- Une livraison toutes les 10 secondes suffit pour garder une étoile pleine.
+- Un cœur coupé se ressent tout de suite : l'étoile rétrécit, puis ne produit plus, puis devient lentement instable à sa masse minimale.
+- Simulation, tous les cœurs coupés à pleine charge : état critique (70 %) après 5 min 20 s pour la naine et 11 min 40 s pour l'étoile complète. Perte après 8 min 20 s et 14 min 40 s.
+- Remettre les débits la fait repartir. L'éteindre proprement reste possible.
+
+Une vanne et un capteur par fluide suffisent toujours, à pleine charge : l'instabilité reste sous 4 % pour la naine et sous 35 % pour l'étoile complète (simulation d'une heure).
+
+**À valider**
+- Une étoile privée d'un cœur finit par être perdue. Avant, elle attendait sans fin à sa masse minimale.
+- Les 10 minutes de dérive à la masse minimale.
+- Un capteur déjà posé sur une grandeur retirée revient à la température.
+
 ## 2027-01-01, version 22 : deux boutons par catégorie
 
 **Demandé par R** : garder les icônes du capteur, mais avec moins de choix sous chacune.

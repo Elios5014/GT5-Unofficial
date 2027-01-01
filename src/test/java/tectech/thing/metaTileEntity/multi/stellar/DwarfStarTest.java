@@ -54,8 +54,8 @@ class DwarfStarTest {
         double worst = 0;
         for (int second = 0; second < 3600; second++) {
             double mass = tier.mass(1, tier.maxMass, second * 20);
-            if (star.read(MTEStellarSensor.Reading.COOLANT_LOW) > 0) hatch[0] += coolantSupply;
-            if (star.read(MTEStellarSensor.Reading.DTR_LOW) > 0) hatch[1] += dtrSupply;
+            if (star.read(MTEStellarSensor.Reading.TEMPERATURE_RATIO) > 100) hatch[0] += coolantSupply;
+            if (star.read(MTEStellarSensor.Reading.PRESSURE_RATIO) < 100) hatch[1] += dtrSupply;
             double coolant = Math.min(hatch[0], DwarfStar.MAX_INTAKE * star.coolantTarget),
                 dtr = Math.min(hatch[1], DwarfStar.MAX_INTAKE * star.dtrTarget);
             hatch[0] -= coolant;
@@ -77,24 +77,39 @@ class DwarfStarTest {
         assertEquals(DwarfStar.COOLDOWN_SECONDS, star.cooldown);
     }
 
-    @Test
-    void aFullStarNeedsACoreEveryTenSeconds() {
-        DwarfStar star = lit();
-        int cores = 0;
-        for (int second = 0; second < 100; second++) {
-            if (star.advanceCycle(10)) {
-                star.feed(true);
-                cores++;
-            }
+    /** Seconds of a full star until it is critical and lost, or -1, once its supply changes after ten minutes. */
+    private static int[] run(StellarTier tier, double part) {
+        DwarfStar star = new DwarfStar();
+        star.ignite(tier);
+        star.setLoad(100);
+        double mass = 1;
+        int critical = -1;
+        for (int second = 0; second < 3000; second++) {
+            double supply = second < 600 ? 1 : part;
+            // Every ten seconds
+            star.supply(second % 10 == 0 ? new double[] { 21.6 * supply, 14.4 * supply, 12 * supply } : new double[3]);
+            if (star.advanceCycle(mass)) star.feed(true);
+            mass = tier.mass(mass, star.targetMass(), 20);
+            // Regulated
+            double coolant = star.temperatureRatio() > 1 ? 2 * star.coolantTarget : 0;
+            star.update(SEED, second * 20L, mass, 0, 0, coolant, star.pressureRatio() < 1 ? 2 * star.dtrTarget : 0);
+            if (second == 599) assertEquals(tier.maxMass, mass, 1e-6);
+            if (critical < 0 && star.instability >= StellarTier.CRITICAL_INSTABILITY) critical = second - 600;
+            if (star.instability >= 1) return new int[] { critical, second - 600 };
         }
-        assertTrue(cores >= 9 && cores <= 10, cores + " cores");
-        while (!star.advanceCycle(10)) assertTrue(star.produces());
-        star.feed(false);
-        assertTrue(star.produces(), "a late core");
-        for (int second = 0; second < 5; second++) star.advanceCycle(10);
-        star.feed(false);
-        assertFalse(star.produces());
-        assertEquals(1, star.targetMass());
+        assertEquals(0.45, star.mix[DwarfStar.WHITE], 0.01);
+        assertEquals(tier.maxMass * Math.min(1, part / 0.9), mass, tier.maxMass * 0.12);
+        return new int[] { critical, -1 };
+    }
+
+    @Test
+    void aStarShrinksToItsSupplyAndStarvesSlowly() {
+        for (StellarTier tier : new StellarTier[] { StellarTier.DWARF, StellarTier.STAR }) {
+            assertEquals(-1, run(tier, 1)[1]);
+            assertEquals(-1, run(tier, 0.5)[1]);
+            int[] cut = run(tier, 0);
+            assertTrue(cut[0] > 300, tier + " critical after " + cut[0] + " s");
+        }
     }
 
     @Test
@@ -116,29 +131,10 @@ class DwarfStarTest {
     }
 
     @Test
-    void exactFlowsFeedTheStarAndMissingOnesDoNot() {
-        for (double universium : new double[] { 1.2, 0 }) {
-            DwarfStar star = lit();
-            int fed = 0;
-            for (int second = 0; second < 3600; second++) {
-                // Regulators that deliver every five seconds
-                star.supply(second % 5 == 0 ? new double[] { 10.8, 7.2, 5 * universium } : new double[3]);
-                if (star.advanceCycle(10)) {
-                    boolean burned = star.burnCycle();
-                    star.feed(burned);
-                    if (burned) fed++;
-                }
-            }
-            assertTrue(universium > 0 ? fed > 340 : fed == 0, fed + " cycles");
-            if (universium > 0) assertEquals(0.45, star.mix[DwarfStar.WHITE], 0.01);
-        }
-    }
-
-    @Test
     void theMixStaysWhenNothingArrives() {
         DwarfStar star = lit();
         // One pulse every ten seconds
-        for (int second = 0; second < 600; second++) {
+        for (int second = 0; second < 3000; second++) {
             star.supply(second % 10 == 0 ? new double[] { 24, 12, 12 } : new double[3]);
         }
         assertEquals(0.5, star.offered[DwarfStar.WHITE], 1e-9);

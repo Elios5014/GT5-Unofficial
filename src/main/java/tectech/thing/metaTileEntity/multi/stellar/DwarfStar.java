@@ -20,14 +20,16 @@ public final class DwarfStar {
     /** Part of the star that each cycle renews. */
     private static final double RENEWAL = 0.05;
     private static final int CYCLE_SECONDS = 10;
-    /** In cycles. A delivery may come a little late. */
+    /** In cycles. Strange Matter may come a little late. */
     private static final double STARVED = 1.5;
     /** Per second. A heavy star reacts slowly, so that switched supplies can hold its smaller window. */
     private static final double FLOW_SMOOTHING = 0.2, HEAVY_FLOW_SMOOTHING = 0.06;
     /** Per second. Pumps and buses rarely deliver every second. */
-    private static final double SUPPLY_SMOOTHING = 0.05;
-    /** Ten cycles of all cores together. */
-    private static final double MAX_RESERVE_MB = 10 * CYCLE_MB;
+    private static final double SUPPLY_SMOOTHING = 0.02;
+    /** Part of the flow that is enough, so that a supply every ten seconds holds a full star. */
+    private static final double ENOUGH = 0.9;
+    /** For a star at its lowest mass and without cores to get from stable to lost. */
+    private static final int STARVING_SECONDS = 600;
     /** In mB/s, for all cores. Less tells nothing about the mix. */
     private static final double MIN_SUPPLY = 0.01;
     /** Times the target. The star swallows far more than it needs, so that no excess waits in the hatches. */
@@ -42,7 +44,7 @@ public final class DwarfStar {
     public enum State {
         OUT,
         LIT,
-        /** A core is missing: it stays at its lowest mass and produces nothing. */
+        /** A core is missing: it shrinks to its lowest mass, produces nothing, and then slowly gets unstable. */
         HOLDING,
         /** It goes back to its lowest mass, and out once it is stable. */
         STOPPING
@@ -57,12 +59,12 @@ public final class DwarfStar {
     public final double[] mix = { 1D / 3, 1D / 3, 1D / 3 };
     /** What arrives for each core, in mB/s, and the mix that it makes. */
     public final double[] flows = new double[3], offered = { 1D / 3, 1D / 3, 1D / 3 };
-    /** What it holds of each core, in mB, so that uneven supplies and a new load do not starve it. */
-    public final double[] reserve = new double[3];
     /** What the star really has. They follow the mix and jobs slowly, so that automation can react. */
     public double heat, density, use, fusion, metalworking, coolant, dtr;
     public double coolantTarget, dtrTarget, instability;
     private double cycle;
+    /** Without cores, and too small to shrink any more. */
+    private boolean starving;
 
     /** Of the star that burns, or of the last one. */
     public StellarTier tier() {
@@ -82,13 +84,13 @@ public final class DwarfStar {
         return state == State.LIT;
     }
 
-    /** It starts on its targets, which leaves a few seconds for the flows to arrive. */
+    /** It starts on its targets, which leaves a little time for the flows to arrive. */
     void ignite(StellarTier tier) {
         this.tier = tier;
         state = State.LIT;
         heat = density = use = fusion = metalworking = instability = cycle = 0;
         Arrays.fill(mix, 1D / 3);
-        Arrays.fill(reserve, 0);
+        for (int i = 0; i < flows.length; i++) flows[i] = offered[i] * CYCLE_MB / CYCLE_SECONDS;
         coolant = coolantTarget = tier.coolantTarget(1, 0, 0, 0, 0, 0);
         dtr = dtrTarget = tier.dtrTarget(1, 0, 0, 0, 0, 0);
     }
@@ -111,7 +113,7 @@ public final class DwarfStar {
     }
 
     /**
-     * One second of supply, which sets the mix of the next cycles. What does not fit in the reserve is lost.
+     * One second of supply, which sets the mix of the next cycles and the mass that the star can keep.
      *
      * @param arrived in mB, for each core
      */
@@ -119,10 +121,30 @@ public final class DwarfStar {
         double total = 0;
         for (int i = 0; i < flows.length; i++) {
             total += flows[i] += SUPPLY_SMOOTHING * (arrived[i] - flows[i]);
-            reserve[i] = Math.min(MAX_RESERVE_MB, reserve[i] + arrived[i]);
         }
         // The last mix stays when nothing arrives
         if (total > MIN_SUPPLY) System.arraycopy(offeredMix(flows), 0, offered, 0, offered.length);
+        if (state != State.STOPPING) state = litState();
+    }
+
+    private State litState() {
+        return fuel() * tier.maxMass < 1 ? State.HOLDING : State.LIT;
+    }
+
+    /** Whether enough of a core arrives for the load. */
+    boolean isFed(int core) {
+        double wanted = Math.max(1, tier.maxMass * load / 100D);
+        return flows[core] >= ENOUGH * offered[core] * burnRate(wanted);
+    }
+
+    /** The part of a full star that its cores can feed. The scarcest one sets it. */
+    private double fuel() {
+        if (cycle >= STARVED) return 0;
+        double fuel = 1;
+        for (int i = 0; i < flows.length; i++) {
+            fuel = Math.min(fuel, flows[i] / (ENOUGH * offered[i] * CYCLE_MB / CYCLE_SECONDS));
+        }
+        return fuel;
     }
 
     /** The shares of the flows, where each core gets 20% to 60%. */
@@ -152,14 +174,7 @@ public final class DwarfStar {
         return new int[] { white, black, CYCLE_MB - white - black };
     }
 
-    /** Takes the cores of a cycle from the reserve, or none at all. */
-    boolean burnCycle() {
-        for (int i = 0; i < reserve.length; i++) if (reserve[i] < CYCLE_MB * offered[i]) return false;
-        for (int i = 0; i < reserve.length; i++) reserve[i] -= CYCLE_MB * offered[i];
-        return true;
-    }
-
-    /** What it burns of the three cores together, in mB/s. */
+    /** What a star of this mass needs of the three cores together, in mB/s. */
     double burnRate(double mass) {
         return CYCLE_MB * mass / tier.maxMass / CYCLE_SECONDS;
     }
@@ -194,27 +209,29 @@ public final class DwarfStar {
 
     /** A star that waited for its cores still waits for them when it goes on. */
     void setStopping(boolean stopping) {
-        state = stopping ? State.STOPPING : cycle >= STARVED ? State.HOLDING : State.LIT;
+        state = stopping ? State.STOPPING : litState();
     }
 
     double targetMass() {
-        return state == State.LIT ? Math.max(1, tier.maxMass * load / 100) : 1;
+        if (state != State.LIT) return 1;
+        // In steps, so that uneven supplies do not move it all the time
+        double fed = Math.floor(50 * fuel() + 1e-9) / 50;
+        return Math.max(1, tier.maxMass * Math.min(load / 100D, fed));
     }
 
-    /** True when the star needs a new core from each anchor. */
+    /** True when the star has burnt the cores of a cycle. The full star then needs Strange Matter. */
     boolean advanceCycle(double mass) {
         cycle += mass / tier.maxMass / CYCLE_SECONDS;
         return cycle >= 1;
     }
 
-    /** @param burned whether the star just took the cores of a cycle */
+    /** @param burned whether the star got what it needed for the cycle */
     void feed(boolean burned) {
         if (burned) {
             // A late one catches up, but not for long
             cycle = Math.min(1, cycle - 1);
             for (int i = 0; i < mix.length; i++) mix[i] += RENEWAL * (offered[i] - mix[i]);
         }
-        if (state != State.STOPPING) state = burned || cycle < STARVED ? State.LIT : State.HOLDING;
     }
 
     /**
@@ -237,9 +254,12 @@ public final class DwarfStar {
         dtr += (Math.min(dtrFlow, 2 * dtrTarget) - dtr) * smoothing;
         coolantTarget = tier.coolantTarget(mass, use, fusion, heat, density, StellarTier.drift(seed, time, heat));
         dtrTarget = tier.dtrTarget(mass, use, metalworking, heat, density, StellarTier.drift(~seed, time, heat));
+        double before = instability;
         for (int tick = 0; tick < 20; tick++) {
             instability = StellarTier.nextInstability(instability, coolant, coolantTarget, dtr, dtrTarget, window());
         }
+        starving = state == State.HOLDING && mass <= 1;
+        if (starving) instability = Math.min(1, Math.max(instability, before + 1D / STARVING_SECONDS));
     }
 
     private static double approach(double value, double target, double step) {
@@ -312,9 +332,25 @@ public final class DwarfStar {
 
     private int secondsToLoss() {
         double excess = flowError() - window();
-        if (!isLit() || excess <= 1e-9 || instability == 0) return 0;
-        double ticks = (1 - instability) * StellarTier.COLLAPSE_TICKS / Math.min(1, excess / 0.3);
-        return Math.max(1, (int) Math.ceil(ticks / 20));
+        if (!isLit() || instability == 0 || excess <= 1e-9 && !starving) return 0;
+        double seconds = StellarTier.COLLAPSE_TICKS / 20D / Math.min(1, Math.max(0, excess) / 0.3);
+        if (starving) seconds = Math.min(seconds, STARVING_SECONDS);
+        return Math.max(1, (int) Math.ceil((1 - instability) * seconds));
+    }
+
+    /** In megakelvins. White Dwarf sets the ideal one, and the star gets hotter when it lacks coolant. */
+    double temperature() {
+        return tier.temperature(heat) * temperatureRatio();
+    }
+
+    /** 1 is ideal, up to 2 without coolant. */
+    double temperatureRatio() {
+        return coolant > coolantTarget / 2 ? coolantTarget / coolant : 2;
+    }
+
+    /** DTR confines the star. 1 is ideal. */
+    public double pressureRatio() {
+        return dtrTarget > 0 ? dtr / dtrTarget : 1;
     }
 
     /** What a sensor reads of a lit star. Flows warn halfway to the edge of the safe window. */
@@ -328,6 +364,8 @@ public final class DwarfStar {
             case COOLANT_HIGH -> error(coolant, coolantTarget) > margin ? 1 : 0;
             case DTR_LOW -> error(dtr, dtrTarget) < -margin ? 1 : 0;
             case DTR_HIGH -> error(dtr, dtrTarget) > margin ? 1 : 0;
+            case TEMPERATURE_RATIO -> 100 * temperatureRatio();
+            case PRESSURE_RATIO -> 100 * pressureRatio();
             case INSTABILITY -> 100 * instability;
             case TIME_LEFT -> secondsToLoss() > 0 ? secondsToLoss() : MTEStellarSensor.NONE;
             case DENSITY -> 100 * density;
@@ -359,7 +397,6 @@ public final class DwarfStar {
         for (int i = 0; i < mix.length; i++) tag.setDouble("mix" + i, mix[i]);
         for (int i = 0; i < offered.length; i++) tag.setDouble("offered" + i, offered[i]);
         for (int i = 0; i < flows.length; i++) tag.setDouble("flow" + i, flows[i]);
-        for (int i = 0; i < reserve.length; i++) tag.setDouble("reserve" + i, reserve[i]);
         tag.setDouble("heat", heat);
         tag.setDouble("density", density);
         tag.setDouble("use", use);
@@ -386,7 +423,6 @@ public final class DwarfStar {
         if (tag.hasKey("offered0")) {
             for (int i = 0; i < offered.length; i++) offered[i] = tag.getDouble("offered" + i);
             for (int i = 0; i < flows.length; i++) flows[i] = tag.getDouble("flow" + i);
-            for (int i = 0; i < reserve.length; i++) reserve[i] = tag.getDouble("reserve" + i);
         }
         heat = tag.getDouble("heat");
         density = tag.getDouble("density");
