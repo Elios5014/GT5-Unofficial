@@ -24,6 +24,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.io.ByteArrayDataInput;
+import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -168,6 +169,12 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
                         .hint(1)
                         .buildAndChain(module.process.casing.asElement())))
             .build();
+    }
+
+    /** The recess of the dock holds it one way only, and the star aims at the top of this shape. */
+    @Override
+    protected IAlignmentLimits getInitialAlignmentLimits() {
+        return (d, r, f) -> d.offsetY == 0 && r.isNotRotated() && f.isNotFlipped();
     }
 
     @Override

@@ -12,7 +12,7 @@ final class StellarModuleShapes {
     // spotless:off
     static final String[][] BENDING = {
         { "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "  KKKKKKK  " },
-        { "           ", "           ", "           ", "           ", "           ", "           ", "           ", "XT  X~X  TX", "XTKXXXXXKTX" },
+        { "           ", "           ", "           ", "           ", "           ", "           ", "           ", "XT  X~X  TX", " TKXXXXXKT " },
         { "           ", "           ", "           ", "           ", "OT       TO", "XT       TX", "XT       TX", "XTXLLLLLXTX", "XTKKKKKKKTX" },
         { "           ", "           ", "           ", "XT       TX", "XT       TX", "XT       TX", "XT       TX", "XT       TX", "XTKKKKKKKTX" },
         { "           ", "O   XXX   O", "XT       TX", "XT       TX", "XT       TX", "XT       TX", "PT       TP", "XT       TX", "XTKKKKKKKTX" },
@@ -20,7 +20,7 @@ final class StellarModuleShapes {
         { "           ", "O   XXX   O", "XT       TX", "XT       TX", "XT       TX", "XT       TX", "PT       TP", "XT       TX", "XTKKKKKKKTX" },
         { "           ", "           ", "           ", "XT       TX", "XT       TX", "XT       TX", "XT       TX", "XT       TX", "XTKKKKKKKTX" },
         { "           ", "           ", "           ", "           ", "OT       TO", "XT       TX", "XT       TX", "XTXXXXXXXTX", "XTKKKKKKKTX" },
-        { "           ", "           ", "           ", "           ", "           ", "           ", "           ", "XT       TX", "XTKKKKKKKTX" },
+        { "           ", "           ", "           ", "           ", "           ", "           ", "           ", "XT       TX", " TKKKKKKKT " },
         { "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "  KKKKKKK  " } };
 
     static final String[][] WIREMILL = {
@@ -91,6 +91,24 @@ final class StellarModuleShapes {
     // spotless:on
 
     private StellarModuleShapes() {}
+
+    /**
+     * Where the plasma of the star lands: the middle of the top of the module, as {a, b, c}, with b from the bottom.
+     */
+    static float[] receiver(String[][] shape) {
+        float a = 0, c = 0;
+        int blocks = 0;
+        for (int i = 0; i < shape.length; i++) {
+            String row = shape[i][0];
+            for (int j = 0; j < row.length(); j++) {
+                if (row.charAt(j) == ' ') continue;
+                a += j;
+                c += i;
+                blocks++;
+            }
+        }
+        return new float[] { a / blocks, shape[0].length, c / blocks };
+    }
 
     /** From the top. */
     static int controllerB(String[][] shape) {

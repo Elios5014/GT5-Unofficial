@@ -1,6 +1,6 @@
 Shapes metal with the pressure of a {light_purple:full star}
 {gold:{hr}}
-Stands on the lit berth in front of a dock of a {white:Stellar Confinement Reactor}, controller towards the star. Four berths, for any mix of craft modules
+Stands in the lit recess on the bow of a dock of a {white:Stellar Confinement Reactor}, controller towards the star. Four berths, for any mix of craft modules
 Project the reactor to see where its controller goes
 {gold:{hr}}
 Uses {green:no EU}: the star exports nothing while a module or the fusion works

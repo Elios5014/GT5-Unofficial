@@ -27,7 +27,8 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 - **Shader preview:** R accepted its direction on 2026-12-31 and asked for a version in game-style blocks. The block design below is awaiting validation.
 - **Ring:** ribbons of light drawn by a shader, about 70 blocks wide. The modules pin it in place and the star drags it inward between them. The bend is mild in Tier I and strong in Tier II.
 - **Modules:** four sleek craft, about 26 blocks long, that orbit slowly with their noses toward the star, each on a tilted orbit of its own. The White and Black Dwarf modules lag or run ahead when the mix is off **(decided)**. Each has its own silhouette and color once awake. In Tier I all four are plain. In Tier 1.5 the first three wake up, and the fourth wakes in Tier II.
-- **Spacetime grid:** a gravity sheet below and a 3D lattice around the star. Both bend with star mass and shake with instability.
+- **Spacetime grid:** a gravity sheet below and a 3D lattice around the star. Both bend with star mass and shake with instability. The lines stay faint and fade near the eye, so that the machines stand out.
+- **Energy arcs:** thin plasma from the star to each craft module that works, in the star's color and brighter with its speed.
 - **Built blocks:** four docks, 54 blocks from the star along the axes and 34 blocks below it, so that the modules orbit above them, and a control deck on one diagonal. About 145 blocks across and about 18,000 blocks at Tier II, against 127 across for the Forge of the Gods. All parts sit on the block grid, and each module fits its dock without overlap.
 - **Module sizes (blocks):** plain 11x11x25, White Dwarf 21x13x30, Black Dwarf 15x15x27, Universium 11x11x29 plus a 23-wide spinning ring, Strange Matter: three white pods around a spine with a small green core.
 - **Take-off:** as the Forge of the Gods does with its rings, the controller swaps a docked module's blocks for air and renders the same layout as a moving model (`StructureVBO`). On shutdown the module lands and the blocks come back. Hatches stay in the control room and on the console beside each dock, never on a flying module. Losing the chunk, the controller or the server while modules fly must not lose or duplicate blocks.
@@ -221,7 +222,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 
 - **Decided:** each craft has its own module, with its own controller and its own shape: Bending, Wiremill, Cutting, Lathe, Extruder and Forge. Each runs the existing recipes of its machine. Each is an open machine on a base of 11x11, with a shape of its own around its tool, which a shader draws. Its casing is that of the machine that does the same job earlier in the pack, clad in White and Black Dwarf Matter: six new casings. **Built.**
 - **(P)** There is no separate Fusion Module: the reactor itself already runs the fusion recipes, at the same time as the modules.
-- One lit berth on the star side of each dock, so four modules at a time out of six, in any combination, duplicates included **(decided)**. They are optional and Tier II only.
+- One lit recess on the bow of each dock, flush with its deck and between two consoles, so four modules at a time out of six, in any combination, duplicates included **(decided)**. They are optional and Tier II only.
 - Each module costs half of what the single Metalworking Module did, plus the UXV part of its machine: pistons, motors, emitters, robot arms, pumps or field generators **(P)**.
 - Each module has its own item and fluid hatches.
 

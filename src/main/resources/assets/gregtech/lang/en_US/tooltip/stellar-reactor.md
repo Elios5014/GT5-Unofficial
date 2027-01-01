@@ -27,7 +27,7 @@ It waits, with its crafts, while its docks are not in loaded chunks
 {gold:{hr}}
 {light_purple:Full Star:} needs a {green:Strange Matter} anchor on the fourth dock
 Also burns {white:16 L} of {green:Metastable Strange Matter} every {white:10 s} at full load
-Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster and up to four {white:Stellar Craft Modules}, on the lit berths in front of the docks
+Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster and up to four {white:Stellar Craft Modules}, in the lit recesses on the bows of the docks
 The orbit of the {gold:Black Dwarf} module shows in the same way how far the mix is from the craft chosen in {white:Star Controls}
 Its safe window is half as wide, and a lost star cools down for {red:15 minutes}
 With a {white:Condensation Core} in the controller slot, it can stop any export and craft
@@ -35,7 +35,7 @@ to make up to {green:40 L/s} of {gold:Metastable Horizon Matter}. This takes {wh
 The more {blue:Universium} in the mix, up to {white:50%}, the more {gold:Horizon Matter}
 {gold:{hr}}
 {white:Heat Sensor Hatches} read the core. {white:Stellar Sensor Hatches} read the star, and {white:Stellar Control Hatches} set it by redstone
-The console of each dock takes them too, and the cores of its module. Its panel shows what the module gives to the star
+The two consoles of each dock take them too, and the one with a panel takes the cores of its module. The panel shows what the module gives to the star
 To build an anchor, take the plain module of its dock apart
 Then project the structure with {white:2 to 5} hologram projectors in hand
 Never overclocks

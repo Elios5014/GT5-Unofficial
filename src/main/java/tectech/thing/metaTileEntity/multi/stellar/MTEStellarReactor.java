@@ -154,15 +154,15 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final String ANCHOR = "anchor_";
 
     // Structure offsets (a, b, c) from the controller
-    private static final int STAR_A = 39, STAR_B = -44, STAR_C = 39;
+    static final int STAR_A = 39, STAR_B = -44, STAR_C = 39;
     /** High enough for the tilted orbits of the modules to clear the docks. */
     static final int STAR_ABOVE_DOCKS = 34;
     private static final int DOCK_DISTANCE = 54, DOCK_B = STAR_B + STAR_ABOVE_DOCKS;
     // The dock around the star, one per quarter turn
     private static final int[] DOCK_A = { 0, 1, 0, -1 };
     private static final int[] DOCK_C = { -1, 0, 1, 0 };
-    /** The controller of a craft module, on the berth of each dock: from the star, and below the controller. */
-    private static final int METALWORKS_DISTANCE = 28, METALWORKS_B = 5, METALWORKS_HINT = 8;
+    /** The controller of a craft module, on the bow of each dock: from the star, and below the controller. */
+    static final int METALWORKS_DISTANCE = 28, METALWORKS_B = 1, METALWORKS_HINT = 8;
     private static final int CHUNK_CHECK_RADIUS = DOCK_DISTANCE + 18;
 
     private static final IStructureDefinition<MTEStellarReactor> STRUCTURE_DEFINITION = createDefinition();
@@ -232,7 +232,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final int HOLOGRAM_B = -3, HOLOGRAM_C = -3;
     private static final int ROOM_RENDER_DISTANCE = 64;
     /** The middle of the panel of the first dock: from the star, and below the middle of the dock. */
-    private static final int CONSOLE_A = 9, CONSOLE_B = 13, CONSOLE_C = -26;
+    private static final int CONSOLE_A = 9, CONSOLE_B = 8, CONSOLE_C = -27;
     /** Of each constant of the hologram, oldest first. Only on the client, so that it costs no packet. */
     private float[][] history;
     /** Five minutes in all. */
@@ -618,6 +618,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         if (getBaseMetaTileEntity().getWorld()
             .getTileEntity(center.get0(), center.get1(), center.get2()) instanceof TileEntityStellarReactor tile) {
             tile.setModules(modulesByDirection());
+            tile.setFeeds(feedsByDirection());
             tile.setFlight(launchTick, landingTick);
             tile.setMass(massFrom, massTarget, massTick, getTier());
             tile.setTemperature(temperature);
@@ -693,11 +694,25 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         int modules = 0;
         for (int i = 0; i < ANCHORS.length; i++) {
             if ((anchors >> i & 1) == 0) continue;
-            Vec3Impl side = getExtendedFacing().getWorldOffset(new Vec3Impl(DOCK_A[i], 0, DOCK_C[i]));
-            int direction = side.get0() > 0 ? 0 : side.get2() > 0 ? 1 : side.get0() < 0 ? 2 : 3;
-            modules |= i + 1 << 4 * direction;
+            modules |= i + 1 << 4 * direction(i);
         }
         return modules;
+    }
+
+    private int direction(int dock) {
+        Vec3Impl side = getExtendedFacing().getWorldOffset(new Vec3Impl(DOCK_A[dock], 0, DOCK_C[dock]));
+        return side.get0() > 0 ? 0 : side.get2() > 0 ? 1 : side.get0() < 0 ? 2 : 3;
+    }
+
+    /** The craft modules that the star feeds now, one byte for each direction. */
+    private int feedsByDirection() {
+        int feeds = 0;
+        for (MTEStellarMetalworks module : metalworks) {
+            if (!module.isValid() || !module.isCrafting()) continue;
+            feeds |= TileEntityStellarReactor.feed(module.getProcess(), module.getSpeed())
+                << 8 * direction(module.getDock());
+        }
+        return feeds;
     }
 
     /** Puts the module blocks back in the docks and removes the star. */
@@ -1106,7 +1121,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return star;
     }
 
-    /** Offset of the controller of a craft module. It faces the star, on the berth of its dock. */
+    /** Offset of the controller of a craft module. It faces the star, on the bow of its dock. */
     private static Vec3Impl metalworksOffset(int dock) {
         return new Vec3Impl(
             STAR_A + DOCK_A[dock] * METALWORKS_DISTANCE,
@@ -1932,16 +1947,16 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             .addSupportAny()
             .beginStructureBlock(145, 26, 145, false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_reactor.controller"));
-        addCasing(tt, "3978-4071", StellarFrameCasing);
-        addCasing(tt, "2822", StellarKeelPlating);
-        addCasing(tt, "2151", StellarHullPlating);
-        addCasing(tt, "1771", StellarLightPanel);
-        addCasing(tt, "817", ElectromagneticallyIsolatedCasing);
+        addCasing(tt, "3902-4015", StellarFrameCasing);
+        addCasing(tt, "4870", StellarKeelPlating);
+        addCasing(tt, "2347", StellarHullPlating);
+        addCasing(tt, "2171", StellarLightPanel);
+        addCasing(tt, "865", ElectromagneticallyIsolatedCasing);
         addCasing(tt, "369", FineStructureConstantManipulator);
         addCasing(tt, "276", CondensateGuidanceCoil);
         addCasing(tt, "126", NanochipComplexGlass);
-        addCasing(tt, "80", StellarVentCasing);
-        tt.addCasing("1421", new ItemStack(GregTechAPI.sBlockCasingsSE, 1, 1).getDisplayName(), false);
+        addCasing(tt, "92", StellarVentCasing);
+        tt.addCasing("1589", new ItemStack(GregTechAPI.sBlockCasingsSE, 1, 1).getDisplayName(), false);
         String hatches = StatCollector.translateToLocal("tt.tooltip.stellar_reactor.hatches");
         tt.addInputHatch("1+", hatches, 1)
             .addMiscHatch("0-6", bayName(Bay.COOLANT), bayPlace(Bay.COOLANT), 2)

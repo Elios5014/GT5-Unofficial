@@ -79,7 +79,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private static final Uniform TOOL_LIGHT = TOOL.uniform("u_Light");
 
     // Modes of the field shader
-    private static final int RING = 0, SHEET = 1, LATTICE = 2, TETHER = 3, CORONA = 4;
+    private static final int RING = 0, SHEET = 1, LATTICE = 2, TETHER = 3, CORONA = 4, ARC = 5;
 
     /** Blocks for each unit of length in the field shader. */
     private static final float SCALE = 4.07F;
@@ -576,8 +576,38 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             renderField(TETHER, tether, TETHER_COLORS[reactor.module(i)], NOSE, length, 0.2F);
         }
 
+        renderArcs(reactor, cx, cy, cz, time);
+
         faceCamera(cx, cy, cz);
         renderField(CORONA, tether, HOT, flare, 0, 0);
+    }
+
+    /** From the star to the craft modules that it feeds, in its color, and brighter for the fast ones. */
+    private void renderArcs(TileEntityStellarReactor reactor, float cx, float cy, float cz, float time) {
+        reactor.fadeFeeds(time);
+        for (int i = 0; i < 4; i++) {
+            float strength = reactor.feedStrength(i);
+            if (strength < 0.01F) continue;
+            float[] end = StellarModuleShapes.receiver(reactor.feedProcess(i).shape);
+            model.translation(cx, cy, cz)
+                .rotateY((float) Math.PI / 2 * (1 - i))
+                .scale(SCALE);
+            float distance = MTEStellarReactor.METALWORKS_DISTANCE - StellarModuleShapes.C + end[2];
+            // The lowest layer of a module is two blocks under the controller of the reactor
+            float drop = -MTEStellarReactor.STAR_B + 2.5F - end[1];
+            // Dim ones appear at once, and the fast ones are brighter
+            edge.mul(Math.min(1, 6 * strength) * (0.5F + 0.9F * strength), vector);
+            for (int strand = 0; strand < 3; strand++) {
+                renderField(
+                    ARC,
+                    tether,
+                    vector,
+                    distance / SCALE,
+                    drop / SCALE,
+                    (StellarModuleShapes.A - end[0]) / SCALE,
+                    strand);
+            }
+        }
     }
 
     private void faceCamera(float cx, float cy, float cz) {
@@ -598,10 +628,15 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
 
     private void renderField(int mode, IVertexArrayObject mesh, Vector3f color, float shapeX, float shapeY,
         float shapeZ) {
+        renderField(mode, mesh, color, shapeX, shapeY, shapeZ, 0);
+    }
+
+    private void renderField(int mode, IVertexArrayObject mesh, Vector3f color, float shapeX, float shapeY,
+        float shapeZ, float shapeW) {
         fieldShader.uploadModel(model);
         GL20.glUniform1f(fieldShader.loc(FIELD_MODE), mode);
         GL20.glUniform3f(fieldShader.loc(FIELD_COLOR), color.x, color.y, color.z);
-        GL20.glUniform4f(fieldShader.loc(FIELD_SHAPE), shapeX, shapeY, shapeZ, 0);
+        GL20.glUniform4f(fieldShader.loc(FIELD_SHAPE), shapeX, shapeY, shapeZ, shapeW);
         mesh.render();
     }
 }

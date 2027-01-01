@@ -2,6 +2,21 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 17 : supports intégrés aux docks, arcs d'énergie, grille plus calme
+
+**Demandé par R** : intégrer les supports des modules de craft au design de départ, montrer l'énergie qui va de l'étoile au module, et une grille d'espace-temps moins envahissante.
+
+**Fait**
+- Le berceau séparé disparaît. Chaque dock se prolonge vers l'étoile par une proue, au niveau de son pont. Le module s'encastre dans un creux éclairé, entre deux postes symétriques qui portent les hatches et le panneau.
+- Un arc de plasma descend de l'étoile sur chaque module qui travaille, dans la couleur de l'étoile, plus lumineux quand le module va plus vite. Il s'éteint avec le craft et passe sous les orbites.
+- Grille : lignes deux à trois fois moins lumineuses, qui s'effacent près de l'œil. Le réglage pour la couper reste là.
+- Un module de craft ne peut plus être posé en miroir : l'arc raterait son sommet.
+
+**À valider**
+- La proue, l'arc et la grille.
+- Un dock demande environ 510 Stellar Keel Casings de plus.
+- Pour un réacteur déjà posé : éteindre l'étoile avant la mise à jour, retirer les anciens berceaux, reconstruire l'avant des docks et les modules.
+
 ## 2027-01-01, version 16 : structures ouvertes, casings en dwarf matter
 
 **Décidé par R** : la scie du pack n'inspire que le shader. Structures B, machines ouvertes dans les casings du pack, en version fin de jeu.

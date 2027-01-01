@@ -40,7 +40,7 @@ float fbm(vec3 p) {
     return sum;
 }
 
-// u_Mode: 0 ring, 1 grid sheet, 2 grid lattice, 3 tether, 4 corona
+// u_Mode: 0 ring, 1 grid sheet, 2 grid lattice, 3 tether, 4 corona, 5 arc to a craft module
 // u_State: pull of the star on the grid, bend of the ring, brightness, radius of the star
 // Distances are in units of about 4 blocks
 const float PI = 3.14159265;
@@ -97,6 +97,29 @@ vec3 tether() {
     return vec3(cos(angle) * radius, sin(angle) * radius - sin(t * PI) * u_Shape.z, u_Shape.x + t * u_Shape.y);
 }
 
+// Plasma that leaves the star downwards and lands on a craft module, under the orbits.
+// u_Shape: distance, drop, side, strand (0 is the core, the others wind around it)
+vec3 arc() {
+    float t = a_UV.x, s = 1.0 - t;
+    vec3 end = vec3(u_Shape.z, -u_Shape.y, u_Shape.x);
+    vec3 from = vec3(0.0, -0.97, 0.24) * u_State.w * 0.95;
+    vec3 a = end * vec3(0.2, 0.55, 0.1), b = end * vec3(1.0, 0.62, 0.85);
+    vec3 p = s * s * s * from + 3.0 * s * s * t * a + 3.0 * s * t * t * b + t * t * t * end;
+    vec3 along = normalize(s * s * (a - from) + 2.0 * s * t * (b - a) + t * t * (end - b));
+    vec3 right = normalize(cross(along, vec3(1.0, 0.0, 0.0))), up = cross(right, along);
+    float calm = sin(t * PI);
+    p += (right * (noise(vec3(t * 5.0, u_Time * 1.3, 2.0)) - 0.5) + up * (noise(vec3(t * 5.0, u_Time * 1.3, 9.0)) - 0.5)) * 0.5 * calm;
+    float radius = 0.038 + 0.024 * pow(0.5 + 0.5 * sin(t * 22.0 - u_Time * 9.0), 3.0);
+    if (u_Shape.w > 0.5) {
+        float turn = t * 16.0 - u_Time * 4.0 + u_Shape.w * PI + 2.0 * noise(vec3(t * 9.0, u_Time * 2.0, u_Shape.w));
+        p += (right * cos(turn) + up * sin(turn)) * 0.2 * sqrt(max(calm, 0.0));
+        radius = 0.022;
+    }
+    float angle = a_UV.y * 2.0 * PI;
+    v_Data = vec3(u_Shape.w, 0.0, 0.0);
+    return p + (right * cos(angle) + up * sin(angle)) * radius;
+}
+
 void main() {
     v_UV = a_UV;
     vec3 p;
@@ -108,6 +131,8 @@ void main() {
         p = lattice();
     } else if (u_Mode < 3.5) {
         p = tether();
+    } else if (u_Mode > 4.5) {
+        p = arc();
     } else {
         v_Data = vec3(0.0);
         p = vec3(a_UV * 2.0 - 1.0, 0.0) * u_State.w * 4.2;

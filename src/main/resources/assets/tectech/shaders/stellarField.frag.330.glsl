@@ -45,6 +45,11 @@ float gridLine(vec2 p, float width) {
     return 1.0 - min(min(f.x, f.y) / width, 1.0);
 }
 
+// The grid fades near the eye, so that it does not cross out the machines. The distance is in blocks
+float away() {
+    return smoothstep(8.0, 60.0, 1.0 / gl_FragCoord.w);
+}
+
 vec3 ring() {
     float across = abs(v_UV.y - 0.5) * 2.0;
     float flow = fbm(vec3(v_Data.xy * 5.0, v_UV.y * 5.0 - u_Time * 0.3) + u_Time * u_Shape.z * 0.5);
@@ -57,23 +62,29 @@ vec3 ring() {
 
 vec3 sheet() {
     float r = length(v_Data.xy);
-    float line = gridLine(v_Data.xy / 1.5, 1.1) * 0.45 + gridLine(v_Data.xy / 6.0, 1.7) * 0.8;
+    float line = gridLine(v_Data.xy / 1.5, 1.0) * 0.14 + gridLine(v_Data.xy / 6.0, 1.3) * 0.5;
     float wave = 0.5 + 0.5 * sin(r * 0.9 - u_Time * 2.2);
     vec3 color = mix(vec3(0.07, 0.36, 0.62), vec3(0.45, 0.30, 1.0), smoothstep(3.0, 22.0, r));
     color = mix(color, u_Edge, exp(-r * 0.24) * 0.75);
-    return color * line * smoothstep(33.0, 10.0, r) * (0.55 + 0.55 * wave * exp(-r * 0.05) + v_Data.z * 0.05);
+    return color * line * away() * smoothstep(33.0, 10.0, r) * (0.55 + 0.55 * wave * exp(-r * 0.05) + v_Data.z * 0.05);
 }
 
 vec3 lattice() {
     float r = v_Data.x;
     float wave = pow(0.5 + 0.5 * sin(r * 1.1 - u_Time * 1.8), 6.0);
     vec3 color = mix(vec3(0.12, 0.55, 0.85), vec3(0.55, 0.36, 1.0), smoothstep(5.0, 15.0, r));
-    return color * smoothstep(16.5, 8.0, r) * smoothstep(1.5, 5.0, r) * (0.16 + 0.6 * wave);
+    return color * away() * smoothstep(16.5, 8.0, r) * smoothstep(1.5, 5.0, r) * (0.06 + 0.3 * wave);
 }
 
 vec3 tether() {
     float pulse = pow(0.5 + 0.5 * sin(v_UV.x * 26.0 - u_Time * 10.0), 3.0);
     return mix(u_Color, vec3(1.0), pulse * 0.4) * (0.35 + pulse * 0.9);
+}
+
+vec3 arc() {
+    float pulse = pow(0.5 + 0.5 * sin(v_UV.x * 22.0 - u_Time * 9.0), 3.0);
+    float core = 1.0 - min(v_Data.x, 1.0);
+    return mix(u_Color, vec3(max(u_Color.r, max(u_Color.g, u_Color.b))), core * (0.2 + 0.45 * pulse)) * (0.5 + 0.2 * core + 0.5 * pulse);
 }
 
 vec3 corona() {
@@ -110,6 +121,8 @@ void main() {
         color = lattice();
     } else if (u_Mode < 3.5) {
         color = tether();
+    } else if (u_Mode > 4.5) {
+        color = arc();
     } else {
         color = corona();
     }

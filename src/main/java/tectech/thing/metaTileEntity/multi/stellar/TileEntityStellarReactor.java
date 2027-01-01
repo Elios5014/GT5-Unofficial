@@ -131,6 +131,45 @@ public class TileEntityStellarReactor extends TileEntity {
         sync();
     }
 
+    private int feeds;
+    /** On the client, to fade the arcs in and out. */
+    private final float[] feedShown = new float[4];
+    private final int[] feedProcess = new int[4];
+    private float feedDrawnAt;
+
+    /** @param feeds one byte for each direction, as in {@link #feed} */
+    void setFeeds(int feeds) {
+        if (feeds == this.feeds) return;
+        this.feeds = feeds;
+        sync();
+    }
+
+    /** What a craft module takes from the star: its process, then from 1 to 15 with its speed. */
+    static int feed(MTEStellarMetalworks.Process process, double speed) {
+        double part = Math.log(speed / 5) / Math.log(128);
+        return process.ordinal() << 4 | 1 + (int) Math.round(14 * Math.max(0, Math.min(1, part)));
+    }
+
+    /** @param now in seconds */
+    void fadeFeeds(float now) {
+        float part = Math.max(0, Math.min(1, 3 * (now - feedDrawnAt)));
+        feedDrawnAt = now;
+        for (int i = 0; i < feedShown.length; i++) {
+            int feed = feeds >> 8 * i & 255;
+            if (feed != 0) feedProcess[i] = feed >> 4;
+            feedShown[i] += ((feed & 15) / 15F - feedShown[i]) * part;
+        }
+    }
+
+    /** From 0 without a craft to 1 at the highest speed. */
+    float feedStrength(int direction) {
+        return feedShown[direction];
+    }
+
+    MTEStellarMetalworks.Process feedProcess(int direction) {
+        return MTEStellarMetalworks.Process.VALUES[feedProcess[direction]];
+    }
+
     /** 0 for a plain module, or the number of its anchor. */
     public int module(int direction) {
         return modules >> 4 * direction & 15;
@@ -193,6 +232,7 @@ public class TileEntityStellarReactor extends TileEntity {
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
         tag.setInteger("modules", modules);
+        tag.setInteger("feeds", feeds);
         tag.setLong("launchTick", launchTick);
         tag.setLong("landingTick", landingTick);
         tag.setDouble("massFrom", massFrom);
@@ -213,6 +253,7 @@ public class TileEntityStellarReactor extends TileEntity {
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
         modules = tag.getInteger("modules");
+        feeds = tag.getInteger("feeds");
         launchTick = tag.getLong("launchTick");
         landingTick = tag.getLong("landingTick");
         massFrom = tag.getDouble("massFrom");
