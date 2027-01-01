@@ -63,38 +63,38 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
 
     /**
      * Everything that can be told about the machine. {@link #NONE} stands for what it does not have now. Those with a
-     * subject can drive redstone, up to four for each. Scanners and computers get them all.
+     * subject can drive redstone, two for each at most. Scanners and computers get them all.
      */
     public enum Reading {
 
         COOLANT_LOW(Subject.COOLANT),
         COOLANT_HIGH(Subject.COOLANT),
-        COOLANT_ERROR(Subject.COOLANT, "%", false, -5, -20, 20),
-        COOLANT_STOCK(Subject.COOLANT, "L", false, 100_000, 0, 1_000_000),
         DTR_LOW(Subject.DTR),
         DTR_HIGH(Subject.DTR),
-        DTR_ERROR(Subject.DTR, "%", false, -5, -20, 20),
-        DTR_STOCK(Subject.DTR, "L", false, 100_000, 0, 1_000_000),
-        WHITE_FLOW(Subject.WHITE, "L/s", false, 1.6, 0, 4.8),
         WHITE(Subject.WHITE, "%", false, 33, 20, 60),
         WHITE_STOCK(Subject.WHITE, "L", false, 240, 0, 480),
-        FUSION_ERROR(Subject.WHITE, "%", false, -5, -20, 20),
-        BLACK_FLOW(Subject.BLACK, "L/s", false, 1.6, 0, 4.8),
         BLACK(Subject.BLACK, "%", false, 33, 20, 60),
         BLACK_STOCK(Subject.BLACK, "L", false, 240, 0, 480),
-        CRAFT_ERROR(Subject.BLACK, "%", false, -5, -20, 20),
-        UNIVERSIUM_FLOW(Subject.UNIVERSIUM, "L/s", false, 1.6, 0, 4.8),
         UNIVERSIUM(Subject.UNIVERSIUM, "%", false, 33, 20, 60),
         UNIVERSIUM_STOCK(Subject.UNIVERSIUM, "L", false, 240, 0, 480),
         LIT(Subject.STAR),
         READY(Subject.STAR),
-        CORE_MISSING(Subject.STAR),
-        ENERGY(Subject.STAR, "EU", false, StellarTier.ENERGY_CAPACITY / 2, StellarTier.ENERGY_CAPACITY, 0),
         INSTABILITY(Subject.SAFETY, "%", true, 10, 0, 100),
-        TIME_LEFT(Subject.SAFETY, "s", false, 60, 120, 0),
         HEAT(Subject.SAFETY, "%", true, 80, 0, 100),
-        OVERHEATING(Subject.SAFETY),
 
+        COOLANT_ERROR("%"),
+        COOLANT_STOCK("L"),
+        DTR_ERROR("%"),
+        DTR_STOCK("L"),
+        WHITE_FLOW("L/s"),
+        FUSION_ERROR("%"),
+        BLACK_FLOW("L/s"),
+        CRAFT_ERROR("%"),
+        UNIVERSIUM_FLOW("L/s"),
+        CORE_MISSING,
+        ENERGY("EU"),
+        TIME_LEFT("s"),
+        OVERHEATING,
         STOPPING,
         CONDENSING,
         PAUSED,

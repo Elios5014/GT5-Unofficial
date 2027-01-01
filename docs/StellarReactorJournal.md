@@ -2,6 +2,21 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 22 : deux boutons par catégorie
+
+**Demandé par R** : garder les icônes du capteur, mais avec moins de choix sous chacune.
+
+**Fait**
+- Coolant et DTR : manque, ou trop.
+- White Dwarf, Black Dwarf et Universium : part dans l'étoile, réserve.
+- Étoile : allumée, prête à allumer.
+- Sécurité : instabilité, température.
+- Les autres grandeurs ne pilotent plus la redstone. Les scanners et les ordinateurs les lisent toujours toutes.
+
+**À valider**
+- Un capteur déjà posé sur une grandeur retirée revient à « Needs more coolant ».
+- L'écart au mélange idéal d'une recette ne sort plus en redstone.
+
 ## 2027-01-01, version 21 : le capteur se règle avec des boutons
 
 **Demandé par R** : la liste de 13 lignes était trop longue. Un bouton pour le type de matière, puis le reste.

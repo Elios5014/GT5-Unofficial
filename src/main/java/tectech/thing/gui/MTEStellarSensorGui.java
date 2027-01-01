@@ -54,7 +54,7 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
 
     @Override
     protected int getBasePanelHeight() {
-        return 164;
+        return 148;
     }
 
     /** A matter or the star, what to read of it, then how the signal follows it. */
@@ -76,7 +76,7 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
         Flow subjects = Flow.row()
             .coverChildren()
             .childPadding(4);
-        ParentWidget<?> pages = new ParentWidget<>().size(2 * CHOICE_WIDTH + 4, 32);
+        ParentWidget<?> pages = new ParentWidget<>().size(2 * CHOICE_WIDTH + 4, 15);
         for (Subject subject : Subject.VALUES) {
             subjects.child(createSubject(subject, reading));
             pages.child(createPage(subject, reading));
@@ -193,12 +193,11 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
     }
 
     private IWidget createPage(Subject subject, EnumSyncValue<Reading, ?> reading) {
-        ParentWidget<?> choices = new ParentWidget<>().full();
-        int count = 0;
+        Flow choices = Flow.row()
+            .coverChildren()
+            .childPadding(4);
         for (Reading choice : Reading.VALUES) {
-            if (choice.subject != subject) continue;
-            choices.child(createChoice(choice, reading).pos(count % 2 * (CHOICE_WIDTH + 4), count / 2 * 17));
-            count++;
+            if (choice.subject == subject) choices.child(createChoice(choice, reading));
         }
         return choices.setEnabledIf(ignored -> getPage(reading) == subject);
     }
