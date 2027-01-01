@@ -269,7 +269,8 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
     public double getSpeed() {
         if (!isPowered()) return 0;
         DwarfStar star = reactor.getStar();
-        return SPEED * star.metalBonus(process.idealBlackShare, reactor.getStarMass()) * star.surplus();
+        return SPEED * star.bonus(star.mix[DwarfStar.BLACK], process.idealBlackShare, reactor.getStarMass())
+            * star.surplus();
     }
 
     /** Part of the outputs that is kept. */
@@ -513,10 +514,10 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
                 false)
             .addController(StatCollector.translateToLocal("tt.tooltip.stellar_metalworks.controller"));
         // At least two of them are buses
-        int casings = StellarReactorShapes.count(process.shape, 'X');
+        int casings = StellarShapes.count(process.shape, 'X');
         tt.addCasing("0-" + (casings - 2), process.casing.getLocalizedName(), false);
         CASINGS.forEach((element, casing) -> {
-            int count = StellarReactorShapes.count(process.shape, element);
+            int count = StellarShapes.count(process.shape, element);
             if (count > 0) tt.addCasing("" + count, casing.getLocalizedName(), false);
         });
         String hatches = StatCollector

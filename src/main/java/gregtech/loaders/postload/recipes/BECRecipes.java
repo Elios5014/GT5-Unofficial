@@ -574,7 +574,7 @@ public class BECRecipes implements Runnable {
         addBec(
             ItemList.UniversiumLightPanel.get(64),
             new ItemStack[] { ItemList.StellarLightPanel.get(64),
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 32), ItemList.Emitter_UXV.get(1) },
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Universium, 32), ItemList.Emitter_UMV.get(1) },
             nanites(2, 4, 4),
             new FluidStack[] { CondensateType.ChromaticGlass.getEntangled(256 * INGOTS),
                 CondensateType.Infinity.getEntangled(64 * INGOTS),

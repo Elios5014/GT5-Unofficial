@@ -7,7 +7,7 @@ import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 
-/** Tells clients when the modules took off and when they started to land. */
+/** What clients show of the reactor: the flight of its modules, its star and what the star feeds. */
 public class TileEntityStellarReactor extends TileEntity {
 
     private static final int RENDER_RADIUS = 150;
@@ -35,6 +35,19 @@ public class TileEntityStellarReactor extends TileEntity {
 
     /** How long the flash of a lost star lasts. */
     private static final int COLLAPSE_FLASH_TICKS = 40;
+
+    /** The controller. Clients do not need it. */
+    private int ownerX, ownerY, ownerZ;
+
+    void setOwner(int x, int y, int z) {
+        ownerX = x;
+        ownerY = y;
+        ownerZ = z;
+    }
+
+    boolean isOwnedBy(int x, int y, int z) {
+        return x == ownerX && y == ownerY && z == ownerZ;
+    }
 
     /** The stress is sent in steps of 5%, so that it rarely changes. */
     void setState(int mix, double stress, boolean muffled) {
@@ -231,6 +244,9 @@ public class TileEntityStellarReactor extends TileEntity {
     @Override
     public void writeToNBT(NBTTagCompound tag) {
         super.writeToNBT(tag);
+        tag.setInteger("ownerX", ownerX);
+        tag.setInteger("ownerY", ownerY);
+        tag.setInteger("ownerZ", ownerZ);
         tag.setInteger("modules", modules);
         tag.setInteger("feeds", feeds);
         tag.setLong("launchTick", launchTick);
@@ -252,6 +268,9 @@ public class TileEntityStellarReactor extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound tag) {
         super.readFromNBT(tag);
+        ownerX = tag.getInteger("ownerX");
+        ownerY = tag.getInteger("ownerY");
+        ownerZ = tag.getInteger("ownerZ");
         modules = tag.getInteger("modules");
         feeds = tag.getInteger("feeds");
         launchTick = tag.getLong("launchTick");

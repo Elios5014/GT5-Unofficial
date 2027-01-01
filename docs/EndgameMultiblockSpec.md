@@ -43,7 +43,7 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 - **Decided:** unlocked between the BEC and the EoH.
 - The Condensate Assembler makes the controller and the new casings, with the condensates of the BEC casings and parts up to UMV. Exact costs are **(P)**. Space Time Bending Cores were dropped: they need UXV power. It needs fusion input and output hatches and an external power supply. It does not need anchors, stabilizer fluids or Strange Matter.
 - Run existing fusion recipes without changing them. Check the startup threshold, the running power and the output space before consuming inputs.
-- Start balancing at up to 4x the recipe's base speed, with the same EU per operation **(P)**. Do not stack this on existing fusion overclocks. Measure it against the best fusion machine at the same progression point first.
+- **Built (P):** 3x to 8x the recipe's base speed with the temperature of the core, with the same EU per operation **(P)**. Do not stack this on existing fusion overclocks. Measure it against the best fusion machine at the same progression point first.
 - **Decided:** it exports about 10^13 EU/t, and only while it fuses. **(P):** a full core gives 10^12 EU/t on the easiest recipes and 10^13 EU/t on the hardest ones, in proportion to the temperature that the recipe needs and to its parallels, times the yield up to 100%.
 - This tier cannot light a star, make Horizon Condensate or become unstable.
 
@@ -106,7 +106,7 @@ The upgrade needs a Perfected BEC component as permanent hardware. The candidate
 | Fourth | Metastable Strange Matter | BEC-built module | Makes full power possible, and Horizon Condensate once unlocked. |
 
 - The EoH supplies the first three feeds.
-- Each anchor has its own feed valve in L/s and a one-core buffer. It fills the buffer, then stops drawing. Cores cannot be exported.
+- **Decided:** each core arrives in its own hatches, and its flow sets its part of the mix. The star stores nothing: it takes up to twice what it needs. Cores cannot be exported.
 - Each cycle uses one core from each anchor together. A higher load shortens the cycle. Feeding one anchor faster cannot make up for a slower one.
 
 ### Strange Matter
@@ -128,7 +128,7 @@ All tiers follow the same laws, and only the limits change. The code is `Stellar
 | Time to reach the maximum | 1 min | 2 min | 5 min |
 | Maximum core temperature | 200 MK, then it collapses | 600 MK | 3,500 MK |
 | Maximum core pressure | 25 PPa | 25 PPa | 2,500 PPa |
-| Export at the maximum mass | 0 | 1 x 10^15 EU/t | 1.97 x 10^16 EU/t |
+| Export at the maximum mass | 1 x 10^13 EU/t, while it fuses | 1 x 10^15 EU/t | 1.97 x 10^16 EU/t |
 | Craft speed bonus from tuning | Up to 2x | Up to 8x, heat only | Up to 64x, heat or pressure |
 | Safe window | No instability | +/-10% to +/-30%, with Universium | +/-5% to +/-15%, with Universium |
 | Radius | 4 blocks | 11 blocks | 16 blocks |
@@ -182,7 +182,7 @@ In Export, a module batch that is ready to start switches the star to Craft. Exp
 
 ### Load and Power
 
-The player sets the load. It sets the star's target mass, which changes slowly. A heavier star needs more coolant, even in Holding.
+The player sets the load. It sets the star's target mass, which changes slowly. A heavier star needs more coolant.
 
 | Load | Net output (P) | Same as | Core use |
 | --- | --- | --- | --- |
@@ -244,7 +244,7 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 
 The player tunes the star to make crafts up to **64x** faster.
 
-- The controller has a target heat and a target pressure, each from 0% to 100%. The player reaches them with the coolant and DTR valves.
+- The mix of the three cores sets heat, density and calm. There is no target to set in the controller.
 - Heat speeds up fusion and pressure speeds up metalworking. The bonus is 1x at 0%, 8x at 50% and 64x at 100% **(P for the curve)**.
 - The bonus shortens the batch first. Once a batch takes one tick, the rest becomes extra parallels.
 - The price is stability. The safe window shrinks from +/-10% to +/-3%, the drift gets stronger and both stabilizers cost more **(P)**.
@@ -253,7 +253,7 @@ The player tunes the star to make crafts up to **64x** faster.
 
 ## Confinement
 
-Two valves control **coolant** and **DTR**. Use the upcoming GTNH coolant. Until it exists, molten SpaceTime is a test-only substitute whose test rates do not set the final cost. Coolant is consumed, with nothing returned.
+The flows of **coolant** and **DTR** that reach their hatches confine the star, and the player sets them outside of the reactor. **Decided:** the coolant is molten SpaceTime in Tier I and molten Eternity for a lit star. Coolant is consumed, with nothing returned.
 
 Each flow has its own safe window, +/-10% around its current target **(P)**. Judge the flow measured into the chamber, not the hatch contents. Too little or too much of either builds instability, and one cannot make up for the other. The controller never adjusts the valves for the player.
 

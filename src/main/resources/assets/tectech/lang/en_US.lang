@@ -1995,6 +1995,7 @@ tt.gui.stellar_reactor.dtr_target.tooltip=By-product of the Dimensionally Transc
 tt.gui.stellar_reactor.coolant_target=Eternity: %s / %s L/s
 tt.gui.stellar_reactor.dtr_target=Dimensionally Transcendent Residue (DTR): %s / %s L/s
 tt.gui.stellar_reactor.instability=Instability: %s%%
+tt.stellar_reactor.no_shaders=The Stellar Confinement Reactor needs shaders to show its star and flying modules. Use a screwdriver on its controller to keep the modules in their docks
 tt.gui.stellar_reactor.export=Star output: %s EU/t
 tt.gui.stellar_reactor.horizon=Horizon Matter: %s L/s
 tt.gui.stellar_reactor.state.out=No star. Needs 48 L of the three cores, each in its bay

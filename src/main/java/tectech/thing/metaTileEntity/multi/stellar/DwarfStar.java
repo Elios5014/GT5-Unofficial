@@ -133,8 +133,11 @@ public final class DwarfStar {
 
     /** Whether enough of a core arrives for the load. */
     boolean isFed(int core) {
-        double wanted = Math.max(1, tier.maxMass * load / 100D);
-        return flows[core] >= ENOUGH * offered[core] * burnRate(wanted);
+        return flows[core] >= ENOUGH * offered[core] * burnRate(wantedMass());
+    }
+
+    private double wantedMass() {
+        return Math.max(1, tier.maxMass * load / 100D);
     }
 
     /** The part of a full star that its cores can feed. The scarcest one sets it. */
@@ -179,6 +182,11 @@ public final class DwarfStar {
         return CYCLE_MB * mass / tier.maxMass / CYCLE_SECONDS;
     }
 
+    /** What it takes of each core at most, in mB/s: twice what all three must bring, so that a full hatch lasts. */
+    int maxIntake() {
+        return (int) Math.ceil(2 * burnRate(wantedMass()));
+    }
+
     /** The White Dwarf share that suits a recipe, from 25% at 40 million EU of startup to 55% at 6 billion EU. */
     public static double idealWhiteShare(long startupEU) {
         return 0.25 + 0.3 * ramp(Math.log(Math.max(1, startupEU)), Math.log(4e7), Math.log(6e9));
@@ -192,7 +200,7 @@ public final class DwarfStar {
 
     /** Universium widens the safe window. */
     static double safeWindow(StellarTier tier, double universiumShare) {
-        return tier.safeWindow(ramp(universiumShare, MIN_SHARE, MAX_SHARE), 0);
+        return tier.safeWindow(ramp(universiumShare, MIN_SHARE, MAX_SHARE));
     }
 
     byte[] mixPercents() {
@@ -310,11 +318,6 @@ public final class DwarfStar {
     /** An unstable star slows down to a quarter of its speed. */
     double speedBonus(long startupEU, double mass) {
         return bonus(mix[WHITE], idealWhiteShare(startupEU), mass);
-    }
-
-    /** Of the metalworking modules. White Dwarf drives fusion, and Black Dwarf drives them. */
-    double metalBonus(double idealBlackShare, double mass) {
-        return bonus(mix[BLACK], idealBlackShare, mass);
     }
 
     /** Only the heaviest star gives the whole bonus, and the lightest one none. */

@@ -13,6 +13,26 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 
 **À valider**
 - L'écart entre recettes faciles et dures. Sans lui, la fusion la moins chère donnerait 1e13 EU/t presque gratuitement.
+- Repères : la réaction d'antimatière donne environ 3,8e12 EU/t en UIV et 4,1e13 en UMV. À 1e13 EU/t, le palier 1 rembourse un passage de l'Œil d'Harmonie de rang 0 (3,6e16 EU) en 3 minutes.
+
+## 2027-01-02, version 25 : corrections de la nuit, après un audit par quatre agents
+
+**Corrigé**
+- Le batch mode comptait comme des parallèles en plus. Un cœur presque vide exportait comme un cœur plein. L'export suit maintenant les vrais parallèles, sans l'arrondi à 5 %.
+- Un deuxième contrôleur posé autour de la même étoile pouvait refaire apparaître gratuitement les modules en vol. L'étoile retient maintenant son contrôleur.
+- Une hatch pleine de noyaux perdait jusqu'à 48 L/s par noyau pour un besoin total de 4,8 L/s. L'étoile prend au plus deux fois ce dont elle a besoin, comme pour les autres fluides qui sont aussi plafonnés.
+- Le Universium Light Panel demandait un émetteur UXV, donc du MagMatter, ce qui repoussait l'étoile naine après l'Œil d'Harmonie. Il demande un émetteur UMV, comme les deux autres panneaux de naines.
+- Une étoile arrêtée proprement laissait le startup payé à un cœur froid.
+- L'effondrement du palier 1 ou d'une étoile naine effaçait les lots en attente des modules de craft, que seule l'étoile complète alimente.
+- La charge changée dans le GUI pouvait se perdre à la fermeture du monde. Une clé de texte cassait sur un client en turc.
+- Sans shaders, le client ne montrait ni étoile ni modules, sans rien dire. Il explique maintenant comment garder les modules dans les docks.
+
+**Simplifié** : trois parcours de structure en un, outils de formes sortis du fichier généré de 4 900 lignes, trois textures et trois constantes jamais utilisées supprimées.
+
+**Mesuré** : le décollage et l'atterrissage bloquent chacun le serveur environ 0,3 s dans le client de développement. Tout ce temps part dans le calcul de la lumière de Minecraft. À mesurer dans le pack complet.
+
+**À valider**
+- L'émetteur UMV, et le plafond des noyaux.
 
 ## 2027-01-01, NewHorizonsCoreMod : la recette de l'Universal Collapser
 

@@ -269,7 +269,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                                 .overlay(true, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_ON)
                                 .overlay(false, GTGuiTextures.OVERLAY_BUTTON_POWER_SWITCH_OFF)
                                 .size(16)))
-                    .child(createRow("load", createField(star::getLoad, star::setLoad)))
+                    .child(createRow("load", createField(star::getLoad, multiblock::setStarLoad)))
                     .child(
                         createRow(
                             "condense",
@@ -304,7 +304,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
     private static String stateText(DwarfStar.State state, int cooldown, boolean ready, boolean full) {
         if (state != DwarfStar.State.OUT) return text(
             "state." + state.name()
-                .toLowerCase());
+                .toLowerCase(Locale.ROOT));
         return cooldown > 0 ? text("state.cooldown", cooldown)
             : text(ready ? "state.ready" : full ? "state.out_full" : "state.out");
     }

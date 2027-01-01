@@ -3,6 +3,7 @@ package tectech.thing.metaTileEntity.multi.stellar;
 import java.nio.FloatBuffer;
 
 import net.minecraft.block.Block;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
@@ -19,6 +20,7 @@ import com.gtnewhorizon.gtnhlib.client.renderer.vao.IVertexArrayObject;
 
 import gregtech.GTMod;
 import gregtech.api.casing.Casings;
+import gregtech.api.util.GTUtility;
 import gregtech.common.config.Client;
 import gregtech.common.render.shader.MeshBuilder;
 import gregtech.common.render.shader.RenderState;
@@ -125,6 +127,8 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     private final Vector3f hot = new Vector3f();
     /** Dark spots of a dwarf star, from 0 to 1. */
     private float spots;
+
+    private static boolean warned;
 
     public static void reload() {
         ready = false;
@@ -267,7 +271,11 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partialTicks) {
         if (!(tile instanceof TileEntityStellarReactor reactor)) return;
         StellarSounds.hum(reactor);
-        if (!ready) return;
+        if (!ready) {
+            if (!warned) GTUtility.sendChatTrans(Minecraft.getMinecraft().thePlayer, "tt.stellar_reactor.no_shaders");
+            warned = true;
+            return;
+        }
 
         float lift = reactor.lift(partialTicks);
         float power = reactor.power(partialTicks);

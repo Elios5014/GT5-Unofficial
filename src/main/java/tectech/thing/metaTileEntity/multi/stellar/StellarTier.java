@@ -143,8 +143,8 @@ public enum StellarTier {
     }
 
     /** How far a flow may be from its target, as a fraction of the target. */
-    public double safeWindow(double heatTuning, double pressureTuning) {
-        return window + (tunedWindow - window) * Math.max(heatTuning, pressureTuning);
+    public double safeWindow(double tuning) {
+        return window + (tunedWindow - window) * tuning;
     }
 
     /**

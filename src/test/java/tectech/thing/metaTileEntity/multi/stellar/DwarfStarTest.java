@@ -189,4 +189,16 @@ class DwarfStarTest {
         star.goOut(true);
         assertEquals(3 * DwarfStar.COOLDOWN_SECONDS, star.cooldown);
     }
+
+    @Test
+    void aFullHatchLasts() {
+        DwarfStar star = new DwarfStar();
+        star.ignite(StellarTier.STAR);
+        star.setLoad(100);
+        assertEquals(10, star.maxIntake());
+        for (int second = 0; second < 600; second++) star.supply(new double[] { 10, 10, 10 });
+        assertEquals(StellarTier.STAR.maxMass, star.targetMass(), 1e-9);
+        star.setLoad(0);
+        assertEquals(1, star.maxIntake());
+    }
 }

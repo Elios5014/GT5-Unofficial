@@ -9,7 +9,7 @@ import static tectech.thing.metaTileEntity.multi.stellar.StellarFlight.NOT_LANDI
 
 import org.junit.jupiter.api.Test;
 
-class StellarReactorTest {
+class StellarShapesTest {
 
     @Test
     void modulesStartAndEndInTheirDocks() {
@@ -87,14 +87,14 @@ class StellarReactorTest {
     void fourQuarterTurnsGiveTheSameShape() {
         String[][] shape = { { "ab", "cd", "e " }, { "fg", "hi", "jk" }, { "lm", "no", "pq" } };
         String[][] turned = shape;
-        for (int i = 0; i < 4; i++) turned = StellarReactorShapes.rotate(turned);
+        for (int i = 0; i < 4; i++) turned = StellarShapes.rotate(turned);
         assertTrue(java.util.Arrays.deepEquals(shape, turned));
-        assertFalse(java.util.Arrays.deepEquals(shape, StellarReactorShapes.rotate(shape)));
+        assertFalse(java.util.Arrays.deepEquals(shape, StellarShapes.rotate(shape)));
     }
 
     @Test
     void flightShapeOnlyKeepsEmptySpace() {
-        String[][] flight = StellarReactorShapes.replaceBlocks(new String[][] { { "H T", " L " } }, '-');
+        String[][] flight = StellarShapes.replaceBlocks(new String[][] { { "H T", " L " } }, '-');
         assertArrayEquals(new String[] { "- -", " - " }, flight[0]);
     }
 
