@@ -86,7 +86,8 @@ public final class RenderBECMixer {
         GL11.glDisable(GL11.GL_ALPHA_TEST);
         GL11.glDisable(GL11.GL_CULL_FACE);
         GL11.glEnable(GL11.GL_DEPTH_TEST);
-        GL11.glDepthMask(false);
+        // Drawn before the glass: the panes in front go over it, and its depth hides those behind
+        GL11.glDepthMask(true);
         GL11.glEnable(GL11.GL_BLEND);
         GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
 
@@ -120,7 +121,10 @@ public final class RenderBECMixer {
             int shown = visible(product);
             GL20.glUniform4f(shader.loc(PRODUCT), red(shown), green(shown), blue(shown), 1);
         }
+        // From inside the vessel, over the coils that the core surrounds. Same limit as in the shader
+        if (EYE.lengthSquared() < 21) GL11.glDepthRange(0, 0);
         sphere.render();
+        GL11.glDepthRange(0, 1);
         ShaderProgram.clear();
 
         RenderState.restore(GL11.GL_BLEND, blendWas);

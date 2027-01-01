@@ -147,17 +147,18 @@ vec3 core(vec3 n, vec3 ray) {
 
 void main() {
     vec3 ray = normalize(v_Position - u_Camera);
-    // Only once, whichever way the structure is flipped
-    if (dot(v_Position, ray) > 0.0) discard;
     float b = dot(u_Camera, ray), c = dot(u_Camera, u_Camera);
+    // Only once, whichever way the structure is flipped: the near side, or the far side from inside the vessel
+    if ((dot(v_Position, ray) > 0.0) != (c < 21.0)) discard;
     float root = b * b - c + VESSEL * VESSEL;
     if (root <= 0.0) discard;
     root = sqrt(root);
     float from = max(0.0, -b - root), to = -b + root;
     float radius = CORE * (0.5 + 0.5 * u_Level) * (1.0 + 0.02 * sin(u_Flow * 1.5));
     float hit = b * b - c + radius * radius;
-    bool solid = hit > 0.0;
-    float closest = sqrt(max(0.0, c - b * b));
+    // Neither behind the camera nor around it
+    bool solid = hit > 0.0 && -b > sqrt(hit);
+    float closest = sqrt(max(0.0, b < 0.0 ? c - b * b : c));
     if (solid) to = -b - sqrt(hit);
 
     vec4 sum = vec4(0.0);
@@ -175,8 +176,14 @@ void main() {
         sum += vec4(core((u_Camera + ray * to) / radius, ray), 1.0) * left;
     } else {
         // Glow around the core
-        float glow = exp(-(closest - radius) * 1.7) * 0.6 * max(0.0, 1.0 - closest / VESSEL);
+        float glow = exp(-max(0.0, closest - radius) * 1.7) * 0.6 * max(0.0, 1.0 - closest / VESSEL);
         sum += vec4(mix(0.5 * (u_First + u_Second), u_Product.rgb, u_Merge) * glow, glow * 0.3) * left;
     }
-    fragColor = vec4(1.0 - exp(-1.4 * sum.rgb), sum.a);
+    // What is left writes its depth, which hides the dark glass behind it: this stands in for it
+    sum *= smoothstep(0.03, 0.1, sum.a);
+    if (sum.a <= 0.0) discard;
+    sum.a = mix(0.6, 1.0, sum.a);
+    // The dark glass in front takes half of the light
+    float exposure = c < 21.0 ? 1.4 : 2.8;
+    fragColor = vec4(1.0 - exp(-exposure * sum.rgb), sum.a);
 }
