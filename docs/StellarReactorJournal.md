@@ -2,6 +2,21 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 20 : le mélange suit les débits
+
+**Décidé par R** : doser White Dwarf, Black Dwarf et Universium par le débit de chaque cœur, comme le coolant. Avant, le mélange suivait les quantités qui attendaient dans les hatches.
+
+**Fait**
+- La part d'un cœur est la part de son débit dans le total des trois, entre 20 et 60 %. Par exemple 2,2, 1,4 et 1,2 L/s donnent 45, 30 et 25 %.
+- L'étoile prend tout ce qui arrive, jusqu'à 48 L par seconde et par cœur, et garde jusqu'à 480 L de chacun. Ce qui dépasse est perdu. Elle brûle toujours 4,8 L/s en tout à pleine charge.
+- Une livraison en retard de quelques secondes n'arrête plus la production.
+- Le panneau de l'étoile montre pour chaque cœur sa part actuelle, celle où mènent les débits, et au survol le débit reçu et ce que l'étoile brûle.
+- Trois grandeurs de plus pour les scanners et les ordinateurs : le débit de chaque cœur.
+
+**À valider**
+- La réserve de 480 L et la perte du surplus.
+- Une étoile déjà construite dont les hatches sont pleines les vide : limiter les arrivées avec des régulateurs avant la mise à jour.
+
 ## 2027-01-01, version 19 : sensor simplifié
 
 **Demandé par R** : « Trop complexe non ? » Quatre agents ont défendu chacun leur vision (débutant, automatiseur, mainteneur, minimaliste) et un juge en game design a tranché.

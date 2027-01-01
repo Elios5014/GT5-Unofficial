@@ -17,7 +17,8 @@ With all three, light the star from {white:Star Controls} in the GUI
 It exports up to {green:10^15 EU/t} to the wireless network, or powers the fusion for free
 It burns {white:48 L} of their molten materials every {white:10 s} at full load, each from its own bay in the right wall
 The bonus to the speed of crafts grows with the {white:load}, from none at {white:0%} to all of it at {white:100%}
-The mix follows what the bays hold: {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
+Each core gets its part of the three flows that arrive in their bays, from {white:20%} to {white:60%}. The star takes all that arrives, and stores a little
+{white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
 A yield above {white:100%} makes the crafts up to {green:20%} faster instead of adding outputs
 The hologram shows the ideal mix of the running fusion. Its module {white:lags} when the star lacks {white:White Dwarf}, and {white:runs ahead} when it has too much
 Keep molten {blue:Eternity} and {light_purple:Dimensionally Transcendent Residue (DTR)} near their moving targets, shown in the GUI
