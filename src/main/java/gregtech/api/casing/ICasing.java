@@ -60,7 +60,7 @@ public interface ICasing extends ImmutableBlockMeta {
                 "Block " + getBlock() + " was not registered, causing it to not have an item (casing: " + this + ")");
         }
 
-        return new ItemStack(getBlock(), 1, getBlockMeta());
+        return new ItemStack(getBlock(), amount, getBlockMeta());
     }
 
     default String getLocalizedName() {
