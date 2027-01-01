@@ -149,6 +149,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final int IDLE_TICKS = 600;
     /** Much later, because take-off and landing move thousands of blocks. */
     private static final int LANDING_TICKS = 6_000;
+    /** After a structure that broke in flight. */
+    private static final int RELAUNCH_TICKS = 1_200;
 
     private static final String LANG_PREFIX = "tt.gui.stellar_reactor.";
     /** Longest batch, see {@link ParallelHelper}. */
@@ -181,6 +183,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private long launchTick;
     private long landingTick = NOT_LANDING;
     private boolean animationDisabled;
+    private long nextLaunch;
     private int idleTicks;
     /** Startup EU of the running recipe, 0 without one. */
     private long recipeStartup;
@@ -579,7 +582,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             checkHasOutputHatch(errors);
             checkHasAnyEnergy(errors);
         }
-        if (flying && !errors.isEmpty() && areDocksLoaded()) restoreModules();
+        if (flying && !errors.isEmpty() && areDocksLoaded()) {
+            restoreModules();
+            nextLaunch = getWorldTime() + RELAUNCH_TICKS;
+        }
     }
 
     // endregion
@@ -601,7 +607,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private void launchModules() {
         World world = getBaseMetaTileEntity().getWorld();
         Vec3Impl star = starPosition();
-        if (!areDocksLoaded() || !checkPieces(PIECE_MODULE, null)) return;
+        if (getWorldTime() < nextLaunch || !areDocksLoaded() || !checkPieces(PIECE_MODULE, null)) return;
         // Left by a crash, since the modules are here
         if (world.getBlock(star.get0(), star.get1(), star.get2()) == BlockStellarReactorRender.INSTANCE) {
             world.setBlockToAir(star.get0(), star.get1(), star.get2());
@@ -807,7 +813,10 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             paused = star.isLit() && !areDocksLoaded();
         }
         if (paused) {
-            if (tick % 20 == 0) updateSensors();
+            if (tick % 20 == 0) {
+                updateSensors();
+                updateDisplays();
+            }
             return;
         }
 
@@ -1026,7 +1035,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         if (star.instability >= 1) {
             star.goOut(true);
             resumeWithStar = getBaseMetaTileEntity().isAllowedToWork();
-            if (star.tier() == StellarTier.STAR) metalworks.forEach(MTEStellarMetalworks::collapse);
+            loseCrafts();
             collapse();
             return;
         }
@@ -1052,6 +1061,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         if (star.targetMass() != massTarget) startMassChange(star.targetMass());
         if (flying) syncFlight();
         markDirty();
+    }
+
+    /** The craft modules only work for a full star, which takes their recipes with it. */
+    private void loseCrafts() {
+        if (star.tier() == StellarTier.STAR) metalworks.forEach(MTEStellarMetalworks::collapse);
     }
 
     /** The fuel of the next cycle stays in the hatches. */
@@ -1390,7 +1404,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             StellarReadout.Gauge[] gauges = readGauges();
             data = new StellarReadout.Hologram(
                 dwarf,
-                dwarf ? star.secondsLeft() : getCollapseSeconds(),
+                // Nothing moves during a pause, so the alarm is off
+                paused ? 0 : dwarf ? star.secondsLeft() : getCollapseSeconds(),
                 Math.round(10 * getStarMass()) / 10F,
                 Math.round(temperature),
                 star.mixPercents(),
@@ -1787,6 +1802,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     public void onBlockDestroyed() {
         super.onBlockDestroyed();
         if (!getBaseMetaTileEntity().isServerSide()) return;
+        if (star.isLit()) loseCrafts();
         if (!flying && !mMachine) {
             anchors = findAnchors();
             flying = hasForgottenFlight();

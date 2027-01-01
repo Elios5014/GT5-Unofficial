@@ -2,6 +2,19 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-02, version 27 : deuxième tour de review façon GTNH
+
+Deux nouveaux agents sans contexte. Verdict : changements demandés.
+
+**Corrigé**
+- Casser puis remettre un bloc pendant le vol relançait tout de suite un décollage : il y a maintenant une minute d'attente, pour qu'on ne puisse pas faire ramer un serveur.
+- Casser le contrôleur sauvait les lots des modules de craft, alors que perdre l'étoile les détruit. Les deux cas sont maintenant pareils.
+- L'anneau, la grille et les arcs sont dessinés après l'eau et le verre, qui les recouvraient.
+- L'alarme de la salle de contrôle continuait pendant une pause.
+- Le tooltip dit ce que chaque module d'ancre ajoute au palier 1. La masse affichée par les capteurs se traduit.
+
+**Pas changé** : un Stellar Control Hatch peut rallumer l'étoile d'un réacteur arrêté au maillet. Le maillet arrête les recettes, pas l'étoile.
+
 ## 2027-01-02, version 26 : premier tour de review façon GTNH
 
 Trois agents sans contexte, avec seulement un guide de review tiré des règles et des PR de GTNH. Verdict des trois : changements demandés.
@@ -10,7 +23,7 @@ Trois agents sans contexte, avec seulement un guide de review tiré des règles 
 - Un contrôleur déplacé avec ses données pouvait recréer ses modules : il ne remet plus que ceux dont les emplacements sont vraiment vides.
 - Les modules se posent après 5 minutes sans travail au lieu de 30 secondes, car chaque vol déplace jusqu'à 5 000 blocs.
 - Le panneau de l'étoile disait qu'il manquait des noyaux alors qu'une recette tournait. Les modules de craft disaient « attend une étoile » pendant la condensation ou la pause. Chaque cas a son texte.
-- Le tooltip du réacteur passe de 44 à 31 lignes. Le débit de SpaceTime annoncé était faux : 200 L/s suffisent pour un rendement de 100 %, pas 1 000 à 2 000.
+- Le tooltip du réacteur passe de 44 à 31 lignes. Il donne un seul débit de SpaceTime, 1 200 L/s pour un rendement de 100 %.
 - L'objet Collapse Anchor dit à quoi il sert.
 - Les tests vérifient la place des quatre docks et de tous les modules, avec le calcul du jeu et non une copie.
 - Nombres de casings calculés, recettes de casings raccourcies par une fonction commune.

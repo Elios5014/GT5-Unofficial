@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.client.MinecraftForgeClient;
 
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -270,7 +271,9 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
     @Override
     public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partialTicks) {
         if (!(tile instanceof TileEntityStellarReactor reactor)) return;
-        StellarSounds.hum(reactor);
+        // The glows come after the translucent blocks of the world, or those behind would cover them
+        boolean glows = MinecraftForgeClient.getRenderPass() == 1;
+        if (!glows) StellarSounds.hum(reactor);
         if (!ready) {
             if (!warned) GTUtility.sendChatTrans(Minecraft.getMinecraft().thePlayer, "tt.stellar_reactor.no_shaders");
             warned = true;
@@ -317,10 +320,10 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         GL11.glDepthMask(true);
         GL11.glDisable(GL11.GL_CULL_FACE);
 
-        renderModules(reactor, cx, cy, cz, lift, power, orbit, time, partialTicks);
-        if (power > 0) {
-            if (starRadius > 0) renderStar(cx, cy, cz, starRadius, hot, time, agitation);
-
+        if (!glows) {
+            renderModules(reactor, cx, cy, cz, lift, power, orbit, time, partialTicks);
+            if (power > 0 && starRadius > 0) renderStar(cx, cy, cz, starRadius, hot, time, agitation);
+        } else if (power > 0) {
             GL11.glDepthMask(false);
             GL11.glEnable(GL11.GL_BLEND);
             GL11.glBlendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);

@@ -104,8 +104,9 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         PAUSED,
         COOLDOWN("s"),
         LOAD("%"),
-        MASS("Suns"),
-        MASS_TARGET("Suns"),
+        /** Its name holds the unit. */
+        MASS(""),
+        MASS_TARGET(""),
         TEMPERATURE("MK"),
         DENSITY("%"),
         COOLANT("L/s"),
@@ -178,7 +179,8 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
             if (isSwitch()) return "tt.stellar_sensor." + (value > 0 ? "yes" : "no");
             // To the unit for flows and stocks, which are whole numbers anyway
             double rounded = Math.round(10 * value) / 10D;
-            return (Math.abs(value) < 1e9 ? formatNumber(rounded) : formatNumberCompact(value)) + " " + unit;
+            return (Math.abs(value) < 1e9 ? formatNumber(rounded) : formatNumberCompact(value))
+                + (unit.isEmpty() ? "" : " " + unit);
         }
 
         /** With its unit. */

@@ -236,6 +236,12 @@ public class TileEntityStellarReactor extends TileEntity {
             .expand(RENDER_RADIUS, RENDER_RADIUS, RENDER_RADIUS);
     }
 
+    /** First what is solid, then the glows. */
+    @Override
+    public boolean shouldRenderInPass(int pass) {
+        return pass == 0 || pass == 1;
+    }
+
     @Override
     public double getMaxRenderDistanceSquared() {
         return Double.MAX_VALUE;
