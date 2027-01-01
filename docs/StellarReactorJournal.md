@@ -2,6 +2,20 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 19 : sensor simplifié
+
+**Demandé par R** : « Trop complexe non ? » Quatre agents ont défendu chacun leur vision (débutant, automatiseur, mainteneur, minimaliste) et un juge en game design a tranché.
+
+**Fait**
+- L'écran du Stellar Sensor n'a plus d'onglets : une seule liste de 13 lignes, celles qu'un joueur câble vraiment. Une phrase au survol explique chacune.
+- Il s'ouvre sur « Needs more coolant », prêt à ouvrir une vanne sans aucun réglage.
+- Chaque grandeur a une limite par défaut utile. Avant, elle partait du minimum et le signal restait allumé.
+- Deux modes clairs : « On / off » au-dessus ou en dessous d'une limite, ou « 0 to 15 » entre deux valeurs.
+- Les 53 grandeurs restent lisibles par les ordinateurs. Les scanners les donnent aussi, sans celles qui n'ont pas de valeur ni les alertes éteintes.
+
+**À valider**
+- Les 40 autres grandeurs, comme la vitesse de chaque module, ne commandent plus la redstone.
+
 ## 2027-01-01, version 18 : toutes les grandeurs lisibles par les hatches
 
 **Demandé par R** : les hatches doivent permettre de lire toutes les grandeurs de la machine.
