@@ -86,11 +86,16 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
     // What the animation shows. Set by the server, then sent to the client.
     private boolean shownFormed, shownRunning, recipeChanged;
     private int shownParallels;
-    /** Of the stream on the negative A side, of the other one, and of the output. */
-    private final int[] shownColors = { 0xFFFFFF, 0xFFFFFF, 0xFFFFFF };
+    /** Ordinals of the condensates on the negative A side and on the other one, then color of the output fluid. */
+    private final int[] shownMix = { -1, -1, -1 };
+    /** In ticks. */
+    private float shownProgress;
+    private int shownDuration;
 
     // On the client
-    private float level, phase;
+    private float level, flow;
+    /** What is left of the last product when the next recipe starts, from 1 to 0. */
+    private float leftover;
     private float lastFrame = Float.NaN;
     private ExtendedFacing axesFacing;
     /** World directions of the A, B and C axes of the structure, then the center of the vessel. */
@@ -298,7 +303,6 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
     private void showRecipe(GTRecipe recipe, Map<Fluid, MTEBECDiode> gates, int parallels) {
         updateAxes();
         IGregTechTileEntity tile = getBaseMetaTileEntity();
-        int[] colors = new int[3];
         int hatchIndex = 0;
         for (Fluid fluid : gates.keySet()) {
             IGregTechTileEntity hatch = mBECHatches.get(hatchIndex++)
@@ -306,25 +310,13 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
             float a = (hatch.getXCoord() - tile.getXCoord()) * axes[0]
                 + (hatch.getYCoord() - tile.getYCoord()) * axes[1]
                 + (hatch.getZCoord() - tile.getZCoord()) * axes[2];
-            colors[a < 0 ? 0 : 1] = visible(CondensateType.getRenderColor(fluid));
+            CondensateType type = CondensateType.getCondensateType(fluid);
+            shownMix[a < 0 ? 0 : 1] = type == null ? -1 : type.ordinal();
         }
-        colors[2] = recipe.mFluidOutputs.length > 0 ? visible(
-            recipe.mFluidOutputs[0].getFluid()
-                .getColor())
-            : 0xFFFFFF;
-        if (parallels == shownParallels && Arrays.equals(colors, shownColors)) return;
+        shownMix[2] = recipe.mFluidOutputs.length > 0 ? recipe.mFluidOutputs[0].getFluid()
+            .getColor() & 0xFFFFFF : -1;
         shownParallels = parallels;
-        System.arraycopy(colors, 0, shownColors, 0, colors.length);
         recipeChanged = true;
-    }
-
-    /** The animation adds light, so a dark color would not show. */
-    private static int visible(int color) {
-        int red = color >> 16 & 0xFF, green = color >> 8 & 0xFF, blue = color & 0xFF;
-        int brightest = Math.max(red, Math.max(green, blue));
-        if (brightest >= 160) return color;
-        if (brightest == 0) return 0xA0A0A0;
-        return red * 160 / brightest << 16 | green * 160 / brightest << 8 | blue * 160 / brightest;
     }
 
     @Override
@@ -349,7 +341,9 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
         buffer.writeBoolean(shownFormed);
         buffer.writeBoolean(shownRunning);
         buffer.writeShort(shownParallels);
-        for (int color : shownColors) buffer.writeInt(color);
+        for (int value : shownMix) buffer.writeInt(value);
+        buffer.writeInt(mProgresstime);
+        buffer.writeInt(mMaxProgresstime);
     }
 
     @Override
@@ -357,7 +351,8 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
         shownFormed = buffer.readBoolean();
         shownRunning = buffer.readBoolean();
         shownParallels = buffer.readShort();
-        for (int i = 0; i < shownColors.length; i++) shownColors[i] = buffer.readInt();
+        for (int i = 0; i < shownMix.length; i++) shownMix[i] = buffer.readInt();
+        showProgress(buffer.readInt(), buffer.readInt());
     }
 
     @Override
@@ -373,7 +368,16 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
         shownFormed = buffer.readBoolean();
         shownRunning = buffer.readBoolean();
         shownParallels = buffer.readShort();
-        for (int i = 0; i < shownColors.length; i++) shownColors[i] = buffer.readInt();
+        for (int i = 0; i < shownMix.length; i++) shownMix[i] = buffer.readInt();
+        showProgress(buffer.readInt(), buffer.readInt());
+    }
+
+    private void showProgress(int progress, int duration) {
+        // A stopped mixer fades out as it is
+        if (!shownRunning) return;
+        leftover = shownDuration > 0 ? level * Math.min(1, shownProgress / shownDuration) : 0;
+        shownProgress = progress;
+        shownDuration = duration;
     }
 
     /** Over the glass behind it. */
@@ -395,7 +399,10 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
         if (level <= 0) return;
         // Three times as fast at the maximum parallel
         float speed = 1 + 2 * (float) (Math.log(Math.max(1, shownParallels)) / Math.log(MAX_PARALLEL));
-        phase = (float) ((phase + elapsed * speed * 0.08) % (2 * Math.PI));
+        flow = (flow + elapsed * speed * 0.03F) % 4096;
+        if (shownRunning) shownProgress += elapsed;
+        leftover = Math.max(0, leftover - elapsed / 30);
+        float progress = shownDuration > 0 ? Math.min(1, shownProgress / shownDuration) : 0;
         updateAxes();
         RenderBECMixer.render(
             axes,
@@ -403,8 +410,16 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
             (float) y + 0.5F + center[1],
             (float) z + 0.5F + center[2],
             level,
-            phase,
-            shownColors);
+            flow,
+            Math.max(progress, leftover),
+            shownCondensate(0),
+            shownCondensate(1),
+            shownMix[2]);
+    }
+
+    private CondensateType shownCondensate(int side) {
+        int ordinal = shownMix[side];
+        return ordinal >= 0 && ordinal < CondensateType.VALUES.length ? CondensateType.VALUES[ordinal] : null;
     }
 
     /** Only allocates when the controller is turned. */
@@ -438,15 +453,15 @@ public class MTEBECMixer extends MTEBECMultiblockBase<MTEBECMixer> implements IM
     public void saveNBTData(NBTTagCompound tag) {
         super.saveNBTData(tag);
         tag.setInteger("shownParallels", shownParallels);
-        tag.setIntArray("shownColors", shownColors);
+        tag.setIntArray("shownMix", shownMix);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound tag) {
         super.loadNBTData(tag);
         shownParallels = tag.getInteger("shownParallels");
-        int[] colors = tag.getIntArray("shownColors");
-        if (colors.length == shownColors.length) System.arraycopy(colors, 0, shownColors, 0, colors.length);
+        int[] mix = tag.getIntArray("shownMix");
+        if (mix.length == shownMix.length) System.arraycopy(mix, 0, shownMix, 0, mix.length);
     }
 
     // endregion
