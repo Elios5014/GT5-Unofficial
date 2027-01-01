@@ -43,55 +43,73 @@ import tectech.thing.gui.MTEStellarSensorGui;
  */
 public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
 
+    /** What a reading is about. Players pick it first. */
+    public enum Subject {
+
+        COOLANT,
+        DTR,
+        WHITE,
+        BLACK,
+        UNIVERSIUM,
+        STAR,
+        SAFETY;
+
+        public static final Subject[] VALUES = values();
+
+        public String key() {
+            return "tt.stellar_sensor.subject." + name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     /**
-     * Everything that can be told about the machine. {@link #NONE} stands for what it does not have now. The first ones
-     * are what a player wires, so the GUI only lists them. Scanners and computers get them all.
+     * Everything that can be told about the machine. {@link #NONE} stands for what it does not have now. Those with a
+     * subject can drive redstone, up to four for each. Scanners and computers get them all.
      */
     public enum Reading {
 
-        COOLANT_LOW(true),
-        COOLANT_HIGH(true),
-        DTR_LOW(true),
-        DTR_HIGH(true),
-        INSTABILITY("%", true, 10, 0, 100),
-        TIME_LEFT("s", false, 60, 120, 0),
-        CORE_MISSING(true),
-        OVERHEATING(true),
-        LIT(true),
-        READY(true),
-        ENERGY("EU", false, StellarTier.ENERGY_CAPACITY / 2, StellarTier.ENERGY_CAPACITY, 0),
-        FUSION_ERROR("%", false, -5, -20, 20),
-        CRAFT_ERROR("%", false, -5, -20, 20),
+        COOLANT_LOW(Subject.COOLANT),
+        COOLANT_HIGH(Subject.COOLANT),
+        COOLANT_ERROR(Subject.COOLANT, "%", false, -5, -20, 20),
+        COOLANT_STOCK(Subject.COOLANT, "L", false, 100_000, 0, 1_000_000),
+        DTR_LOW(Subject.DTR),
+        DTR_HIGH(Subject.DTR),
+        DTR_ERROR(Subject.DTR, "%", false, -5, -20, 20),
+        DTR_STOCK(Subject.DTR, "L", false, 100_000, 0, 1_000_000),
+        WHITE_FLOW(Subject.WHITE, "L/s", false, 1.6, 0, 4.8),
+        WHITE(Subject.WHITE, "%", false, 33, 20, 60),
+        WHITE_STOCK(Subject.WHITE, "L", false, 240, 0, 480),
+        FUSION_ERROR(Subject.WHITE, "%", false, -5, -20, 20),
+        BLACK_FLOW(Subject.BLACK, "L/s", false, 1.6, 0, 4.8),
+        BLACK(Subject.BLACK, "%", false, 33, 20, 60),
+        BLACK_STOCK(Subject.BLACK, "L", false, 240, 0, 480),
+        CRAFT_ERROR(Subject.BLACK, "%", false, -5, -20, 20),
+        UNIVERSIUM_FLOW(Subject.UNIVERSIUM, "L/s", false, 1.6, 0, 4.8),
+        UNIVERSIUM(Subject.UNIVERSIUM, "%", false, 33, 20, 60),
+        UNIVERSIUM_STOCK(Subject.UNIVERSIUM, "L", false, 240, 0, 480),
+        LIT(Subject.STAR),
+        READY(Subject.STAR),
+        CORE_MISSING(Subject.STAR),
+        ENERGY(Subject.STAR, "EU", false, StellarTier.ENERGY_CAPACITY / 2, StellarTier.ENERGY_CAPACITY, 0),
+        INSTABILITY(Subject.SAFETY, "%", true, 10, 0, 100),
+        TIME_LEFT(Subject.SAFETY, "s", false, 60, 120, 0),
+        HEAT(Subject.SAFETY, "%", true, 80, 0, 100),
+        OVERHEATING(Subject.SAFETY),
 
-        STOPPING(false),
-        CONDENSING(false),
-        PAUSED(false),
+        STOPPING,
+        CONDENSING,
+        PAUSED,
         COOLDOWN("s"),
         LOAD("%"),
         MASS("Suns"),
         MASS_TARGET("Suns"),
         TEMPERATURE("MK"),
-        HEAT("%"),
         DENSITY("%"),
         COOLANT("L/s"),
         COOLANT_TARGET("L/s"),
-        COOLANT_ERROR("%"),
         DTR("L/s"),
         DTR_TARGET("L/s"),
-        DTR_ERROR("%"),
         WINDOW("%"),
-        COOLANT_STOCK("L"),
-        DTR_STOCK("L"),
-        WHITE_STOCK("L"),
-        BLACK_STOCK("L"),
-        UNIVERSIUM_STOCK("L"),
         STRANGE_STOCK("L"),
-        WHITE_FLOW("L/s"),
-        BLACK_FLOW("L/s"),
-        UNIVERSIUM_FLOW("L/s"),
-        WHITE("%"),
-        BLACK("%"),
-        UNIVERSIUM("%"),
         FUSION_IDEAL("%"),
         CRAFT_IDEAL("%"),
         CYCLE("%"),
@@ -110,8 +128,8 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
 
         public static final Reading[] VALUES = values();
 
-        /** Whether it can drive redstone. */
-        public final boolean listed;
+        /** Null if it cannot drive redstone. */
+        public final Subject subject;
         public final String unit;
         /** Where the signal goes on at first, above or below the limit. */
         private final boolean above;
@@ -120,20 +138,21 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         private final double from, to;
 
         /** Either 0 or 1. */
-        Reading(boolean listed) {
-            this(listed, null, true, 0, 0, 1);
+        Reading() {
+            this(null, null, true, 0, 0, 1);
+        }
+
+        /** Either 0 or 1. */
+        Reading(Subject subject) {
+            this(subject, null, true, 0, 0, 1);
         }
 
         Reading(String unit) {
-            this(false, unit, true, 0, 0, 1);
+            this(null, unit, true, 0, 0, 1);
         }
 
-        Reading(String unit, boolean above, double limit, double from, double to) {
-            this(true, unit, above, limit, from, to);
-        }
-
-        Reading(boolean listed, String unit, boolean above, double limit, double from, double to) {
-            this.listed = listed;
+        Reading(Subject subject, String unit, boolean above, double limit, double from, double to) {
+            this.subject = subject;
             this.unit = unit;
             this.above = above;
             this.limit = limit;
@@ -208,6 +227,10 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         markDirty();
     }
 
+    public double getValue() {
+        return value;
+    }
+
     public double getValue(Reading reading) {
         return values == null ? NONE : values[reading.ordinal()];
     }
@@ -277,7 +300,7 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         return new MTEStellarSensorGui(this).build(data, syncManager, uiSettings);
     }
 
-    /** It has no slots, so the list gets the room. */
+    /** It has no slots, so the buttons get the room. */
     @Override
     public boolean supportsInventoryRow() {
         return false;
@@ -403,7 +426,7 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
 
     private void loadConfig(NBTTagCompound tag) {
         for (Reading each : Reading.VALUES) {
-            if (!each.listed || !each.name()
+            if (each.subject == null || !each.name()
                 .equals(tag.getString("reads"))) continue;
             setReading(each);
             analog = tag.getBoolean("analog");

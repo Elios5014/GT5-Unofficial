@@ -2,6 +2,17 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-01, version 21 : le capteur se règle avec des boutons
+
+**Demandé par R** : la liste de 13 lignes était trop longue. Un bouton pour le type de matière, puis le reste.
+
+**Fait**
+- Une rangée de sept icônes : coolant, DTR, White Dwarf, Black Dwarf, Universium, l'étoile et la sécurité.
+- Chaque icône ouvre quatre boutons au plus. Seule la grandeur choisie montre sa valeur et son réglage.
+- Regarder une autre icône ne change pas le signal. Seul un clic sur une grandeur le change, et remet ses réglages d'origine.
+- 27 grandeurs peuvent piloter la redstone au lieu de 13 : s'ajoutent les stocks, les écarts du coolant et de la DTR, le débit, la part et la réserve de chaque cœur, et la température.
+- Les capteurs déjà posés gardent leurs réglages.
+
 ## 2027-01-01, version 20 : le mélange suit les débits
 
 **Décidé par R** : doser White Dwarf, Black Dwarf et Universium par le débit de chaque cœur, comme le coolant. Avant, le mélange suivait les quantités qui attendaient dans les hatches.

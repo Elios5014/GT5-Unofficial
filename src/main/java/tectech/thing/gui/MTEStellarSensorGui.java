@@ -11,8 +11,8 @@ import net.minecraft.util.StatCollector;
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
-import com.cleanroommc.modularui.drawable.DynamicDrawable;
-import com.cleanroommc.modularui.drawable.Rectangle;
+import com.cleanroommc.modularui.drawable.FluidDrawable;
+import com.cleanroommc.modularui.drawable.ItemDrawable;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.BoolValue;
@@ -22,22 +22,26 @@ import com.cleanroommc.modularui.value.sync.EnumSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widget.ParentWidget;
-import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ToggleButton;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
+import gregtech.api.enums.Materials;
+import gregtech.api.modularui2.GTGuiTextures;
 import gregtech.api.modularui2.common.CommonWidgets;
 import gregtech.common.gui.modularui.hatch.base.MTEHatchBaseGui;
+import tectech.thing.CustomItemList;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor.Reading;
+import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor.Subject;
 
 public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
 
-    private static final int LIST_WIDTH = 190;
+    private static final int CHOICE_WIDTH = 93;
     private static final String LANG = "tt.stellar_sensor.";
-    private static final IDrawable CHOSEN = new Rectangle().color(0x6030D0FF),
-        HOVERED = new Rectangle().color(0x30FFFFFF);
+
+    /** What the buttons show, or null for the subject of the chosen reading. Looking around changes no signal. */
+    private Subject page;
 
     public MTEStellarSensorGui(MTEStellarSensor sensor) {
         super(sensor);
@@ -50,10 +54,10 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
 
     @Override
     protected int getBasePanelHeight() {
-        return 220;
+        return 164;
     }
 
-    /** What a player wires, with its value, then what it takes to send the chosen one. */
+    /** A matter or the star, what to read of it, then how the signal follows it. */
     @Override
     protected ParentWidget<?> createContentSection(ModularPanel panel, PanelSyncManager syncManager) {
         EnumSyncValue<Reading, ?> reading = new EnumSyncValue<>(Reading.class, machine::getReading, machine::setReading)
@@ -66,13 +70,16 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
         IntSyncValue signal = new IntSyncValue(machine::getSignal);
         syncManager.syncValue("signal", signal);
 
-        Flow list = Flow.column()
-            .coverChildren();
-        for (Reading choice : Reading.VALUES) {
-            if (!choice.listed) continue;
-            DoubleSyncValue value = new DoubleSyncValue(() -> machine.getValue(choice));
-            syncManager.syncValue("value" + choice.ordinal(), value);
-            list.child(createChoice(choice, reading, value));
+        DoubleSyncValue value = new DoubleSyncValue(machine::getValue);
+        syncManager.syncValue("value", value);
+
+        Flow subjects = Flow.row()
+            .coverChildren()
+            .childPadding(4);
+        ParentWidget<?> pages = new ParentWidget<>().size(2 * CHOICE_WIDTH + 4, 32);
+        for (Subject subject : Subject.VALUES) {
+            subjects.child(createSubject(subject, reading));
+            pages.child(createPage(subject, reading));
         }
         BooleanSupplier isSwitch = () -> reading.getValue()
             .isSwitch();
@@ -82,7 +89,22 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
                 .collapseDisabledChild()
                 .crossAxisAlignment(Alignment.CrossAxis.START)
                 .childPadding(3)
-                .child(list)
+                .child(subjects)
+                .child(
+                    IKey.dynamic(() -> StatCollector.translateToLocal(getPage(reading).key()))
+                        .asWidget())
+                .child(pages)
+                .child(
+                    IKey.dynamic(
+                        () -> StatCollector.translateToLocalFormatted(
+                            LANG + "info",
+                            StatCollector.translateToLocal(
+                                reading.getValue()
+                                    .key()),
+                            reading.getValue()
+                                .text(value.getDoubleValue())))
+                        .asWidget()
+                        .marginTop(5))
                 .child(
                     CommonWidgets.createInvertButtonRow(inverted)
                         .setEnabledIf(ignored -> isSwitch.getAsBoolean()))
@@ -143,26 +165,53 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
             .value(new DoubleSyncValue(getter, setter).allowC2S());
     }
 
-    private static IWidget createChoice(Reading choice, EnumSyncValue<Reading, ?> reading, DoubleSyncValue value) {
-        BooleanSupplier chosen = () -> reading.getValue() == choice;
-        return new ButtonWidget<>().size(LIST_WIDTH, 11)
-            .background(new DynamicDrawable(() -> chosen.getAsBoolean() ? CHOSEN : IDrawable.EMPTY))
-            .hoverBackground(new DynamicDrawable(() -> chosen.getAsBoolean() ? CHOSEN : HOVERED))
+    private Subject getPage(EnumSyncValue<Reading, ?> reading) {
+        return page != null ? page : reading.getValue().subject;
+    }
+
+    private IWidget createSubject(Subject subject, EnumSyncValue<Reading, ?> reading) {
+        return new ToggleButton()
+            .value(new BoolValue.Dynamic(() -> getPage(reading) == subject, ignored -> page = subject))
             .overlay(
-                IKey.lang(choice.key())
-                    .alignment(Alignment.CenterLeft)
-                    .asIcon()
-                    .marginLeft(3),
-                IKey.dynamic(() -> choice.text(value.getDoubleValue()))
-                    .alignment(Alignment.CenterRight)
-                    .asIcon()
-                    .marginRight(3))
+                icon(subject).asIcon()
+                    .size(16))
+            .size(20)
+            .tooltip(tooltip -> tooltip.addLine(IKey.lang(subject.key())))
+            .tooltipShowUpTimer(TOOLTIP_DELAY);
+    }
+
+    private static IDrawable icon(Subject subject) {
+        return switch (subject) {
+            case COOLANT -> new FluidDrawable().setFluid(Materials.Eternity.getMolten(1));
+            case DTR -> new FluidDrawable().setFluid(Materials.DTR.getFluid(1));
+            case WHITE -> new FluidDrawable().setFluid(Materials.WhiteDwarfMatter.getMolten(1));
+            case BLACK -> new FluidDrawable().setFluid(Materials.BlackDwarfMatter.getMolten(1));
+            case UNIVERSIUM -> new FluidDrawable().setFluid(Materials.Universium.getMolten(1));
+            case STAR -> new ItemDrawable(CustomItemList.Machine_Multi_StellarReactor.get(1));
+            case SAFETY -> GTGuiTextures.BUTTON_BOXED_EXCLAMATION_POINT_18x18;
+        };
+    }
+
+    private IWidget createPage(Subject subject, EnumSyncValue<Reading, ?> reading) {
+        ParentWidget<?> choices = new ParentWidget<>().full();
+        int count = 0;
+        for (Reading choice : Reading.VALUES) {
+            if (choice.subject != subject) continue;
+            choices.child(createChoice(choice, reading).pos(count % 2 * (CHOICE_WIDTH + 4), count / 2 * 17));
+            count++;
+        }
+        return choices.setEnabledIf(ignored -> getPage(reading) == subject);
+    }
+
+    private static ToggleButton createChoice(Reading choice, EnumSyncValue<Reading, ?> reading) {
+        return new ToggleButton()
+            .value(new BoolValue.Dynamic(() -> reading.getValue() == choice, ignored -> reading.setValue(choice)))
+            .overlay(
+                IKey.lang(choice.key() + ".button")
+                    .color(0xFFFFFF))
+            .size(CHOICE_WIDTH, 15)
             .tooltip(tooltip -> tooltip.addLine(IKey.lang(choice.key() + ".tooltip")))
-            .tooltipShowUpTimer(TOOLTIP_DELAY)
-            .onMousePressed(button -> {
-                reading.setValue(choice);
-                return true;
-            });
+            .tooltipShowUpTimer(TOOLTIP_DELAY);
     }
 
     private static Flow createRow(IWidget... widgets) {
