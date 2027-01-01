@@ -13,6 +13,7 @@ class StellarShapes {
 
     /** Where the controller is in a dock, as StructureLib wants it: (a, b, c) from the corner of the shape. */
     static int[] dockOffsets(int dock) {
+        // Where the middle of the module floats in the dock
         return offsets(StellarReactorShapes.DOCK, 8, 18, dock);
     }
 

@@ -74,11 +74,11 @@ class StellarTierTest {
 
     @Test
     void theStarOnlyGivesBackWhatItKept() {
-        assertEquals(0, StellarTier.storedEnergy(1));
+        assertEquals(0, StellarTier.keptEnergy(1));
         assertEquals(1, StellarTier.affordableEfficiency(0));
-        assertEquals(1.2, StellarTier.affordableEfficiency(-StellarTier.storedEnergy(1.2)), 1e-9);
+        assertEquals(1.2, StellarTier.affordableEfficiency(-StellarTier.keptEnergy(1.2)), 1e-9);
         assertTrue(StellarTier.fusionEfficiency(3) > 0, "a core that lost its anchors is still too hot");
-        assertTrue(StellarTier.storedEnergy(0.7) > 0 && StellarTier.storedEnergy(1.2) < 0);
+        assertTrue(StellarTier.keptEnergy(0.7) > 0 && StellarTier.keptEnergy(1.2) < 0);
     }
 
     @Test

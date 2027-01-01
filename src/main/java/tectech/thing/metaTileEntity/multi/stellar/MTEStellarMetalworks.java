@@ -257,11 +257,12 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
         return mMachine && mMaxProgresstime > 0 && isPowered();
     }
 
+    /** Of the last recipe. Not saved, so a restart counts as the maximum until the next one. */
+    private double use = 1;
+
     /** How much of its maximum it uses. */
     double getUse() {
-        // The parallels are unknown until the first recipe after a restart
-        int parallels = processingLogic.getCurrentParallels();
-        return !isCrafting() ? 0 : parallels == 0 ? 1 : Math.min(1, (double) parallels / MAX_PARALLEL);
+        return isCrafting() ? use : 0;
     }
 
     public Process getProcess() {
@@ -408,6 +409,14 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
             @Override
             protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
                 return super.createParallelHelper(recipe).setChanceMultiplier(getYield());
+            }
+
+            @Override
+            protected double calculateDuration(@NotNull GTRecipe recipe, @NotNull ParallelHelper helper,
+                @NotNull OverclockCalculator calculator) {
+                // A batch does not count as more parallels
+                use = Math.min(1, helper.getCurrentParallel() / helper.getDurationMultiplierDouble() / MAX_PARALLEL);
+                return super.calculateDuration(recipe, helper, calculator);
             }
 
             /** The price is the export that the star loses meanwhile. */

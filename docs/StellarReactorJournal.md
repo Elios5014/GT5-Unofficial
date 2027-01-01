@@ -2,6 +2,22 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-02, version 28 : troisième tour de review façon GTNH, code et équilibrage
+
+Aucune perte, duplication ni plantage trouvé. Le reste était de petites erreurs et des passages difficiles à comprendre.
+
+**Corrigé**
+- L'export du palier 1 est compté à chaque tick, et non une fois par seconde : une recette courte ou la fin d'une série rapporte aussi.
+- Le batch mode gonflait aussi la charge des modules de craft, donc la demande de DTR.
+- Tooltip : 15 minutes de cooldown pour l'étoile complète, et l'effondrement du palier 1 continue jusqu'à ce que le cœur repasse sous 80 %.
+- Commentaires et noms que l'agent n'avait pas compris à la première lecture.
+
+**Questions d'équilibrage pour R** (calculées dans le code, pas mesurées)
+- Le palier 1 boit 1 200 L/s de SpaceTime pour un cœur plein. D'où vient-il en quantité avant l'Œil d'Harmonie ?
+- L'étoile complète boit environ 40 kL/s de DTR et 7,4 kL/s d'Eternity. Combien de DTPF faut-il ?
+- Les noyaux d'une étoile demandent environ 1,2 à 1,4 Œil d'Harmonie en continu, surtout pour l'Universium (rang 6 ou plus). L'étoile naine arrive donc à la fin de la progression de l'Œil d'Harmonie, pas au début.
+- L'étoile complète donne environ 480 fois la meilleure antimatière connue (4,1e13).
+
 ## 2027-01-02, version 27 : deuxième tour de review façon GTNH
 
 Deux nouveaux agents sans contexte. Verdict : changements demandés.

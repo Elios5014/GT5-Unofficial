@@ -90,6 +90,7 @@ public class TileEntityStellarReactor extends TileEntity {
         return !muffled && power(0) > 0 && mass(0) > 0;
     }
 
+    /** @param tick when the change started, so a new one always has another tick */
     void setMass(double from, double target, long tick, StellarTier tier) {
         if (tick == massTick && tier == this.tier) return;
         this.tier = tier;

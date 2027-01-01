@@ -7,7 +7,7 @@ Fusion {red:heats} the core. Molten {blue:SpaceTime} in the coolant bay {blue:co
 {white:Yield =} {green:120% - 50% * (Core Temperature / Maximum Temperature)^2}. It multiplies the outputs and divides the EU cost
 A cold core pays for yields above {white:100%} with the energy that it saved while hot
 While it fuses, a full core exports {green:10^12 EU/t} to the wireless network on the easiest recipes, and {green:10^13 EU/t} on the hardest
-Above {red:{var:overheating}%} of {red:{var:max_temperature} MK} it slows down. At {red:100%} it stops, and collapses after {red:{var:collapse_seconds} s}
+Above {red:{var:overheating}%} of {red:{var:max_temperature} MK} it slows down. At {red:100%} it stops, and collapses in {red:{var:collapse_seconds} s} unless it gets back under {red:{var:overheating}%}
 A collapse loses the recipe, but damages no block
 {gold:{hr}}
 {light_purple:Dwarf Star:} needs a {white:White Dwarf}, a {gold:Black Dwarf} and a {blue:Universium} module instead of three plain ones. Before the star, each one adds {green:100 MK} and {green:400%} to the limits of the core, and {red:50%} to its heating
@@ -16,7 +16,7 @@ Exports up to {green:10^15 EU/t}, or fuses without other power
 Burns {white:4.8 L/s} of the three molten cores in all. What arrives of each one sets the mix, and nothing is stored
 {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
 {blue:Eternity} sets its temperature and {light_purple:Dimensionally Transcendent Residue (DTR)} its pressure. Keep both near their ideal
-Far from it the star gets {red:unstable}. At {red:100%} it is lost with its recipes, and cools down for {red:5 minutes}
+Far from it the star gets {red:unstable}. At {red:100%} it is lost with its recipes, and cools down for {red:5 minutes}, or {red:15} for a full star
 Without enough cores it {white:shrinks}, then slowly gets {red:unstable}
 {gold:{hr}}
 {light_purple:Full Star:} needs a {green:Strange Matter} module on the fourth dock, and {white:1.6 L/s} of {green:Metastable Strange Matter}
@@ -25,5 +25,5 @@ With a {white:Condensation Core} in the controller slot, it can make up to {gree
 {gold:{hr}}
 {white:Stellar Sensor Hatches} read the star, and {white:Stellar Control Hatches} set it by redstone
 Everything waits while the docks are not loaded. Load {white:10 by 10 chunks} around the star and everything that supplies it
-To swap a module, take it apart, then project the structure with {white:2 to 5} hologram projectors in hand
+To swap a module, take it apart, then project the structure with {white:2 to 5} hologram projectors in hand, which shows where each one goes
 Never overclocks

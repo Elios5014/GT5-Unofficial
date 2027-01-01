@@ -128,7 +128,7 @@ public enum StellarTier {
     /**
      * The highest yield that the star can pay.
      *
-     * @param energy what it holds for each EU of the craft, see {@link #storedEnergy}
+     * @param energy what it holds for each EU of the craft, see {@link #keptEnergy}
      */
     public static double affordableEfficiency(double energy) {
         return (energy + Math.sqrt(energy * energy + 4)) / 2;
@@ -138,7 +138,7 @@ public enum StellarTier {
      * What the star keeps of a craft that is worth 1 EU, negative when it gives. A yield under 100% costs 1 / yield EU
      * and only gives a part of the outputs: the star keeps both losses as energy. A higher yield takes them from it.
      */
-    public static double storedEnergy(double efficiency) {
+    public static double keptEnergy(double efficiency) {
         return 1 / efficiency - efficiency;
     }
 

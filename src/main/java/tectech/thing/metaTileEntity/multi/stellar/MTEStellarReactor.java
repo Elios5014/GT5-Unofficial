@@ -144,10 +144,9 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     private static final int MAX_PARALLEL = 4096;
     private static final float SPEED = 4F;
-    /** Ticks without a recipe before the modules land and the core goes cold. */
-    /** When an idle core is cold. */
+    /** Without a recipe, before the core counts as cold. */
     private static final int IDLE_TICKS = 600;
-    /** Much later, because take-off and landing move thousands of blocks. */
+    /** Before the modules land. Much later, because take-off and landing move thousands of blocks. */
     private static final int LANDING_TICKS = 6_000;
     /** After a structure that broke in flight. */
     private static final int RELAUNCH_TICKS = 1_200;
@@ -196,7 +195,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private double coolantFlow;
     /** In megakelvins. */
     private double temperature;
-    /** A core that stays this long at its maximum temperature collapses. */
+    /** From the maximum temperature to the collapse, unless the core gets back under the overheating limit. */
     private static final int COLLAPSE_SECONDS = 60;
     static final ShutDownReason COLLAPSED = SimpleShutDownReason.ofCritical("stellar_collapse");
     private static final CheckRecipeResult NO_STAR_POWER = SimpleCheckRecipeResult.ofFailure("no_star_power");
@@ -231,6 +230,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private int horizonMade;
     /** What went to the wireless network in the last second, in EU/t. */
     private long exported;
+    /** What a Tier I core gives since it was last sent, in EU. */
+    private long fusionExport;
     private static final int HORIZON_PER_STRANGE = 10;
     /** Those that work with this reactor, looked for once per second. */
     private final List<MTEStellarMetalworks> metalworks = new ArrayList<>();
@@ -827,6 +828,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             storedEnergy = 0;
         }
         if (mMaxProgresstime > 0 || isAnyMetalworksCrafting()) craftingTicks++;
+        if (!star.isLit()) fusionExport += getExport();
         // The hatches are unknown until the first structure check after a restart
         if (tick % 20 == 0 && mStartUpCheck < 0) {
             findMetalworks();
@@ -870,16 +872,17 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             if (!controller.isValid() || !controller.isSettled()) continue;
             boolean on = controller.getSignal() > 0;
             // Without a signal the player keeps control, and several hatches never fight
+            // Only the moment when its signal stops counts as an order to stop
             boolean stopped = controller.updatePowered(on);
             switch (controller.getControl()) {
                 case LOAD -> {
                     if (on) star.setLoad(controller.getLoad());
                 }
                 case STAR -> {
-                    if (on && !star.isKeptOn() || stopped && star.isKeptOn()) setStarOn(on);
+                    if (on ? !star.isKeptOn() : stopped && star.isKeptOn()) setStarOn(on);
                 }
                 case CONDENSE -> {
-                    if (on && !condensing || stopped) setCondensing(on);
+                    if (on ? !condensing : stopped) setCondensing(on);
                 }
             }
         }
@@ -1129,12 +1132,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
     }
 
-    /** Only for the ticks that it fused in the last second. */
+    /** What the core gave in the last second. */
     private void exportFusion() {
-        int ticks = Math.min(20, craftingTicks);
         craftingTicks = 0;
-        exported = ticks * getExport() / 20;
-        addEUToGlobalEnergyMap(getOwner(), ticks * getExport());
+        exported = fusionExport / 20;
+        addEUToGlobalEnergyMap(getOwner(), fusionExport);
+        fusionExport = 0;
     }
 
     /** EU/t that goes to the wireless network: while nothing is crafted for a lit star, and while it fuses before. */
@@ -1210,11 +1213,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         }
     }
 
-    /** What the GUI tells about a berth: the process of its module and whether it works, or 0 without one. */
+    /**
+     * What the GUI tells about a berth: 0 without a module, or {@code 2 * (process + 1)}, and 1 more while it works.
+     */
     public int readBerth(int dock) {
         for (MTEStellarMetalworks module : metalworks) {
-            if (module.isValid() && module.getDock() == dock) return 2 * module.getProcess()
-                .ordinal() + (module.isCrafting() ? 3 : 2);
+            if (module.isValid() && module.getDock() == dock) return 2 * (module.getProcess()
+                .ordinal() + 1) + (module.isCrafting() ? 1 : 0);
         }
         return 0;
     }
@@ -1680,7 +1685,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return star.isLit() ? star.tier().maxTemperature : StellarTier.fusionMaxTemperature(starAnchorCount());
     }
 
-    /** Before the core collapses, 0 when it is not at its maximum temperature. */
+    /** Before the core collapses, 0 when it is not {@link #overheating}. */
     public int getCollapseSeconds() {
         return overheatSeconds > 0 ? COLLAPSE_SECONDS - overheatSeconds : 0;
     }
@@ -1879,7 +1884,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             @NotNull
             @Override
             protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
-                double energy = energy(recipe) * calculatedParallels * StellarTier.storedEnergy(efficiency(recipe));
+                double energy = energy(recipe) * calculatedParallels * StellarTier.keptEnergy(efficiency(recipe));
                 pendingEnergy = Math.max(0, energy);
                 storedEnergy = Math.max(0, storedEnergy + Math.min(0, energy));
                 recipeStartup = startupThreshold(recipe);
@@ -1914,7 +1919,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         double efficiency = star.isLit() ? star.yield()
             : StellarTier.fusionEfficiency(temperatureFor(recipe) / getMaxTemperature());
         if (efficiency <= 1) return efficiency;
-        // The star pays for everything above 100%, so it must be able to cover the largest batch
+        // The star pays for everything above 100%. The parallels are not known yet, so it must cover the most
         double batch = !isBatchModeEnabled() ? 1
             : Math.max(1, Math.min(getMaxBatchSize(), BATCH_TICKS * speed(recipe) / recipe.mDuration));
         double extraParallels = Math.max(1, speed(recipe) / recipe.mDuration);
