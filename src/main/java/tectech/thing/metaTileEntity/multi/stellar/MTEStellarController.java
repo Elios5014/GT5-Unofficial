@@ -191,6 +191,17 @@ public class MTEStellarController extends MTEHatchConfigurableBase {
         return new MTEStellarControllerGui(this).build(data, syncManager, uiSettings);
     }
 
+    /** It has no slots, so its screen gets the room. */
+    @Override
+    public boolean supportsInventoryRow() {
+        return false;
+    }
+
+    @Override
+    public boolean doesBindPlayerInventory() {
+        return false;
+    }
+
     public enum HatchElement implements IHatchElement<MTEStellarReactor> {
 
         StellarController;

@@ -201,6 +201,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private static final CheckRecipeResult NO_STAR_POWER = SimpleCheckRecipeResult.ofFailure("no_star_power");
     private static final CheckRecipeResult OVERHEATING = SimpleCheckRecipeResult.ofFailure("star_overheating");
     private static final CheckRecipeResult CONDENSING = SimpleCheckRecipeResult.ofFailure("star_condensing");
+    private static final CheckRecipeResult NO_FUSION = SimpleCheckRecipeResult.ofFailure("star_no_fusion");
     private static final CheckRecipeResult UNSTABLE = SimpleCheckRecipeResult.ofFailure("star_unstable");
     /** From the maximum temperature until the core is safe again. No recipe starts, and only coolant helps. */
     private boolean overheating;
@@ -569,6 +570,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     @Override
     public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack stack, List<StructureError> errors) {
+        // The star changes without an event that would look for a recipe again
+        doPeriodicChecks = true;
         // Something was placed where a module belongs: bring the modules back rather than lose them
         if (flying && areDocksLoaded() && !checkPieces(PIECE_FLIGHT, null)) restoreModules();
 
@@ -1936,6 +1939,14 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
         }.setMaxParallelSupplier(this::getTrueParallel);
+    }
+
+    /** A star without fusion is not idle, its power goes elsewhere. */
+    @NotNull
+    @Override
+    protected CheckRecipeResult postCheckRecipe(@NotNull CheckRecipeResult result, @NotNull ProcessingLogic logic) {
+        if (!star.isLit() || result != CheckRecipeResultRegistry.NO_RECIPE) return super.postCheckRecipe(result, logic);
+        return isCondensing() ? CONDENSING : NO_FUSION;
     }
 
     /** Of the running recipe. */

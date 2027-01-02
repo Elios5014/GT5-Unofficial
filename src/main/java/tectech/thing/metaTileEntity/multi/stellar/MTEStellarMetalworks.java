@@ -210,6 +210,8 @@ public class MTEStellarMetalworks extends MTEEnhancedMultiBlockBase<MTEStellarMe
 
     @Override
     public void checkMachine(IGregTechTileEntity baseMetaTileEntity, ItemStack stack, List<StructureError> errors) {
+        // The star changes without an event that would look for a recipe again
+        doPeriodicChecks = true;
         if (!checkPiece(
             process.name(),
             StellarModuleShapes.A,

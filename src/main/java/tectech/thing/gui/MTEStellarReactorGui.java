@@ -266,14 +266,17 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                             .childPadding(3)
                             .widgetTheme(GTWidgetThemes.BACKGROUND_TERMINAL)
                             .child(
-                                createScreenRow(() -> text("flows.hint"), () -> text("flows")).tooltip(
+                                createScreenRow(() -> "", () -> text("flows")).tooltip(
                                     t -> t.addLine(IKey.lang(LANG + "mix.tooltip"))
                                         .addLine(IKey.lang(LANG + "mix.tooltip.1"))))
                             .child(createCoreLine(syncManager, "white", DwarfStar.WHITE, lit))
                             .child(createCoreLine(syncManager, "black", DwarfStar.BLACK, lit))
                             .child(createCoreLine(syncManager, "universium", DwarfStar.UNIVERSIUM, lit))
                             .child(createFlowLine("coolant_target", lit, coolant, coolantTarget, window))
-                            .child(createFlowLine("dtr_target", lit, dtr, dtrTarget, window))));
+                            .child(createFlowLine("dtr_target", lit, dtr, dtrTarget, window)))
+                    .child(
+                        IKey.lang(LANG + "flows.hint")
+                            .asWidget()));
     }
 
     private static String stateText(DwarfStar.State state, int cooldown, boolean ready, boolean fusing, boolean full) {

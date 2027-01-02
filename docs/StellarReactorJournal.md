@@ -15,7 +15,9 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 **Corrigé**
 - La structure en vol n'était jamais reconnue : à chaque vérification, les modules se posaient puis repartaient, avec deux fois 0,7 s de gel du serveur (trouvé avec SparkNH). Les blocs qui remplacent les modules ne donnaient pas leur métadonnée à StructureLib.
 - Poser les modules prenait environ 0,7 s, presque tout en calcul de lumière. Maintenant environ 0,1 s.
-- Un bloc de dock cassé ou remis est vu sans attendre : vérification toutes les 10 s quand la structure est complète, toutes les 2 s sinon.
+- Un module de craft allumé avant l'étoile ne démarrait jamais, car GregTech ne cherche une recette que sur un événement. Les modules et le réacteur cherchent maintenant aussi toutes les 5 s au plus.
+- Le terminal du réacteur disait « No valid recipe found » alors que l'étoile produisait. Il dit maintenant qu'elle alimente les crafts ou le réseau.
+- Un bloc de dock cassé ou remis est vu sans relancer le contrôleur : vérification toutes les 10 s quand la structure est complète, toutes les 2 s sinon.
 - Les panneaux vus de dos ou à plus de la distance de lecture, et la partie invisible de la grille, ne sont plus dessinés.
 
 **Durée d'une vérification** (médiane sur 200, même machine, structures posées sans leurs hatches) : réacteur 1,4 ms pour 15 600 blocs, DTPF 0,42, SSASS 0,31, BEC 0,26, Forge of the Gods 0,24, Exo-Foundry 0,20, Œil d'Harmonie 0,14. Par bloc c'est comparable, le réacteur est surtout plus grand. Une vérification toutes les 10 s coûte en moyenne 0,007 ms par tick.

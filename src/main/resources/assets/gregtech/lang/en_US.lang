@@ -3086,6 +3086,7 @@ GT5U.gui.text.item_amount_display=§b%s§f x §6%s§f
 GT5U.gui.text.fluid_amount_display=§b%s§f x §6%sL§f
 GT5U.gui.text.recipe_result.generating=§aGenerating power
 GT5U.gui.text.recipe_result.star_overheating=§cThe core is overheating
+GT5U.gui.text.recipe_result.star_no_fusion=§7No fusion recipe: the star powers the crafts or the network
 GT5U.gui.text.recipe_result.star_condensing=§7The star is condensing Horizon Matter
 GT5U.gui.text.recipe_result.star_unstable=§cThe star is too unstable to craft
 GT5U.gui.text.recipe_result.no_maxwell_gates=§cNeeds a Maxwell Gate on each side, each set to a different condensate
