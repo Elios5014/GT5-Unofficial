@@ -196,6 +196,8 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         LongSyncValue dtr = new LongSyncValue(() -> perSecond(star.dtr));
         LongSyncValue dtrTarget = new LongSyncValue(() -> perSecond(star.dtrTarget));
         DoubleSyncValue window = new DoubleSyncValue(star::window);
+        DoubleSyncValue settledCoolant = new DoubleSyncValue(() -> multiblock.getSettledFlows()[0]);
+        DoubleSyncValue settledDtr = new DoubleSyncValue(() -> multiblock.getSettledFlows()[1]);
         syncManager.syncValue("state", state);
         syncManager.syncValue("cooldown", cooldown);
         syncManager.syncValue("ready", ready);
@@ -209,6 +211,8 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("dtr", dtr);
         syncManager.syncValue("dtrTarget", dtrTarget);
         syncManager.syncValue("window", window);
+        syncManager.syncValue("settledCoolant", settledCoolant);
+        syncManager.syncValue("settledDtr", settledDtr);
         IntSyncValue craft = new IntSyncValue(multiblock::getChosenCraft, multiblock::setChosenCraft).allowC2S();
         syncManager.syncValue("chosenCraft", craft);
         BooleanSyncValue on = new BooleanSyncValue(star::isKeptOn, multiblock::setStarOn).allowC2S();
@@ -272,8 +276,9 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                             .child(createCoreLine(syncManager, "white", DwarfStar.WHITE, lit))
                             .child(createCoreLine(syncManager, "black", DwarfStar.BLACK, lit))
                             .child(createCoreLine(syncManager, "universium", DwarfStar.UNIVERSIUM, lit))
-                            .child(createFlowLine("coolant_target", lit, coolant, coolantTarget, window))
-                            .child(createFlowLine("dtr_target", lit, dtr, dtrTarget, window)))
+                            .child(
+                                createFlowLine("coolant_target", lit, coolant, coolantTarget, settledCoolant, window))
+                            .child(createFlowLine("dtr_target", lit, dtr, dtrTarget, settledDtr, window)))
                     .child(
                         IKey.lang(LANG + "flows.hint")
                             .asWidget()));
@@ -348,23 +353,24 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
 
     /** Green when the flow is in the safe window. */
     private static IWidget createFlowLine(String key, BooleanSupplier lit, LongSyncValue flow, LongSyncValue target,
-        DoubleSyncValue window) {
+        DoubleSyncValue settled, DoubleSyncValue window) {
         return createScreenRow(() -> text(key), () -> {
-            if (!lit.getAsBoolean()) return "-";
+            if (!lit.getAsBoolean()) return text("flow.out", Math.round(settled.getDoubleValue()));
             double error = Math.abs(flow.getLongValue() - target.getLongValue());
             boolean safe = error <= window.getDoubleValue() * target.getLongValue();
             return (safe ? EnumChatFormatting.GREEN : EnumChatFormatting.RED)
                 + text("flow", flow.getLongValue(), target.getLongValue());
         }).tooltipAutoUpdate(true)
-            .tooltipDynamic(
-                t -> t
-                    .addLine(
-                        text(
-                            "safe_window",
-                            Math.ceil(target.getLongValue() * (1 - window.getDoubleValue())),
-                            Math.floor(target.getLongValue() * (1 + window.getDoubleValue()))))
-                    .addLine(regulatorText(target.getLongValue(), 20))
-                    .addLine(IKey.lang(LANG + key + ".tooltip")));
+            .tooltipDynamic(t -> {
+                t.addLine(regulatorText(settled.getDoubleValue(), 20));
+                if (lit.getAsBoolean()) t.addLine(
+                    text(
+                        "safe_window",
+                        Math.ceil(target.getLongValue() * (1 - window.getDoubleValue())),
+                        Math.floor(target.getLongValue() * (1 + window.getDoubleValue()))));
+                t.addLine(IKey.lang(LANG + key + ".tooltip"))
+                    .addLine(IKey.lang(LANG + "growth.tooltip"));
+            });
     }
 
     private static Flow createRow(String key, Widget<?> widget) {

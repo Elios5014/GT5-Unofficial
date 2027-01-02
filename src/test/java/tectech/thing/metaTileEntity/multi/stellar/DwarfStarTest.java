@@ -218,4 +218,27 @@ class DwarfStarTest {
         }
         assertEquals(StellarTier.DWARF.maxMass, star.targetMass(), 1e-6);
     }
+
+    /** Regulators set once, before the star is lit, with what the GUI gives. */
+    @Test
+    void constantFlowsHoldAStar() {
+        for (StellarTier tier : new StellarTier[] { StellarTier.DWARF, StellarTier.STAR }) {
+            DwarfStar star = new DwarfStar();
+            star.setLoad(100);
+            double[] mix = DwarfStar.mixFor(DwarfStar.BLACK, 0.5);
+            double[] flows = star.settledFlows(tier, mix), cores = new double[3];
+            star.ignite(tier);
+            for (int i = 0; i < 3; i++) cores[i] = star.wantedFlow(mix[i]);
+            double mass = 1, worst = 0;
+            for (int second = 0; second < 3600; second++) {
+                star.supply(cores);
+                if (star.advanceCycle(mass)) star.feed(true);
+                mass = tier.mass(mass, star.targetMass(), 20);
+                star.update(SEED, second * 20L, mass, 0, 0, flows[0], flows[1]);
+                worst = Math.max(worst, star.instability);
+            }
+            assertEquals(tier.maxMass, mass, 1e-6);
+            assertTrue(worst < StellarTier.CRITICAL_INSTABILITY, tier + " " + worst);
+        }
+    }
 }

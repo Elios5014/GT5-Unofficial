@@ -10,6 +10,8 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 - Panneau de l'étoile : un écran sombre avec, pour chaque fluide, ce qui arrive et ce que l'étoile veut. Vert : bon. Rouge : pas assez. Doré : trop, donc perdu. Le survol donne le réglage du Fluid Regulator, par exemple « 12 L every 100 ticks ».
 - Stellar Control Hatch : trois boutons (Load, Star, Horizon), un écran avec le signal et ce qu'il fait, et seulement le réglage du choix en cours.
 - Stellar Sensor Hatch : un écran avec la valeur en grand et un conseil (envoyer plus, moins, ou bon). Les noyaux ont maintenant une lecture en pourcentage du débit voulu, au choix avec le débit en L/s. 100 % est le bon débit. Un capteur de noyau déjà réglé sur la part de l'étoile est à régler de nouveau.
+- **À valider** : pendant que l'étoile grandit, un surplus d'Eternity ou de DTR est seulement perdu, il ne la déstabilise plus. Avant, un regulator réglé pour la pleine charge noyait une jeune étoile en une minute environ. Une fois grande, trop de fluide la déstabilise toujours.
+- Le panneau donne les débits et les réglages des cinq fluides avant l'allumage, pour la charge choisie. En simulation, ces réglages fixes tiennent une heure les deux étoiles qui ne font que du courant. Un craft ou une fusion change la demande.
 - Automatisation vérifiée en jeu : un regulator en mode conditionnel, avec un Machine Controller cover sur le réservoir, n'envoie que pendant le signal.
 
 **Corrigé**

@@ -288,12 +288,32 @@ public final class DwarfStar {
         dtr += (Math.min(dtrFlow, 2 * dtrTarget) - dtr) * smoothing;
         coolantTarget = tier.coolantTarget(mass, use, fusion, heat, density, StellarTier.drift(seed, time, heat));
         dtrTarget = tier.dtrTarget(mass, use, metalworking, heat, density, StellarTier.drift(~seed, time, heat));
+        // While it grows an excess is only lost, so that supplies can be set once for its full mass
+        if (mass < targetMass() - 0.01) {
+            coolant = Math.min(coolant, coolantTarget);
+            dtr = Math.min(dtr, dtrTarget);
+        }
         double before = instability;
         for (int tick = 0; tick < 20; tick++) {
             instability = StellarTier.nextInstability(instability, coolant, coolantTarget, dtr, dtrTarget, window());
         }
         starving = state == State.HOLDING && mass <= 1;
         if (starving) instability = Math.min(1, Math.max(instability, before + 1D / STARVING_SECONDS));
+    }
+
+    /**
+     * Coolant and DTR in mB/t once the star has grown to its load and has the mix that arrives.
+     *
+     * @param next   what a star that is not lit would be
+     * @param wanted its mix
+     */
+    double[] settledFlows(StellarTier next, double[] wanted) {
+        double[] shares = isLit() ? offered : wanted;
+        double mass = isLit() ? targetMass() : Math.max(1, next.maxMass * load / 100D);
+        double hot = ramp(shares[WHITE], MIN_SHARE, MAX_SHARE), dense = ramp(shares[BLACK], MIN_SHARE, MAX_SHARE);
+        StellarTier settled = isLit() ? tier : next;
+        return new double[] { settled.coolantTarget(mass, 1, fusion, hot, dense, 0),
+            settled.dtrTarget(mass, 1, metalworking, hot, dense, 0) };
     }
 
     private static double approach(double value, double target, double step) {

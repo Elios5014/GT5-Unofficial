@@ -697,6 +697,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return star.wantedFlow(wantedMix()[core]);
     }
 
+    /** Coolant and DTR in L/s, for the load. */
+    public double[] getSettledFlows() {
+        double[] flows = star.settledFlows(nextTier(), wantedMix());
+        return new double[] { 20 * flows[0], 20 * flows[1] };
+    }
+
     private double arrivalRatio(int core) {
         return star.isLit() ? 100 * star.arrival(core) / getWantedFlow(core) : MTEStellarSensor.NONE;
     }
