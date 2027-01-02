@@ -26,6 +26,7 @@ public class BlockStellarReactorRender extends Block {
 
     public static Block INSTANCE;
     static final int PLAIN_MODULE_META = 1, ANCHOR_META = 2;
+    private static final int MODULE_LIGHT = 10;
 
     private BlockStellarReactorRender() {
         super(Material.iron);
@@ -67,12 +68,26 @@ public class BlockStellarReactorRender extends Block {
 
     @Override
     public int getLightValue(IBlockAccess world, int x, int y, int z) {
-        return world.getBlockMetadata(x, y, z) == 0 ? 15 : 0;
+        if (world.getBlockMetadata(x, y, z) == 0) return 15;
+        // Only the renderer does not ask with a World. The dock around the module would be black without this
+        return world instanceof World ? 0 : MODULE_LIGHT;
+    }
+
+    /** As dark as the casings that it stands for: the light of a whole dock would take half a second to update. */
+    @Override
+    public int getLightOpacity(IBlockAccess world, int x, int y, int z) {
+        return world.getBlockMetadata(x, y, z) == 0 ? 0 : 255;
     }
 
     @Override
     public TileEntity createTileEntity(World world, int metadata) {
         return new TileEntityStellarReactor();
+    }
+
+    /** StructureLib reads the metadata through this. */
+    @Override
+    public int damageDropped(int meta) {
+        return meta;
     }
 
     @Override

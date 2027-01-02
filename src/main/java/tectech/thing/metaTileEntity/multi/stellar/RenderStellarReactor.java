@@ -220,11 +220,15 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
         return structure.addMapping(letter, block, casing.getBlockMeta());
     }
 
+    /** The shader fades the sheet out at a radius of 33. */
+    private static final double VISIBLE_SHEET = 33.5;
+
     /** Flat mesh in the XZ plane. Shapes that only use its UV pass a size of 0. */
     private static IVertexArrayObject buildPlane(int columns, int rows, float size) {
         try (MeshBuilder mesh = MeshBuilder.of(fieldShader, columns * rows * 6)) {
             for (int i = 0; i < columns; i++) {
                 for (int j = 0; j < rows; j++) {
+                    if (size * Math.hypot((i + 0.5) / columns - 0.5, (j + 0.5) / rows - 0.5) > VISIBLE_SHEET) continue;
                     planeVertex(mesh, (double) i / columns, (double) j / rows, size);
                     planeVertex(mesh, (double) (i + 1) / columns, (double) j / rows, size);
                     planeVertex(mesh, (double) (i + 1) / columns, (double) (j + 1) / rows, size);

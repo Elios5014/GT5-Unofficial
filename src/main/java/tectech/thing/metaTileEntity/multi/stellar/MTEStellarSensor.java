@@ -19,6 +19,8 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import org.jetbrains.annotations.Nullable;
+
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
@@ -61,6 +63,24 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         }
     }
 
+    /** What to do about a flow. */
+    public enum Advice {
+
+        MORE(EnumChatFormatting.RED),
+        FINE(EnumChatFormatting.GREEN),
+        LESS(EnumChatFormatting.GOLD);
+
+        public final EnumChatFormatting color;
+
+        Advice(EnumChatFormatting color) {
+            this.color = color;
+        }
+
+        public String key() {
+            return "tt.stellar_sensor.advice." + name().toLowerCase(Locale.ROOT);
+        }
+    }
+
     /**
      * Everything that can be told about the machine. {@link #NONE} stands for what it does not have now. Those with a
      * subject can drive redstone, two for each at most. Scanners and computers get them all.
@@ -71,12 +91,13 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         TEMPERATURE_RATIO(Subject.COOLANT, "%", true, 100, 50, 150),
         /** Of the ideal one, which is 100%. More DTR raises it. */
         PRESSURE_RATIO(Subject.DTR, "%", false, 100, 150, 50),
+        /** What arrives. The ratio is of what the star wants for its job, which is 100%. */
         WHITE_FLOW(Subject.WHITE, "L/s", false, 1.6, 0, 4.8),
-        WHITE(Subject.WHITE, "%", false, 33, 20, 60),
+        WHITE_RATIO(Subject.WHITE, "%", false, 100, 0, 200),
         BLACK_FLOW(Subject.BLACK, "L/s", false, 1.6, 0, 4.8),
-        BLACK(Subject.BLACK, "%", false, 33, 20, 60),
+        BLACK_RATIO(Subject.BLACK, "%", false, 100, 0, 200),
         UNIVERSIUM_FLOW(Subject.UNIVERSIUM, "L/s", false, 1.6, 0, 4.8),
-        UNIVERSIUM(Subject.UNIVERSIUM, "%", false, 33, 20, 60),
+        UNIVERSIUM_RATIO(Subject.UNIVERSIUM, "%", false, 100, 0, 200),
         LIT(Subject.STAR),
         READY(Subject.STAR),
         INSTABILITY(Subject.SAFETY, "%", true, 10, 0, 100),
@@ -129,7 +150,11 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
         NORTH_SPEED("x"),
         SOUTH_SPEED("x"),
         WEST_SPEED("x"),
-        EAST_SPEED("x");
+        EAST_SPEED("x"),
+        /** Shares of the star. */
+        WHITE("%"),
+        BLACK("%"),
+        UNIVERSIUM("%");
 
         public static final Reading[] VALUES = values();
 
@@ -183,12 +208,27 @@ public class MTEStellarSensor extends MTEHeatSensor implements IDataCopyable {
                 + (unit.isEmpty() ? "" : " " + unit);
         }
 
+        /** For what has an ideal of 100%, or null. */
+        @Nullable
+        public Advice advise(double value) {
+            if (value == NONE) return null;
+            double missing = switch (this) {
+                case TEMPERATURE_RATIO -> value - 100;
+                case PRESSURE_RATIO, WHITE_RATIO, BLACK_RATIO, UNIVERSIUM_RATIO -> 100 - value;
+                default -> Double.NaN;
+            };
+            if (Double.isNaN(missing)) return null;
+            return missing > TOLERANCE ? Advice.MORE : missing < -TOLERANCE ? Advice.LESS : Advice.FINE;
+        }
+
         /** With its unit. */
         public String text(double value) {
             return StatCollector.translateToLocal(format(value));
         }
     }
 
+    /** In percent around the ideal, for what the GUI says only. */
+    private static final int TOLERANCE = 5;
     public static final double NONE = Double.NEGATIVE_INFINITY;
     /** The reactor needs a few seconds to find its hatches after a restart. Until then the last signal stays. */
     private static final int STARTUP_TICKS = 200, SILENCE_TICKS = 40;

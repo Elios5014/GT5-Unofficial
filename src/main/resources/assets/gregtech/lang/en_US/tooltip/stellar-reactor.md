@@ -14,6 +14,7 @@ A collapse loses the recipe, but damages no block
 Light it from {white:Star Controls} in the GUI. Put molten {blue:Eternity} in the coolant bay instead of {blue:SpaceTime} first
 Exports up to {green:10^15 EU/t}, or fuses without other power
 Burns {white:4.8 L/s} of the three molten cores in all. What arrives of each one sets the mix. It takes up to {white:10 L/s} of each, and what it does not burn is lost
+Set one {white:Fluid Regulator} for each fluid. {white:Star Controls} show what arrives, what the star wants, and the regulator setting for it
 {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
 {blue:Eternity} sets its temperature and {light_purple:Dimensionally Transcendent Residue (DTR)} its pressure. Keep both near their ideal
 Far from it the star gets {red:unstable}. At {red:100%} it is lost with its recipes, and cools down for {red:5 minutes}, or {red:15} for a full star

@@ -2,6 +2,24 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-02, version 30 : jouabilité, après le premier essai de R
+
+**Pourquoi les noyaux ne se réglaient pas** : un Fluid Regulator travaille à chaque tick par défaut, donc envoie au moins 20 L/s. L'étoile ne prend que 10 L/s de chaque noyau, donc les trois arrivaient au plafond et le mélange restait à un tiers chacun. Il faut régler le regulator sur 100 ticks.
+
+**Changé**
+- Panneau de l'étoile : un écran sombre avec, pour chaque fluide, ce qui arrive et ce que l'étoile veut. Vert : bon. Rouge : pas assez. Doré : trop, donc perdu. Le survol donne le réglage du Fluid Regulator, par exemple « 12 L every 100 ticks ».
+- Stellar Control Hatch : trois boutons (Load, Star, Horizon), un écran avec le signal et ce qu'il fait, et seulement le réglage du choix en cours.
+- Stellar Sensor Hatch : un écran avec la valeur en grand et un conseil (envoyer plus, moins, ou bon). Les noyaux ont maintenant une lecture en pourcentage du débit voulu, au choix avec le débit en L/s. 100 % est le bon débit. Un capteur de noyau déjà réglé sur la part de l'étoile est à régler de nouveau.
+- Automatisation vérifiée en jeu : un regulator en mode conditionnel, avec un Machine Controller cover sur le réservoir, n'envoie que pendant le signal.
+
+**Corrigé**
+- La structure en vol n'était jamais reconnue : à chaque vérification, les modules se posaient puis repartaient, avec deux fois 0,7 s de gel du serveur (trouvé avec SparkNH). Les blocs qui remplacent les modules ne donnaient pas leur métadonnée à StructureLib.
+- Poser les modules prenait environ 0,7 s, presque tout en calcul de lumière. Maintenant environ 0,1 s.
+- Un bloc de dock cassé ou remis est vu sans attendre : vérification toutes les 10 s quand la structure est complète, toutes les 2 s sinon.
+- Les panneaux vus de dos ou à plus de la distance de lecture, et la partie invisible de la grille, ne sont plus dessinés.
+
+**Durée d'une vérification** (médiane sur 200, même machine, structures posées sans leurs hatches) : réacteur 1,4 ms pour 15 600 blocs, DTPF 0,42, SSASS 0,31, BEC 0,26, Forge of the Gods 0,24, Exo-Foundry 0,20, Œil d'Harmonie 0,14. Par bloc c'est comparable, le réacteur est surtout plus grand. Une vérification toutes les 10 s coûte en moyenne 0,007 ms par tick.
+
 ## 2027-01-02, décisions de R (aucun changement de code)
 
 - 2 x 10^16 EU/t pour l'étoile complète : gardé, « le pack va devoir avancer en quantité d'énergie ».

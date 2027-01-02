@@ -12,13 +12,10 @@ import net.minecraft.util.StatCollector;
 import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.Nullable;
 
-import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
-import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.cleanroommc.modularui.widget.ParentWidget;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Mods;
@@ -34,8 +31,7 @@ import gregtech.api.modularui2.GTGuiThemes;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.tooltip.MarkdownTooltipLoader;
-import gregtech.common.gui.modularui.hatch.base.MTEHatchBaseGui;
-import gregtech.common.gui.modularui.widget.settings.SettingsPanel;
+import tectech.thing.gui.MTEStellarControllerGui;
 import tectech.thing.metaTileEntity.hatch.MTEHatchConfigurableBase;
 
 /** Sets one control of a star from a redstone signal, like the I/O Node Controller Hatch of the BEC. */
@@ -47,11 +43,10 @@ public class MTEStellarController extends MTEHatchConfigurableBase {
         STAR,
         CONDENSE;
 
-        private static final Control[] VALUES = values();
+        public static final Control[] VALUES = values();
 
-        @Override
-        public String toString() {
-            return StatCollector.translateToLocal("tt.stellar_controller." + name().toLowerCase(Locale.ROOT));
+        public String key() {
+            return "tt.stellar_controller." + name().toLowerCase(Locale.ROOT);
         }
     }
 
@@ -80,13 +75,17 @@ public class MTEStellarController extends MTEHatchConfigurableBase {
         return control;
     }
 
-    private void setControl(Control control) {
+    public void setControl(Control control) {
         this.control = control;
         settling = SETTLING_TICKS;
         markDirty();
     }
 
-    private void setFullLoad(int percent) {
+    public int getFullLoad() {
+        return fullLoad;
+    }
+
+    public void setFullLoad(int percent) {
         fullLoad = percent;
         markDirty();
     }
@@ -189,48 +188,7 @@ public class MTEStellarController extends MTEHatchConfigurableBase {
 
     @Override
     public ModularPanel buildUI(PosGuiData data, PanelSyncManager syncManager, UISettings uiSettings) {
-        return new Gui().build(data, syncManager, uiSettings);
-    }
-
-    private class Gui extends MTEHatchBaseGui<MTEStellarController> {
-
-        private Gui() {
-            super(MTEStellarController.this);
-        }
-
-        @Override
-        protected ParentWidget<?> createContentSection(ModularPanel panel, PanelSyncManager syncManager) {
-            IntSyncValue signal = new IntSyncValue(MTEStellarController.this::getSignal);
-            syncManager.syncValue("signal", signal);
-            // spotless:off
-            return super.createContentSection(panel, syncManager)
-                .child(IKey.dynamic(() -> signalText(signal.getIntValue()))
-                    .asWidget()
-                    .bottom(0)
-                    .left(2))
-                .child(SettingsPanel.builder()
-                    .addEnumCycleButton(
-                        IKey.lang("tt.stellar_controller.control"),
-                        Control.class,
-                        () -> control,
-                        MTEStellarController.this::setControl)
-                    .addIntEditor(
-                        IKey.lang("tt.stellar_controller.full_load"),
-                        () -> fullLoad,
-                        MTEStellarController.this::setFullLoad,
-                        value -> Math.clamp(value, 1, 100))
-                    .build(panel, syncManager, getContentHolderHeight())
-                    .horizontalCenter());
-            // spotless:on
-        }
-    }
-
-    /** What the signal does now. */
-    private String signalText(int signal) {
-        String key = "tt.stellar_controller.signal";
-        if (signal == 0) return StatCollector.translateToLocal(key + ".none");
-        return StatCollector.translateToLocalFormatted(key, signal)
-            + (control == Control.LOAD ? StatCollector.translateToLocalFormatted(key + ".load", toLoad(signal)) : "");
+        return new MTEStellarControllerGui(this).build(data, syncManager, uiSettings);
     }
 
     public enum HatchElement implements IHatchElement<MTEStellarReactor> {

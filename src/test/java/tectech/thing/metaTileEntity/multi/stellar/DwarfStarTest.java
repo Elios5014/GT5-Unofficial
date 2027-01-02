@@ -201,4 +201,21 @@ class DwarfStarTest {
         star.setLoad(0);
         assertEquals(1, star.maxIntake());
     }
+
+    /** What the GUI wants of each core is exactly what makes the wanted mix and keeps the star at its load. */
+    @Test
+    void wantedFlowsGiveTheWantedMix() {
+        DwarfStar star = lit();
+        star.setLoad(100);
+        double[] mix = DwarfStar.mixFor(DwarfStar.BLACK, 0.5);
+        double[] flows = new double[3];
+        for (int i = 0; i < 3; i++) flows[i] = star.wantedFlow(mix[i]);
+        for (int second = 0; second < 600; second++) star.supply(flows);
+        for (int i = 0; i < 3; i++) {
+            assertEquals(mix[i], star.offered[i], 0.001);
+            assertEquals(flows[i], star.arrival(i), 1e-9);
+            assertTrue(star.isFed(i));
+        }
+        assertEquals(StellarTier.DWARF.maxMass, star.targetMass(), 1e-6);
+    }
 }

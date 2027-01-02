@@ -256,6 +256,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private StellarReadout.Hologram hologram;
 
     private static final int RECHECK_TICKS = 100;
+    /** Blocks of the docks do not tell the controller when they change, they are too far from it. */
+    private static final int COMPLETE_CHECK_TICKS = 200, INCOMPLETE_CHECK_TICKS = 40;
     /** A lit star waits, with its crafts, while its docks are not loaded: their hatches cannot feed it. */
     private boolean paused;
     /** World time of the last save, until the first tick after it. */
@@ -608,12 +610,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     private void launchModules() {
         World world = getBaseMetaTileEntity().getWorld();
         Vec3Impl star = starPosition();
-        if (getWorldTime() < nextLaunch || !areDocksLoaded() || !checkPieces(PIECE_MODULE, null)) return;
+        if (getWorldTime() < nextLaunch || !areDocksLoaded()) return;
         // Left by a crash, since the modules are here
         if (world.getBlock(star.get0(), star.get1(), star.get2()) == BlockStellarReactorRender.INSTANCE) {
             world.setBlockToAir(star.get0(), star.get1(), star.get2());
         }
-        if (!world.isAirBlock(star.get0(), star.get1(), star.get2())) return;
+        if (!world.isAirBlock(star.get0(), star.get1(), star.get2()) || !checkPieces(PIECE_MODULE, null)) return;
         // Fails above the height limit
         if (!world.setBlock(star.get0(), star.get1(), star.get2(), BlockStellarReactorRender.INSTANCE)) return;
         flying = true;
@@ -663,12 +665,37 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** Of the chosen craft, even before it starts. */
     private Aim craftAim() {
         if (!star.isLit() || star.tier() != StellarTier.STAR) return null;
+        MTEStellarMetalworks.Process process = getCraft();
+        return process == null ? null : aim(DwarfStar.BLACK, process.key(), process.idealBlackShare);
+    }
+
+    /** The chosen craft, or the one that works. */
+    private MTEStellarMetalworks.Process getCraft() {
         MTEStellarMetalworks.Process process = chosenCraft > 0 ? MTEStellarMetalworks.Process.VALUES[chosenCraft - 1]
             : null;
         for (MTEStellarMetalworks module : metalworks) {
             if (process == null && module.isCrafting()) process = module.getProcess();
         }
-        return process == null ? null : aim(DwarfStar.BLACK, process.key(), process.idealBlackShare);
+        return process;
+    }
+
+    /** The mix that suits what the star does, and its output when it does nothing else. */
+    private double[] wantedMix() {
+        // Horizon Matter needs half of Universium, and the output half of Black Dwarf
+        if (condensing && canCondense()) return DwarfStar.mixFor(DwarfStar.BLACK, 0.3);
+        MTEStellarMetalworks.Process craft = nextTier() == StellarTier.STAR ? getCraft() : null;
+        if (craft != null) return DwarfStar.mixFor(DwarfStar.BLACK, craft.idealBlackShare);
+        double white = star.isLit() ? getIdealWhiteShare() : 0;
+        return white > 0 ? DwarfStar.mixFor(DwarfStar.WHITE, white) : DwarfStar.mixFor(DwarfStar.BLACK, 0.5);
+    }
+
+    /** In L/s, for the wanted mix and the load. */
+    public double getWantedFlow(int core) {
+        return star.wantedFlow(wantedMix()[core]);
+    }
+
+    private double arrivalRatio(int core) {
+        return star.isLit() ? 100 * star.arrival(core) / getWantedFlow(core) : MTEStellarSensor.NONE;
     }
 
     private Aim aim(int core, String job, double ideal) {
@@ -792,6 +819,8 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
 
     @Override
     public void onPostTick(IGregTechTileEntity baseMetaTileEntity, long tick) {
+        if (baseMetaTileEntity.isServerSide() && mStartUpCheck < 0
+            && -mUpdate >= (mMachine ? COMPLETE_CHECK_TICKS : INCOMPLETE_CHECK_TICKS)) mUpdate = 1;
         super.onPostTick(baseMetaTileEntity, tick);
         if (!baseMetaTileEntity.isServerSide()) {
             recordHistory(tick);
@@ -1345,9 +1374,12 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             case EXPORT -> paused ? 0 : exported;
             case ENERGY -> storedEnergy;
             case HORIZON -> isCondensing() && !paused ? horizonMade : 0;
-            case WHITE_FLOW -> star.flows[DwarfStar.WHITE];
-            case BLACK_FLOW -> star.flows[DwarfStar.BLACK];
-            case UNIVERSIUM_FLOW -> star.flows[DwarfStar.UNIVERSIUM];
+            case WHITE_FLOW -> star.arrival(DwarfStar.WHITE);
+            case WHITE_RATIO -> arrivalRatio(DwarfStar.WHITE);
+            case BLACK_FLOW -> star.arrival(DwarfStar.BLACK);
+            case BLACK_RATIO -> arrivalRatio(DwarfStar.BLACK);
+            case UNIVERSIUM_FLOW -> star.arrival(DwarfStar.UNIVERSIUM);
+            case UNIVERSIUM_RATIO -> arrivalRatio(DwarfStar.UNIVERSIUM);
             case YIELD -> 100 * getEfficiency();
             case FUSION_USE -> 100 * getFusionUse();
             case FUSION_SPEED -> fusing ? speed(recipeStartup) : 0;
@@ -1600,6 +1632,11 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             Vec3Impl offset = getExtendedFacing()
                 .getWorldOffset(new Vec3Impl(STAR_A + a, STAR_B + STAR_ABOVE_DOCKS + CONSOLE_B, STAR_C + c));
             for (int face = -1; face <= 1; face += 2) {
+                if (!isReadable(
+                    new Vec3Impl(face * normalA, 0, face * normalC),
+                    x + offset.get0(),
+                    y + offset.get1(),
+                    z + offset.get2())) continue;
                 RenderStellarDisplays.dock(
                     i,
                     hologram,
@@ -1624,6 +1661,13 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
         return (float) Math.toDegrees(Math.atan2(side.get0(), side.get2()));
     }
 
+    /** Whether a panel faces the viewer, close enough to read it. Its place is relative to the viewer. */
+    private boolean isReadable(Vec3Impl normal, double x, double y, double z) {
+        Vec3Impl side = getExtendedFacing().getWorldOffset(normal);
+        return side.get0() * x + side.get2() * z < 1
+            && x * x + y * y + z * z < ROOM_RENDER_DISTANCE * ROOM_RENDER_DISTANCE;
+    }
+
     /** Above each group of hatches, on both faces of the wall. */
     @SideOnly(Side.CLIENT)
     private void renderBays(double x, double y, double z) {
@@ -1639,6 +1683,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     @SideOnly(Side.CLIENT)
     private void sign(Bay bay, Vec3Impl place, Vec3Impl normal, double x, double y, double z) {
         Vec3Impl offset = getExtendedFacing().getWorldOffset(place);
+        if (!isReadable(normal, x + offset.get0(), y + offset.get1(), z + offset.get2())) return;
         RenderStellarDisplays.sign(bay, hologram, yaw(normal), x + offset.get0(), y + offset.get1(), z + offset.get2());
     }
 
@@ -1667,11 +1712,6 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
     /** In megakelvins. */
     public double getStarTemperature() {
         return temperature;
-    }
-
-    /** What the star needs, in L/s of the three cores together. */
-    public double getBurnRate() {
-        return star.isLit() ? star.burnRate(getStarMass()) : 0;
     }
 
     /** Where the yield is the best for a lit star, and 100% for a Tier I core. */

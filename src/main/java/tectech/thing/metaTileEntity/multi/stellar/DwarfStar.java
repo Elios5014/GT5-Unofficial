@@ -36,6 +36,8 @@ public final class DwarfStar {
     static final double MAX_INTAKE = 20;
     /** The alarm of the control room starts this long before the loss, at the current pace. */
     private static final int ALARM_SECONDS = 120;
+    /** Two bursts of a regulator that works every 100 ticks. */
+    private static final int ARRIVAL_SECONDS = 10;
     /** Before a lost star can be lit again. */
     static final int COOLDOWN_SECONDS = 300;
     /** In mB, at the highest output of the full star. */
@@ -62,6 +64,9 @@ public final class DwarfStar {
     /** What the star really has. They follow the mix and jobs slowly, so that automation can react. */
     public double heat, density, use, fusion, metalworking, coolant, dtr;
     public double coolantTarget, dtrTarget, instability;
+    /** What really arrived for each core in the last seconds, in mB. Players see it at once, unlike {@link #flows}. */
+    private final double[][] arrivals = new double[ARRIVAL_SECONDS][3];
+    private int arrivalIndex;
     private double cycle;
     /** Without cores, and too small to shrink any more. */
     private boolean starving;
@@ -91,6 +96,7 @@ public final class DwarfStar {
         heat = density = use = fusion = metalworking = instability = cycle = 0;
         Arrays.fill(mix, 1D / 3);
         for (int i = 0; i < flows.length; i++) flows[i] = offered[i] * CYCLE_MB / CYCLE_SECONDS;
+        for (double[] second : arrivals) Arrays.fill(second, 0);
         coolant = coolantTarget = tier.coolantTarget(1, 0, 0, 0, 0, 0);
         dtr = dtrTarget = tier.dtrTarget(1, 0, 0, 0, 0, 0);
     }
@@ -118,6 +124,8 @@ public final class DwarfStar {
      * @param arrived in mB, for each core
      */
     void supply(double[] arrived) {
+        System.arraycopy(arrived, 0, arrivals[arrivalIndex], 0, arrived.length);
+        arrivalIndex = (arrivalIndex + 1) % ARRIVAL_SECONDS;
         double total = 0;
         for (int i = 0; i < flows.length; i++) {
             total += flows[i] += SUPPLY_SMOOTHING * (arrived[i] - flows[i]);
@@ -125,6 +133,24 @@ public final class DwarfStar {
         // The last mix stays when nothing arrives
         if (total > MIN_SUPPLY) System.arraycopy(offeredMix(flows), 0, offered, 0, offered.length);
         if (state != State.STOPPING) state = litState();
+    }
+
+    /** The average of the last seconds for one core, in mB/s. */
+    public double arrival(int core) {
+        double total = 0;
+        for (double[] second : arrivals) total += second[core];
+        return total / ARRIVAL_SECONDS;
+    }
+
+    /** What to send of one core for a mix and the load, in mB/s. */
+    double wantedFlow(double share) {
+        return share * burnRate(wantedMass());
+    }
+
+    /** The mix for a job that wants this share of White Dwarf or Black Dwarf. */
+    static double[] mixFor(int core, double share) {
+        if (core == WHITE) return new double[] { share, (1 - share) / 2, (1 - share) / 2 };
+        return new double[] { MIN_SHARE, share, 1 - MIN_SHARE - share };
     }
 
     private State litState() {

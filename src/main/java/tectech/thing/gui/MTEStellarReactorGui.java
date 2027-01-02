@@ -28,12 +28,12 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.widget.Widget;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
-import com.cleanroommc.modularui.widgets.TextWidget;
 import com.cleanroommc.modularui.widgets.ToggleButton;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
 import gregtech.api.modularui2.GTGuiTextures;
+import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import tectech.thing.metaTileEntity.multi.stellar.DwarfStar;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarMetalworks;
@@ -43,7 +43,7 @@ import tectech.thing.metaTileEntity.multi.stellar.StellarTier;
 public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor> {
 
     private static final String LANG = "tt.gui.stellar_reactor.";
-    private static final int PANEL_WIDTH = 176, PADDING = 5, LINE_WIDTH = PANEL_WIDTH - 2 * PADDING;
+    private static final int PANEL_WIDTH = 190, PADDING = 5, LINE_WIDTH = PANEL_WIDTH - 2 * PADDING;
 
     private final DwarfStar star;
 
@@ -195,10 +195,6 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         LongSyncValue coolantTarget = new LongSyncValue(() -> perSecond(star.coolantTarget));
         LongSyncValue dtr = new LongSyncValue(() -> perSecond(star.dtr));
         LongSyncValue dtrTarget = new LongSyncValue(() -> perSecond(star.dtrTarget));
-        DoubleSyncValue white = new DoubleSyncValue(() -> star.mix[DwarfStar.WHITE]);
-        DoubleSyncValue black = new DoubleSyncValue(() -> star.mix[DwarfStar.BLACK]);
-        DoubleSyncValue universium = new DoubleSyncValue(() -> star.mix[DwarfStar.UNIVERSIUM]);
-        DoubleSyncValue ideal = new DoubleSyncValue(multiblock::getIdealWhiteShare);
         DoubleSyncValue window = new DoubleSyncValue(star::window);
         syncManager.syncValue("state", state);
         syncManager.syncValue("cooldown", cooldown);
@@ -212,24 +208,6 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         syncManager.syncValue("coolantTarget", coolantTarget);
         syncManager.syncValue("dtr", dtr);
         syncManager.syncValue("dtrTarget", dtrTarget);
-        syncManager.syncValue("mixWhite", white);
-        syncManager.syncValue("mixBlack", black);
-        syncManager.syncValue("mixUniversium", universium);
-        DoubleSyncValue nextWhite = new DoubleSyncValue(() -> star.offered[DwarfStar.WHITE]);
-        DoubleSyncValue nextBlack = new DoubleSyncValue(() -> star.offered[DwarfStar.BLACK]);
-        DoubleSyncValue nextUniversium = new DoubleSyncValue(() -> star.offered[DwarfStar.UNIVERSIUM]);
-        DoubleSyncValue burnRate = new DoubleSyncValue(multiblock::getBurnRate);
-        syncManager.syncValue("burnRate", burnRate);
-        DoubleSyncValue whiteFlow = new DoubleSyncValue(() -> star.flows[DwarfStar.WHITE]);
-        DoubleSyncValue blackFlow = new DoubleSyncValue(() -> star.flows[DwarfStar.BLACK]);
-        DoubleSyncValue universiumFlow = new DoubleSyncValue(() -> star.flows[DwarfStar.UNIVERSIUM]);
-        syncManager.syncValue("nextWhite", nextWhite);
-        syncManager.syncValue("nextBlack", nextBlack);
-        syncManager.syncValue("nextUniversium", nextUniversium);
-        syncManager.syncValue("whiteFlow", whiteFlow);
-        syncManager.syncValue("blackFlow", blackFlow);
-        syncManager.syncValue("universiumFlow", universiumFlow);
-        syncManager.syncValue("idealWhite", ideal);
         syncManager.syncValue("window", window);
         IntSyncValue craft = new IntSyncValue(multiblock::getChosenCraft, multiblock::setChosenCraft).allowC2S();
         syncManager.syncValue("chosenCraft", craft);
@@ -241,7 +219,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         return new ModularPanel("starPanel").relative(parent)
             .leftRel(1)
             .topRel(0)
-            .size(PANEL_WIDTH, 220)
+            .size(PANEL_WIDTH, 230)
             .child(
                 Flow.column()
                     .full()
@@ -282,26 +260,20 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                                 .size(16)).setEnabledIf(ignored -> canCondense.getBoolValue()))
                     .child(createRow("aim", createCraftButton(craft)).setEnabledIf(ignored -> full.getBoolValue()))
                     .child(
-                        createMixLine(
-                            "mix.white",
-                            whiteFlow,
-                            burnRate,
-                            () -> text("mix.white", percent(white), percent(nextWhite))
-                                + (ideal.getDoubleValue() > 0 ? text("mix.best", percent(ideal)) : "")))
-                    .child(
-                        createMixLine(
-                            "mix.black",
-                            blackFlow,
-                            burnRate,
-                            () -> text("mix.black", percent(black), percent(nextBlack))))
-                    .child(
-                        createMixLine(
-                            "mix.universium",
-                            universiumFlow,
-                            burnRate,
-                            () -> text("mix.universium", percent(universium), percent(nextUniversium))))
-                    .child(createFlowLine("coolant_target", lit, 10, coolant, coolantTarget, window))
-                    .child(createFlowLine("dtr_target", lit, 28, dtr, dtrTarget, window)));
+                        Flow.column()
+                            .size(LINE_WIDTH, 84)
+                            .padding(5, 4)
+                            .childPadding(3)
+                            .widgetTheme(GTWidgetThemes.BACKGROUND_TERMINAL)
+                            .child(
+                                createScreenRow(() -> text("flows.hint"), () -> text("flows")).tooltip(
+                                    t -> t.addLine(IKey.lang(LANG + "mix.tooltip"))
+                                        .addLine(IKey.lang(LANG + "mix.tooltip.1"))))
+                            .child(createCoreLine(syncManager, "white", DwarfStar.WHITE, lit))
+                            .child(createCoreLine(syncManager, "black", DwarfStar.BLACK, lit))
+                            .child(createCoreLine(syncManager, "universium", DwarfStar.UNIVERSIUM, lit))
+                            .child(createFlowLine("coolant_target", lit, coolant, coolantTarget, window))
+                            .child(createFlowLine("dtr_target", lit, dtr, dtrTarget, window))));
     }
 
     private static String stateText(DwarfStar.State state, int cooldown, boolean ready, boolean fusing, boolean full) {
@@ -316,21 +288,55 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         return Math.round(100 * share.getDoubleValue());
     }
 
-    private static TextWidget<?> createLine(BooleanSupplier visible, int height, Supplier<String> line) {
-        return IKey.dynamic(line)
-            .asWidget()
-            .size(LINE_WIDTH, height)
-            .setEnabledIf(ignored -> visible.getAsBoolean());
+    /** A name on the left, and what the machine says of it on the right. */
+    private static Flow createScreenRow(Supplier<String> name, Supplier<String> value) {
+        return Flow.row()
+            .size(LINE_WIDTH - 10, 9)
+            .mainAxisAlignment(Alignment.MainAxis.SPACE_BETWEEN)
+            .child(
+                IKey.dynamic(name)
+                    .color(0xA0A0A0)
+                    .asWidget())
+            .child(
+                IKey.dynamic(value)
+                    .color(0xFFFFFF)
+                    .asWidget());
     }
 
-    /** What the star has, then what its supplies lead to. */
-    private static IWidget createMixLine(String key, DoubleSyncValue flow, DoubleSyncValue burnRate,
-        Supplier<String> line) {
-        return createLine(() -> true, 10, line).tooltipAutoUpdate(true)
-            .tooltipDynamic(
-                t -> t.addLine(text("mix.flow", tenths(flow.getDoubleValue()), tenths(burnRate.getDoubleValue())))
-                    .addLine(IKey.lang(LANG + key + ".tooltip"))
-                    .addLine(IKey.lang(LANG + "mix.tooltip")));
+    /** What arrives and what the star wants of a core. Green when they are close, like the other flows. */
+    private IWidget createCoreLine(PanelSyncManager syncManager, String name, int core, BooleanSupplier lit) {
+        DoubleSyncValue share = new DoubleSyncValue(() -> star.mix[core]);
+        DoubleSyncValue nextShare = new DoubleSyncValue(() -> star.offered[core]);
+        DoubleSyncValue arrival = new DoubleSyncValue(() -> star.arrival(core));
+        DoubleSyncValue wanted = new DoubleSyncValue(() -> multiblock.getWantedFlow(core));
+        syncManager.syncValue(name + "Share", share);
+        syncManager.syncValue(name + "NextShare", nextShare);
+        syncManager.syncValue(name + "Arrival", arrival);
+        syncManager.syncValue(name + "Wanted", wanted);
+        String key = "mix." + name;
+        return createScreenRow(() -> text(key), () -> {
+            double flow = arrival.getDoubleValue(), target = wanted.getDoubleValue();
+            if (!lit.getAsBoolean()) return text("flow.out", tenths(target));
+            boolean close = Math.abs(flow - target) <= Math.max(0.1, 0.15 * target);
+            // Too much is only lost
+            return (close ? EnumChatFormatting.GREEN : flow > target ? EnumChatFormatting.GOLD : EnumChatFormatting.RED)
+                + text("flow", tenths(flow), tenths(target));
+        }).tooltipAutoUpdate(true)
+            .tooltipDynamic(t -> {
+                t.addLine(regulatorText(wanted.getDoubleValue(), 100));
+                if (lit.getAsBoolean()) t.addLine(text("mix.share", percent(share), percent(nextShare)));
+                t.addLine(IKey.lang(LANG + key + ".tooltip"));
+            });
+    }
+
+    /**
+     * How to set a Fluid Regulator for a flow.
+     *
+     * @param ticks at least, more for a flow that is too small for whole liters
+     */
+    private static String regulatorText(double flow, int ticks) {
+        while (flow * ticks / 20 < 5 && ticks < 1600) ticks *= 2;
+        return text("regulator", Math.round(flow * ticks / 20), ticks);
     }
 
     private static double tenths(double value) {
@@ -338,13 +344,14 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
     }
 
     /** Green when the flow is in the safe window. */
-    private static IWidget createFlowLine(String key, BooleanSupplier visible, int height, LongSyncValue flow,
-        LongSyncValue target, DoubleSyncValue window) {
-        return createLine(visible, height, () -> {
+    private static IWidget createFlowLine(String key, BooleanSupplier lit, LongSyncValue flow, LongSyncValue target,
+        DoubleSyncValue window) {
+        return createScreenRow(() -> text(key), () -> {
+            if (!lit.getAsBoolean()) return "-";
             double error = Math.abs(flow.getLongValue() - target.getLongValue());
             boolean safe = error <= window.getDoubleValue() * target.getLongValue();
-            return (safe ? EnumChatFormatting.DARK_GREEN : EnumChatFormatting.DARK_RED)
-                + text(key, flow.getLongValue(), target.getLongValue());
+            return (safe ? EnumChatFormatting.GREEN : EnumChatFormatting.RED)
+                + text("flow", flow.getLongValue(), target.getLongValue());
         }).tooltipAutoUpdate(true)
             .tooltipDynamic(
                 t -> t
@@ -353,6 +360,7 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
                             "safe_window",
                             Math.ceil(target.getLongValue() * (1 - window.getDoubleValue())),
                             Math.floor(target.getLongValue() * (1 + window.getDoubleValue()))))
+                    .addLine(regulatorText(target.getLongValue(), 20))
                     .addLine(IKey.lang(LANG + key + ".tooltip")));
     }
 

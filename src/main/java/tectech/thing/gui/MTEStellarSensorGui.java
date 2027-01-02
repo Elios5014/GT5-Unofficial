@@ -5,7 +5,9 @@ import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
 
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 
 import com.cleanroommc.modularui.api.drawable.IDrawable;
@@ -28,16 +30,20 @@ import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 
 import gregtech.api.enums.Materials;
 import gregtech.api.modularui2.GTGuiTextures;
+import gregtech.api.modularui2.GTWidgetThemes;
 import gregtech.api.modularui2.common.CommonWidgets;
 import gregtech.common.gui.modularui.hatch.base.MTEHatchBaseGui;
 import tectech.thing.CustomItemList;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor;
+import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor.Advice;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor.Reading;
 import tectech.thing.metaTileEntity.multi.stellar.MTEStellarSensor.Subject;
 
 public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
 
     private static final int CHOICE_WIDTH = 93;
+    /** As wide as the two choices. */
+    static final int SCREEN_WIDTH = 2 * CHOICE_WIDTH + 4;
     private static final String LANG = "tt.stellar_sensor.";
 
     /** What the buttons show, or null for the subject of the chosen reading. Looking around changes no signal. */
@@ -54,7 +60,7 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
 
     @Override
     protected int getBasePanelHeight() {
-        return 148;
+        return 172;
     }
 
     /** A matter or the star, what to read of it, then how the signal follows it. */
@@ -76,7 +82,7 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
         Flow subjects = Flow.row()
             .coverChildren()
             .childPadding(4);
-        ParentWidget<?> pages = new ParentWidget<>().size(2 * CHOICE_WIDTH + 4, 15);
+        ParentWidget<?> pages = new ParentWidget<>().size(SCREEN_WIDTH, 15);
         for (Subject subject : Subject.VALUES) {
             subjects.child(createSubject(subject, reading));
             pages.child(createPage(subject, reading));
@@ -95,16 +101,21 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
                         .asWidget())
                 .child(pages)
                 .child(
-                    IKey.dynamic(
-                        () -> StatCollector.translateToLocalFormatted(
-                            LANG + "info",
-                            StatCollector.translateToLocal(
-                                reading.getValue()
-                                    .key()),
+                    createScreen(
+                        () -> StatCollector.translateToLocal(
                             reading.getValue()
-                                .text(value.getDoubleValue())))
-                        .asWidget()
-                        .marginTop(5))
+                                .key()),
+                        () -> {
+                            Advice advice = reading.getValue()
+                                .advise(value.getDoubleValue());
+                            return (advice == null ? EnumChatFormatting.WHITE : advice.color) + reading.getValue()
+                                .text(value.getDoubleValue());
+                        },
+                        () -> {
+                            Advice advice = reading.getValue()
+                                .advise(value.getDoubleValue());
+                            return advice == null ? "" : advice.color + StatCollector.translateToLocal(advice.key());
+                        }))
                 .child(
                     CommonWidgets.createInvertButtonRow(inverted)
                         .setEnabledIf(ignored -> isSwitch.getAsBoolean()))
@@ -137,6 +148,34 @@ public class MTEStellarSensorGui extends MTEHatchBaseGui<MTEStellarSensor> {
                         () -> StatCollector
                             .translateToLocalFormatted("tt.stellar_controller.signal", signal.getIntValue()))
                         .asWidget()));
+    }
+
+    /** A dark screen with a name, a big value and a word on it. */
+    static IWidget createScreen(Supplier<String> name, Supplier<String> value, Supplier<String> detail) {
+        return Flow.column()
+            .size(SCREEN_WIDTH, 44)
+            .padding(5, 4)
+            .crossAxisAlignment(Alignment.CrossAxis.START)
+            .widgetTheme(GTWidgetThemes.BACKGROUND_TERMINAL)
+            .child(
+                IKey.dynamic(name)
+                    .color(0xA0A0A0)
+                    .asWidget()
+                    .height(10))
+            .child(
+                Flow.row()
+                    .fullWidth()
+                    .height(26)
+                    .mainAxisAlignment(Alignment.MainAxis.SPACE_BETWEEN)
+                    .child(
+                        IKey.dynamic(value)
+                            .scale(2)
+                            .asWidget()
+                            .height(18))
+                    .child(
+                        IKey.dynamic(detail)
+                            .asWidget()
+                            .height(10)));
     }
 
     private static IWidget label(String key) {
