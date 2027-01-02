@@ -12,7 +12,8 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 - Stellar Sensor Hatch : un écran avec la valeur en grand et un conseil (envoyer plus, moins, ou bon). Les noyaux ont maintenant une lecture en pourcentage du débit voulu, au choix avec le débit en L/s. 100 % est le bon débit. Un capteur de noyau déjà réglé sur la part de l'étoile est à régler de nouveau.
 - **À valider** : pendant que l'étoile grandit, un surplus d'Eternity ou de DTR est seulement perdu, il ne la déstabilise plus. Avant, un regulator réglé pour la pleine charge noyait une jeune étoile en une minute environ. Une fois grande, trop de fluide la déstabilise toujours.
 - Le panneau donne les débits et les réglages des cinq fluides avant l'allumage, pour la charge choisie. En simulation, ces réglages fixes tiennent une heure les deux étoiles qui ne font que du courant. Un craft ou une fusion change la demande.
-- Automatisation vérifiée en jeu : un regulator en mode conditionnel, avec un Machine Controller cover sur le réservoir, n'envoie que pendant le signal.
+- **À valider** : une étoile aux débits très faux se perd en 2 minutes au lieu de 40 s. Lancer les quatre modules de craft à fond demande un tiers de DTR en plus : avec des regulators fixes, il restait 75 s pour réagir, il reste maintenant plus de 3 minutes.
+- Automatisation vérifiée en jeu : un regulator en mode conditionnel, avec un Machine Controller cover sur le réservoir, n'envoie que pendant le signal. Deux capteurs (température, pression) et deux regulators réglés 60 % au-dessus du besoin font grandir une étoile complète, à 0 % d'instabilité.
 
 **Corrigé**
 - La structure en vol n'était jamais reconnue : à chaque vérification, les modules se posaient puis repartaient, avec deux fois 0,7 s de gel du serveur (trouvé avec SparkNH). Les blocs qui remplacent les modules ne donnaient pas leur métadonnée à StructureLib.
@@ -20,6 +21,8 @@ Du plus récent au plus ancien. « À valider » : choix de Claude, facile à ch
 - Un module de craft allumé avant l'étoile ne démarrait jamais, car GregTech ne cherche une recette que sur un événement. Les modules et le réacteur cherchent maintenant aussi toutes les 5 s au plus.
 - Le terminal du réacteur disait « No valid recipe found » alors que l'étoile produisait. Il dit maintenant qu'elle alimente les crafts ou le réseau.
 - Un bloc de dock cassé ou remis est vu sans relancer le contrôleur : vérification toutes les 10 s quand la structure est complète, toutes les 2 s sinon.
+- Le message « Shut down … ago » disparaît quand on rallume l'étoile.
+- Rendu mesuré avec SparkNH : 90 % du coût du réacteur venait de la grille d'espace-temps. Son maillage a environ trois fois moins de points, pour la même image, et son dessin coûte environ 45 % de moins (mesuré en rendu logiciel, pas sur une vraie carte graphique).
 - Les panneaux vus de dos ou à plus de la distance de lecture, et la partie invisible de la grille, ne sont plus dessinés.
 
 **Durée d'une vérification** (médiane sur 200, même machine, structures posées sans leurs hatches) : réacteur 1,4 ms pour 15 600 blocs, DTPF 0,42, SSASS 0,31, BEC 0,26, Forge of the Gods 0,24, Exo-Foundry 0,20, Œil d'Harmonie 0,14. Par bloc c'est comparable, le réacteur est surtout plus grand. Une vérification toutes les 10 s coûte en moyenne 0,007 ms par tick.

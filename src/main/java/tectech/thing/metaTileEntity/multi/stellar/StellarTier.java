@@ -14,7 +14,7 @@ public enum StellarTier {
     STAR(27, 3_500, 64, 6_000, 0.05, 0.15);
 
     /** Ticks for a star in the worst conditions to go from stable to lost. */
-    public static final int COLLAPSE_TICKS = 800;
+    public static final int COLLAPSE_TICKS = 2400;
     public static final double CRITICAL_INSTABILITY = 0.7;
 
     private static final double EU_PER_CUBIC_MASS = 1e12;

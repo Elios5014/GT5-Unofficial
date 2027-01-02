@@ -933,6 +933,7 @@ public class MTEStellarReactor extends MTEExtendedPowerMultiBlockBase<MTEStellar
             star.ignite(nextTier());
             // The panel would still tell why the last star was lost
             getBaseMetaTileEntity().setShutDownReason(ShutDownReasonRegistry.NONE);
+            getBaseMetaTileEntity().setShutdownStatus(false);
             if (resumeWithStar) getBaseMetaTileEntity().enableWorking();
             resumeWithStar = false;
             overheating = false;

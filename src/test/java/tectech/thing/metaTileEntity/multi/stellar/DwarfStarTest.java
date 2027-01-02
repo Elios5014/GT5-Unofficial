@@ -71,7 +71,7 @@ class DwarfStarTest {
         DwarfStar star = lit();
         int seconds = 0;
         while (star.instability < 1) star.update(SEED, 20L * seconds++, 1, 0, 0, 0, 0);
-        assertTrue(seconds >= 40 && seconds < 50, "lost after " + seconds + " s");
+        assertTrue(seconds >= 120 && seconds < 130, "lost after " + seconds + " s");
         star.goOut(true);
         assertFalse(star.isLit());
         assertEquals(DwarfStar.COOLDOWN_SECONDS, star.cooldown);
@@ -222,7 +222,9 @@ class DwarfStarTest {
     /** Regulators set once, before the star is lit, with what the GUI gives. */
     @Test
     void constantFlowsHoldAStar() {
-        for (StellarTier tier : new StellarTier[] { StellarTier.DWARF, StellarTier.STAR }) {
+        for (int run = 0; run < 20; run++) {
+            StellarTier tier = run < 10 ? StellarTier.DWARF : StellarTier.STAR;
+            long seed = SEED * (run + 1);
             DwarfStar star = new DwarfStar();
             star.setLoad(100);
             double[] mix = DwarfStar.mixFor(DwarfStar.BLACK, 0.5);
@@ -234,7 +236,7 @@ class DwarfStarTest {
                 star.supply(cores);
                 if (star.advanceCycle(mass)) star.feed(true);
                 mass = tier.mass(mass, star.targetMass(), 20);
-                star.update(SEED, second * 20L, mass, 0, 0, flows[0], flows[1]);
+                star.update(seed, second * 20L, mass, 0, 0, flows[0], flows[1]);
                 worst = Math.max(worst, star.instability);
             }
             assertEquals(tier.maxMass, mass, 1e-6);

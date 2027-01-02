@@ -57,7 +57,7 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 - **Reward:** the star does one of two jobs at a time. It either powers the reactor's own fusion, which then needs no external EU and gets up to **8x** speed from heat tuning, or it exports EU. It has no module slots and makes no condensate.
 - **Power:** the player sets the load, as in Tier II. Output is about 1.2 x 10^14 EU/t at 50% load and 1 x 10^15 EU/t at 100%, which is close to two of the best SSASS. The fourth core is what makes 10^16 possible.
 - **Learning step:** coolant (molten Eternity) and DTR, moving targets, sensors and shutdown work as in Tier II, with wider safe windows of +/-20%. **Decided:** both flows are target flows, and the player sets them outside of the reactor, by what reaches the hatches.
-- **Failure:** the star is too light to become a singularity. At maximum instability, 40 seconds with a very wrong flow, it goes out. The cores inside, the running recipe and its inputs are lost, and it must cool down for 5 minutes before it can be lit again. Instability also slows the crafts, down to a quarter of their speed. It never damages blocks.
+- **Failure:** the star is too light to become a singularity. At maximum instability, two minutes with a very wrong flow **(P)**, it goes out. The cores inside, the running recipe and its inputs are lost, and it must cool down for 5 minutes before it can be lit again. Instability also slows the crafts, down to a quarter of their speed. It never damages blocks.
 - **Look:** the color of the star follows its mix, blue-white, amber or violet. An unstable star flares and shakes the ring, and a lost one implodes. **Built in game.**
 - **Shutdown:** the player switches the star off. It shrinks back to one solar mass, and goes out when it is stable and the recipe is done.
 - **Sensor:** a Stellar Sensor Hatch reads all 61 quantities of the machine in real units: alerts, star, flows and stocks, mix, output and craft modules **(decided)**. Scanners and computers get all of them from any hatch. Redstone gets 12 of them, each with defaults that work. Players pick a matter, the star or its safety first, then one of two buttons **(decided)**. The signal is on or off around a limit, or 0 to 15 between two values. The coolant is read by the temperature of the star, the DTR by its pressure, both as a part of their ideal value, and the three cores by their flow, as a part of the flow that suits the job of the star **(decided)**. 100% is the right flow. A lit star gets hotter than its ideal temperature when it lacks coolant, up to twice. One regulator and one sensor for each fluid are enough to hold a star, with a yield of 70% to 100%. The star swallows up to 20 times its need, so that no excess waits in the hatches: an oversized supply is wasted.
@@ -300,7 +300,7 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 
 | Timing | Value (P) |
 | --- | --- |
-| Stable to collapse, worst case | 800 ticks (40 s) |
+| Stable to collapse, worst case | 2,400 ticks (2 min) **(P)** |
 | Critical alarm | 70% instability, which leaves 240 ticks (12 s) |
 | Minimum time to react after the alarm | 200 ticks |
 | Recovery with both flows correct | 1.5x as fast as the worst-case rise |

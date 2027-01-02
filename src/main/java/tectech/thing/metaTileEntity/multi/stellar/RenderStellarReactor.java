@@ -154,7 +154,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
             sphere = EOHRenderingUtils.buildSphere(starShader, 64, 48);
             ribbon = buildPlane(480, 4, 0);
             tether = buildPlane(48, 8, 0);
-            sheet = buildPlane(192, 192, 70);
+            sheet = buildPlane(96, 96, 70);
             lattice = buildLattice();
             toolBox = buildToolBox();
             ready = true;
@@ -245,7 +245,7 @@ public class RenderStellarReactor extends TileEntitySpecialRenderer {
 
     /** Lines along the three axes, each made of two crossed strips. */
     private static IVertexArrayObject buildLattice() {
-        final int cells = 5, segments = 40;
+        final int cells = 5, segments = 24;
         final double spacing = 3.5, half = cells * spacing, thickness = 0.012;
         try (MeshBuilder mesh = MeshBuilder.of(fieldShader, (2 * cells + 1) * (2 * cells + 1) * segments * 36)) {
             double[] from = new double[3];
