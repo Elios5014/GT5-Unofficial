@@ -2,6 +2,14 @@
 
 Du plus récent au plus ancien. « À valider » : choix de Claude, facile à changer, que R n'a pas encore vu.
 
+## 2027-01-02, décisions de R (aucun changement de code)
+
+- 2 x 10^16 EU/t pour l'étoile complète : gardé, « le pack va devoir avancer en quantité d'énergie ».
+- Effondrement qui détruit la base : une option, gardée pour plus tard. Rien n'est codé.
+- Exquisite Amalgatite : au mixer du BEC seulement, sans recette d'autoclave à côté. Le code le fait déjà.
+- Encore ouvert : la Collapse Anchor remplace-t-elle le Graviton Shard, ou est-ce une deuxième recette ?
+- Textes de l'AOI : à revoir.
+
 ## 2027-01-02, version 29 : tours 4 et 5 de review façon GTNH
 
 **Corrigé**

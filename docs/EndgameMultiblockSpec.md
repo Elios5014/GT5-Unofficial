@@ -1,6 +1,6 @@
 # Stellar Confinement Reactor
 
-**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). Tier 1.5 and the full star of Tier II run in game too, with the metalworking module, but without the condensate and the destructive collapse. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
+**Status:** design agreed in outline. Tier I runs in game: structure, fusion recipes, take-off and landing, star, ring and grid (`tectech/thing/metaTileEntity/multi/stellar`). Tier 1.5 and the full star of Tier II run in game too, with the metalworking module, but without the destructive collapse, which is an option kept for later. Tier I numbers in the code (4096 parallel, 4x speed, same EU per operation, startup EU paid once while the core is hot) are **(P)**. A Creative [visual demo](#first-devenv-slice-tidal-fault) exists.
 **Destination:** GTNH upstream.
 **Progression:** UXV. The first tier processes fusion recipes, an intermediate tier follows during Eye of Harmony (EoH) progression, and the full stellar tier comes after the EoH and the Astral Array Fabricator, and before the Universal Collapser.
 
@@ -94,7 +94,7 @@ The reactor's main purpose is power. At full load it must beat all the antimatte
 
 ## Tier II: Anchors and Core Feeds
 
-**Built in game (P):** the Strange Matter anchor on the fourth dock, and the full star. It is the Dwarf Star with higher limits: 27 solar masses, up to 2 x 10^16 EU/t, up to 64x fusion speed, a safe window of +/-5% to +/-15% set by Universium, and 15 minutes of cooldown when it is lost. It still uses molten Eternity and DTR. A heavy star reacts more slowly to its flows, so one regulator and one sensor for each fluid are still enough. **Not built yet:** the collapse that pulls in the base, and the interference between reactors. The sections below describe the goal.
+**Built in game (P):** the Strange Matter anchor on the fourth dock, and the full star. It is the Dwarf Star with higher limits: 27 solar masses, up to 2 x 10^16 EU/t (**decided:** kept, because the pack will have to grow in energy), up to 64x fusion speed, a safe window of +/-5% to +/-15% set by Universium, and 15 minutes of cooldown when it is lost. It still uses molten Eternity and DTR. A heavy star reacts more slowly to its flows, so one regulator and one sensor for each fluid are still enough. **Not built yet:** the collapse that pulls in the base, and the interference between reactors. The sections below describe the goal.
 
 The upgrade needs a Perfected BEC component as permanent hardware. The candidate is the **Perfected Electrogravitic Valve (P)**, which has a UXV recipe and fits the flow-control theme. No required hardware may depend on Horizon Condensate or the Universal Collapser.
 
@@ -211,11 +211,11 @@ Output follows the cube of the load. Below about 37% load, the full star makes l
 
 | Recipe | Amount | Needed for the Stargate |
 | --- | --- | --- |
-| Exquisite Amalgatite, in the BEC Mixer (R's idea) | 50 L each, 998,400 L for the 19,968 of one Stargate with its controller | Yes, 312 chevrons of 64 gems |
+| Exquisite Amalgatite, only in the BEC Mixer (decided) | 50 L each, 998,400 L for the 19,968 of one Stargate with its controller | Yes, 312 chevrons of 64 gems |
 
 - **Recipe, for 1 gem:** 3 Flawless Amalgatite, 64 each of Chipped Olenite, Salt, Diamond and Vanadio-Oxy-Dravite, a MagMatter nanite that is not consumed, 50 L of Horizon Condensate and 9,216 L of Chromatic Glass condensate. 100 seconds at MAX, as today. The Chromatic Glass condensate replaces the 1,000,000 L of plasma.
 - The mixer runs 256 at a time, so one Stargate takes 78 batches, or 2 h 10 min.
-- The mixer's recipe map has 6 item inputs instead of 4. The Autoclave recipe is removed, or it would bypass the gate. Amalgatite has no automatic gem recipe. The Stargate Chevron recipe does not change.
+- The mixer's recipe map has 6 item inputs instead of 4. **Decided:** the mixer is the only way to make it. The Autoclave recipe is removed, or it would bypass the gate. Amalgatite has no automatic gem recipe. The Stargate Chevron recipe does not change.
 - **Rate (P):** 40 L/s at full load, so 998,400 L take 6 h 56 min and give up about 10^22 EU. At half load the rate is 8 times lower. 1 L of Metastable Strange Matter gives 10 L.
 - **Never in:** MagMatter nanites, UXV components, Eye of Harmony or Forge of the Gods parts. The Astral Array Fabricator needs a MagMatter nanite in the BEC, so gating that nanite would lock the player out of the condensate.
 
@@ -306,6 +306,8 @@ Several reactors are allowed but hard to run. Every active star feeding the same
 | Shutdown | At least 160 ticks, ending only at zero instability |
 
 ### Collapse
+
+**Decided:** the collapse that destroys the base is an option, kept for later. It is not built: today a lost star destroys no block. The points below describe that future option.
 
 - It pulls in the whole base, not only the reactor. It grows slowly to a radius of about 128 blocks. Absorbed blocks are visibly pulled in and lost for good, and give no items, fluid or energy.
 - A server config sets the radius and can turn destruction off. It is indispensable, because every player who finishes the pack must run this reactor.
