@@ -71,7 +71,7 @@ class DwarfStarTest {
         DwarfStar star = lit();
         int seconds = 0;
         while (star.instability < 1) star.update(SEED, 20L * seconds++, 1, 0, 0, 0, 0);
-        assertTrue(seconds >= 120 && seconds < 130, "lost after " + seconds + " s");
+        assertTrue(seconds >= 80 && seconds < 90, "lost after " + seconds + " s");
         star.goOut(true);
         assertFalse(star.isLit());
         assertEquals(DwarfStar.COOLDOWN_SECONDS, star.cooldown);
@@ -219,28 +219,21 @@ class DwarfStarTest {
         assertEquals(StellarTier.DWARF.maxMass, star.targetMass(), 1e-6);
     }
 
-    /** Regulators set once, before the star is lit, with what the GUI gives. */
+    /** Flows for the full mass lose a star that has just been lit, but leave the time to react. */
     @Test
-    void constantFlowsHoldAStar() {
-        for (int run = 0; run < 20; run++) {
-            StellarTier tier = run < 10 ? StellarTier.DWARF : StellarTier.STAR;
-            long seed = SEED * (run + 1);
+    void anExcessHurtsAGrowingStar() {
+        for (StellarTier tier : new StellarTier[] { StellarTier.DWARF, StellarTier.STAR }) {
             DwarfStar star = new DwarfStar();
             star.setLoad(100);
-            double[] mix = DwarfStar.mixFor(DwarfStar.BLACK, 0.5);
-            double[] flows = star.settledFlows(tier, mix), cores = new double[3];
+            double[] flows = star.settledFlows(tier, DwarfStar.mixFor(DwarfStar.BLACK, 0.5));
             star.ignite(tier);
-            for (int i = 0; i < 3; i++) cores[i] = star.wantedFlow(mix[i]);
-            double mass = 1, worst = 0;
-            for (int second = 0; second < 3600; second++) {
-                star.supply(cores);
-                if (star.advanceCycle(mass)) star.feed(true);
-                mass = tier.mass(mass, star.targetMass(), 20);
-                star.update(seed, second * 20L, mass, 0, 0, flows[0], flows[1]);
-                worst = Math.max(worst, star.instability);
+            int critical = 0, lost = 0;
+            while (star.instability < 1 && lost < 900) {
+                star.update(SEED, lost * 20L, tier.mass(1, tier.maxMass, lost * 20), 0, 0, flows[0], flows[1]);
+                if (star.instability < StellarTier.CRITICAL_INSTABILITY) critical++;
+                lost++;
             }
-            assertEquals(tier.maxMass, mass, 1e-6);
-            assertTrue(worst < StellarTier.CRITICAL_INSTABILITY, tier + " " + worst);
+            assertTrue(critical >= 45 && lost < 150, tier + " " + critical + " " + lost);
         }
     }
 }

@@ -288,11 +288,6 @@ public final class DwarfStar {
         dtr += (Math.min(dtrFlow, 2 * dtrTarget) - dtr) * smoothing;
         coolantTarget = tier.coolantTarget(mass, use, fusion, heat, density, StellarTier.drift(seed, time, heat));
         dtrTarget = tier.dtrTarget(mass, use, metalworking, heat, density, StellarTier.drift(~seed, time, heat));
-        // While it grows an excess is only lost, so that supplies can be set once for its full mass
-        if (mass < targetMass() - 0.01) {
-            coolant = Math.min(coolant, coolantTarget);
-            dtr = Math.min(dtr, dtrTarget);
-        }
         double before = instability;
         for (int tick = 0; tick < 20; tick++) {
             instability = StellarTier.nextInstability(instability, coolant, coolantTarget, dtr, dtrTarget, window());

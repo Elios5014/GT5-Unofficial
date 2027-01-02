@@ -192,9 +192,17 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
         BooleanSyncValue full = new BooleanSyncValue(() -> multiblock.nextTier() == StellarTier.STAR);
         BooleanSyncValue canCondense = new BooleanSyncValue(multiblock::canCondense);
         LongSyncValue coolant = new LongSyncValue(() -> perSecond(star.coolant));
-        LongSyncValue coolantTarget = new LongSyncValue(() -> perSecond(star.coolantTarget));
+        LongSyncValue coolantTarget = new LongSyncValue(
+            () -> perSecond(
+                star.isLit() ? star.coolantTarget
+                    : multiblock.nextTier()
+                        .coolantTarget(1, 0, 0, 0, 0, 0)));
         LongSyncValue dtr = new LongSyncValue(() -> perSecond(star.dtr));
-        LongSyncValue dtrTarget = new LongSyncValue(() -> perSecond(star.dtrTarget));
+        LongSyncValue dtrTarget = new LongSyncValue(
+            () -> perSecond(
+                star.isLit() ? star.dtrTarget
+                    : multiblock.nextTier()
+                        .dtrTarget(1, 0, 0, 0, 0, 0)));
         DoubleSyncValue window = new DoubleSyncValue(star::window);
         DoubleSyncValue settledCoolant = new DoubleSyncValue(() -> multiblock.getSettledFlows()[0]);
         DoubleSyncValue settledDtr = new DoubleSyncValue(() -> multiblock.getSettledFlows()[1]);
@@ -355,20 +363,21 @@ public class MTEStellarReactorGui extends MTEMultiBlockBaseGui<MTEStellarReactor
     private static IWidget createFlowLine(String key, BooleanSupplier lit, LongSyncValue flow, LongSyncValue target,
         DoubleSyncValue settled, DoubleSyncValue window) {
         return createScreenRow(() -> text(key), () -> {
-            if (!lit.getAsBoolean()) return text("flow.out", Math.round(settled.getDoubleValue()));
+            if (!lit.getAsBoolean()) return text("flow.first", target.getLongValue());
             double error = Math.abs(flow.getLongValue() - target.getLongValue());
             boolean safe = error <= window.getDoubleValue() * target.getLongValue();
             return (safe ? EnumChatFormatting.GREEN : EnumChatFormatting.RED)
                 + text("flow", flow.getLongValue(), target.getLongValue());
         }).tooltipAutoUpdate(true)
             .tooltipDynamic(t -> {
-                t.addLine(regulatorText(settled.getDoubleValue(), 20));
+                t.addLine(regulatorText(target.getLongValue(), 20));
                 if (lit.getAsBoolean()) t.addLine(
                     text(
                         "safe_window",
                         Math.ceil(target.getLongValue() * (1 - window.getDoubleValue())),
                         Math.floor(target.getLongValue() * (1 + window.getDoubleValue()))));
                 t.addLine(IKey.lang(LANG + key + ".tooltip"))
+                    .addLine(text("growth", Math.round(settled.getDoubleValue())))
                     .addLine(IKey.lang(LANG + "growth.tooltip"));
             });
     }

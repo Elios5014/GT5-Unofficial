@@ -15,6 +15,7 @@ Light it from {white:Star Controls} in the GUI. Put molten {blue:Eternity} in th
 Exports up to {green:10^15 EU/t}, or fuses without other power
 Burns {white:4.8 L/s} of the three molten cores in all. What arrives of each one sets the mix. It takes up to {white:10 L/s} of each, and what it does not burn is lost
 Use a {white:Fluid Regulator} for each fluid. {white:Star Controls} show what arrives, what the star wants, and its regulator setting
+{white:Eternity} and {white:DTR} must follow the star: too much hurts it as well as too little, also while it grows
 To automate one, add a {white:Machine Controller} cover to its tank and drive it from a {white:Stellar Sensor Hatch}
 {white:White Dwarf} for speed, {gold:Black Dwarf} for yield and output, {blue:Universium} for stability
 {blue:Eternity} sets its temperature and {light_purple:Dimensionally Transcendent Residue (DTR)} its pressure. Keep both near their ideal
@@ -23,7 +24,7 @@ Without enough cores it {white:shrinks}, then slowly gets {red:unstable}
 {gold:{hr}}
 {light_purple:Full Star:} needs a {green:Strange Matter} module on the fourth dock, and {white:1.6 L/s} of {green:Metastable Strange Matter}
 Exports up to {green:2 * 10^16 EU/t}, or powers fusion up to {green:64x} faster and four {white:craft modules}
-With a {white:Condensation Core} in the controller slot, it can make up to {green:40 L/s} of {gold:Metastable Horizon Matter} instead
+With a {white:Condensation Core} in the controller slot, it can make up to {green:40 L/s} of {gold:Metastable Horizon Matter} instead. Lock an output hatch to it, or the plasma of the fusion can take its place
 {gold:{hr}}
 {white:Stellar Sensor Hatches} read the star, and {white:Stellar Control Hatches} set it by redstone
 Everything waits while the docks are not loaded. Load {white:10 by 10 chunks} around the star and everything that supplies it
